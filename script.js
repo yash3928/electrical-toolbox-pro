@@ -90,7 +90,7 @@ async function loadTariffJson(){
 }
 
 
-// ===== Added calculators (v10.8.0) =====
+// ===== Added calculators (v10.9.0) =====
 function initCalculator(){
   if(!$('curPhase')) return;
   qsa('.calc-tab').forEach(btn=>btn.addEventListener('click',()=>{
@@ -109,10 +109,11 @@ function initCalculator(){
     ['curKw','curResult'].forEach(id=>{if($(id)) $(id).value='';});
     $('curVolt').value='380';$('curPhase').value='three';$('curPowerType').value='input';$('curPf').value='.90';$('curEff').value='.90';$('curEff').disabled=true;$('curResult').classList.add('hidden');
   });
-  $('ampSq').innerHTML='<option value="">굵기 선택</option>'+CABLES.map(c=>`<option value="${c.sq}">${c.sq} SQ</option>`).join('');
+  const currentCableSizes=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630];
+  $('ampSq').innerHTML='<option value="">굵기 선택</option>'+currentCableSizes.map(s=>`<option value="${s}">${s} SQ</option>`).join('');
   $('ampSq').addEventListener('change',()=>{
-    const c=CABLES.find(x=>x.sq===Number($('ampSq').value));
-    if(c) $('ampBase').value=c.iz;
+    $('ampBase').value='';
+    $('ampBase').placeholder='KEC 기준표에서 확인한 Iz(A) 직접 입력';
   });
   $('ampCableType').addEventListener('change',()=>{
     $('ampBase').value='';
@@ -129,15 +130,52 @@ function initCalculator(){
   $('imbResetBtn').addEventListener('click',()=>{
     ['imbR','imbS','imbT'].forEach(id=>$(id).value='');$('imbResult').classList.add('hidden');
   });
-  $('billTariff').innerHTML=getTariffs().map(t=>`<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
-  $('billTariff').addEventListener('change',updateBillInputs);
-  $('billCalcBtn').addEventListener('click',calcBill);
-  $('billResetBtn').addEventListener('click',()=>{
-    $('billContract').value='';$('billKwh').value='';$('billLight').value='0';$('billMid').value='0';$('billPeak').value='0';
-    $('billSeason').value='springAutumn';$('billResult').classList.add('hidden');updateBillInputs();
-  });
+  qsa('.energy-mode').forEach(btn=>btn.addEventListener('click',()=>{
+    qsa('.energy-mode').forEach(x=>x.classList.toggle('active',x===btn));
+    qsa('.energy-input-panel').forEach(x=>x.classList.toggle('active',x.id==='energy-'+btn.dataset.energyMode));
+  }));
+  $('energyPhase').addEventListener('change',()=>{$('energyVolt').value=$('energyPhase').value==='three'?'380':'220';});
+  $('energyCalcBtn').addEventListener('click',calcEnergy);
+  $('energyResetBtn').addEventListener('click',resetEnergy);
   $('curEff').disabled=true;
-  updateBillInputs();
+}
+
+function resetEnergy(){
+  ['energyKw','energyAmp','meterBefore','meterAfter'].forEach(id=>$(id).value='');
+  $('energyLoad').value='100';$('energyHours').value='8';$('energyDays').value='30';$('energyQty').value='1';
+  $('energyPhase').value='three';$('energyVolt').value='380';$('energyPf').value='.90';
+  $('energyCurrentHours').value='8';$('energyCurrentDays').value='30';$('energyCurrentQty').value='1';
+  $('meterRatio').value='1';$('meterPeriod').value='30';$('energyResult').classList.add('hidden');
+}
+function calcEnergy(){
+  const mode=qsa('.energy-mode').find(x=>x.classList.contains('active'))?.dataset.energyMode||'kw';
+  let kw=0, hours=0, days=0, qty=1, period=30, source='';
+  if(mode==='kw'){
+    kw=Number($('energyKw').value);
+    const load=Number($('energyLoad').value), h=Number($('energyHours').value), d=Number($('energyDays').value);
+    qty=Number($('energyQty').value); hours=h; days=d;
+    if(!(kw>0&&load>=0&&load<=100&&h>=0&&h<=24&&d>=0&&d<=31&&qty>=1)) return alert('소비전력, 부하율, 운전시간, 운전일수 및 대수를 확인하세요.');
+    kw=kw*load/100;
+    source=`소비전력 ${num(kw,3)} kW(부하율 반영)`;
+  }else if(mode==='current'){
+    const v=Number($('energyVolt').value), a=Number($('energyAmp').value), pf=Number($('energyPf').value);
+    const phase=$('energyPhase').value;
+    hours=Number($('energyCurrentHours').value);days=Number($('energyCurrentDays').value);qty=Number($('energyCurrentQty').value);
+    if(!(v>0&&a>0&&pf>0&&pf<=1&&hours>=0&&hours<=24&&days>=0&&days<=31&&qty>=1)) return alert('전압, 전류, 역률, 효율 및 운전조건을 확인하세요.');
+    kw=(phase==='three'?Math.sqrt(3)*v*a: v*a)*pf/1000;
+    source=`${phase==='three'?'삼상':'단상'} ${num(v,0)} V · ${num(a,2)} A · PF ${num(pf,2)}`;
+  }else{
+    const before=Number($('meterBefore').value), after=Number($('meterAfter').value), ratio=Number($('meterRatio').value);
+    period=Number($('meterPeriod').value);
+    if(!(before>=0&&after>=before&&ratio>0&&period>0)) return alert('전력량계 지침, 배율 및 검침기간을 확인하세요. 현재 지침은 이전 지침보다 작을 수 없습니다.');
+    const total=(after-before)*ratio;
+    const daily=total/period, monthly=daily*30, yearly=daily*365;
+    $('energyResult').innerHTML=`<h4>전력량 계산 결과</h4><div class="metric-grid"><div class="metric"><span>검침기간 사용량</span><strong>${num(total,2)} kWh</strong></div><div class="metric"><span>일평균 사용량</span><strong>${num(daily,2)} kWh/day</strong></div><div class="metric"><span>30일 환산</span><strong>${num(monthly,2)} kWh</strong></div><div class="metric"><span>연간 환산</span><strong>${num(yearly,2)} kWh</strong></div></div><p class="basis">계산식: (현재 지침 − 이전 지침) × 계기 배율 = 검침기간 사용량. 월·연간 값은 검침기간의 일평균 사용량을 30일·365일로 환산한 추정치입니다.</p>`;
+    $('energyResult').classList.remove('hidden');return;
+  }
+  const daily=kw*hours*qty, monthly=daily*days, yearly=monthly*12;
+  $('energyResult').innerHTML=`<h4>전력량 계산 결과</h4><div class="metric-grid"><div class="metric"><span>계산 소비전력</span><strong>${num(kw,3)} kW</strong></div><div class="metric"><span>일간 전력량</span><strong>${num(daily,2)} kWh</strong></div><div class="metric"><span>월간 전력량</span><strong>${num(monthly,2)} kWh</strong></div><div class="metric"><span>연간 환산 전력량</span><strong>${num(yearly,2)} kWh</strong></div></div><p class="basis">${source} · 운전 ${num(hours,1)}시간/일 · ${num(days,0)}일/월 · ${num(qty,0)}대. 계산식: P(kW) × 운전시간(h) × 대수 = 전력량(kWh). 연간 환산은 입력한 월간 운전패턴이 12개월 동일하다고 가정한 값입니다.</p>`;
+  $('energyResult').classList.remove('hidden');
 }
 function calcLoadCurrent(){
   const kw=Number($('curKw').value), v=Number($('curVolt').value), pf=Number($('curPf').value), eff=Number($('curEff').value);
@@ -172,38 +210,6 @@ function calcImbalance(){
   $('imbResult').innerHTML=`<h4>불평형률 계산 결과</h4><div class="metric-grid"><div class="metric"><span>평균전류</span><strong>${num(avg,2)} A</strong></div><div class="metric"><span>전류 불평형률</span><strong>${num(rate,2)} %</strong></div></div><div class="table-wrap"><table class="report-table"><thead><tr><th>상</th><th>측정전류</th><th>평균 대비 편차</th></tr></thead><tbody>${rows}</tbody></table></div><p class="basis">최대전류 ${num(max,2)} A / 최소전류 ${num(min,2)} A. 판정 기준은 설비·제조사·적용 규정에 따라 달라질 수 있으므로 본 계산기는 수치 확인용이며 임의의 합격 기준을 적용하지 않습니다.</p>`;
   $('imbResult').classList.remove('hidden');
 }
-function updateBillInputs(){
-  const t=getTariffs().find(x=>x.id===$('billTariff').value)||getTariffs()[0];
-  if(!t) return;
-  const tou=t.type==='tou';
-  ['billLight','billMid','billPeak'].forEach(id=>$(id).disabled=!tou);
-  $('billKwh').disabled=tou;
-  $('billKwh').placeholder=tou?'시간대별 계약은 아래 합계 확인용':'예: 25000';
-}
-function calcBill(){
-  const t=getTariffs().find(x=>x.id===$('billTariff').value);
-  if(!t) return alert('계약종별 요금 데이터를 찾을 수 없습니다.');
-  const contract=Number($('billContract').value), season=$('billSeason').value;
-  if(!(contract>0)) return alert('계약전력을 입력하세요.');
-  let kwh=Number($('billKwh').value)||0, energy=0, details='';
-  if(t.type==='tou'){
-    const vals={light:Number($('billLight').value)||0,mid:Number($('billMid').value)||0,peak:Number($('billPeak').value)||0};
-    if(Object.values(vals).some(x=>x<0)) return alert('사용량은 0 이상이어야 합니다.');
-    const sum=vals.light+vals.mid+vals.peak;
-    if(kwh>0&&Math.abs(kwh-sum)>0.5) return alert('총 사용량과 시간대별 사용량 합계가 일치하지 않습니다.');
-    kwh=sum;
-    energy=Object.entries(vals).reduce((s,[k,v])=>s+v*t.energy[season][k],0);
-    details=`경부하 ${num(vals.light,0)}kWh × ${t.energy[season].light}원 + 중간부하 ${num(vals.mid,0)}kWh × ${t.energy[season].mid}원 + 최대부하 ${num(vals.peak,0)}kWh × ${t.energy[season].peak}원`;
-  }else{
-    if(!(kwh>=0)) return alert('사용량을 확인하세요.');
-    energy=kwh*t.energy[season];
-    details=`${num(kwh,0)}kWh × ${t.energy[season]}원/kWh`;
-  }
-  const basic=contract*t.basic, supply=basic+energy, vat=Math.round(supply*0.1), fund=Math.round(supply*0.037), total=supply+vat+fund;
-  $('billResult').innerHTML=`<h4>월간 예상 전력요금</h4><div class="metric-grid"><div class="metric"><span>예상 합계</span><strong>${won(total)}</strong></div><div class="metric"><span>사용량</span><strong>${num(kwh,0)} kWh</strong></div></div><div class="table-wrap"><table class="report-table"><tbody><tr><th>계약종별</th><td>${esc(t.label)}</td></tr><tr><th>요금표 기준</th><td>${tariffVersionText()} 시행</td></tr><tr><th>기본요금</th><td>${won(basic)} (${num(contract,1)}kW × ${won(t.basic)}/kW)</td></tr><tr><th>전력량요금</th><td>${won(energy)}</td></tr><tr><th>공급가액</th><td>${won(supply)}</td></tr><tr><th>부가가치세(10% 간편계산)</th><td>${won(vat)}</td></tr><tr><th>전력산업기반기금(3.7% 간편계산)</th><td>${won(fund)}</td></tr><tr><th>합계</th><td><b>${won(total)}</b></td></tr></tbody></table></div><p class="basis">전력량 산식: ${details}. 본 결과는 기본요금·전력량요금·부가가치세·전력산업기반기금을 반영한 간편 추정치입니다. 기후환경요금, 연료비조정액, 역률요금, 할인·감면, 최대수요전력, 원단위 절사·반올림 및 세부 계약조건은 반영하지 않아 실제 청구액과 다를 수 있습니다.</p>`;
-  $('billResult').classList.remove('hidden');
-}
-
 function init(){
   initTabs(); initConverter(); initMaterial(); initConduit(); initCable(); initTerminalBlock(); initCalculator(); initSaving(); initTariffAdmin();
 }

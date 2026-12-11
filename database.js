@@ -1,3 +1,18 @@
+// 기준·데이터 출처 메타데이터 (검토일: 2026-12-11)
+// KEC 최신 확인: 기후에너지환경부 공고 제2025-227호(2026-01-05 시행)
+// 허용전류 적용 근거: KEC 232.5.2 및 KS C IEC 60364-5-52 부속서 A/B.
+// 숫자 허용전류는 공사방법·도체/절연체·부하도체 수·주위온도·집합 조건을 특정한 원표가 필요하므로,
+// 원표와 교차검증되지 않은 구형 간편값을 KEC 확정값으로 자동 제시하지 않습니다.
+const DATABASE_META = {
+  reviewedOn: '2026-12-11',
+  kecRevision: '기후에너지환경부 공고 제2025-227호',
+  kecEffectiveDate: '2026-01-05',
+  ampacityBasis: 'KEC 232.5.2 / KS C IEC 60364-5-52 부속서 A·B',
+  ampacityTableStatus: 'manual_reference_required',
+  ampacityNote: '공사방법별 원표와 보정계수 확인 필요. legacy CABLES 값은 설계용 Iz로 자동 사용하지 않음.',
+  nominalCableSizesSq: [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630]
+};
+
 const MOTOR_SIZES = [
   {hp:1, kw:0.75},{hp:2, kw:1.5},{hp:3, kw:2.2},{hp:5, kw:3.7},{hp:7.5, kw:5.5},
   {hp:10, kw:7.5},{hp:15, kw:11},{hp:20, kw:15},{hp:25, kw:18.5},{hp:30, kw:22},
@@ -9,7 +24,9 @@ const BREAKER_FRAMES = [
   {max:30, frame:30},{max:60, frame:60},{max:100, frame:100},{max:225, frame:225},{max:400, frame:400}
 ];
 
-// 실무 간편 CV 케이블 허용전류 DB. 실제 적용 전 KEC 포설조건/보정계수로 재검토.
+// 구버전 실무 간편 CV 허용전류 참고 DB.
+// KEC 공사방법별 원표와 일대일 검증되지 않아 설계용 Iz 자동선정에는 사용하지 않음.
+// 단자/외경 참고값은 기존 호환성을 위해 보존.
 const CABLES = [
   {sq:2.5, iz:28, terminal:'2.5SQ-4mm', cableOD:13.5},
   {sq:4, iz:37, terminal:'4SQ-5mm', cableOD:15.2},
