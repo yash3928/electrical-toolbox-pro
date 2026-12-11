@@ -115,7 +115,6 @@ function initCalculator(){
     $('curVolt').value='380';$('curPhase').value='three';$('curPowerType').value='input';$('curPf').value='.90';$('curEff').value='.90';$('curEff').disabled=true;$('curResult').classList.add('hidden');
   });
   initVoltageDropCalculator();
-  initMotorProtectionCalculator();
   $('imbCalcBtn').addEventListener('click',calcImbalance);
   $('imbResetBtn').addEventListener('click',()=>{
     ['imbR','imbS','imbT'].forEach(id=>$(id).value='');$('imbResult').classList.add('hidden');
@@ -175,68 +174,6 @@ function calcVoltageDrop(){
   </div>`;
   $('vdResult').classList.remove('hidden');
 }
-function initMotorProtectionCalculator(){
-  const updateMotorProtectionInputs=()=>{
-    const star=$('mpStartMethod').value==='starDelta';
-    const vfd=$('mpStartMethod').value==='vfd';
-    const ct=$('mpRelayType').value==='ct'&&!vfd;
-    $('mpLocationWrap').classList.toggle('hidden',!star);
-    $('mpCtPrimaryWrap').classList.toggle('hidden',!ct);
-    $('mpCtSecondaryWrap').classList.toggle('hidden',!ct);
-  };
-  $('mpStartMethod').addEventListener('change',updateMotorProtectionInputs);
-  $('mpRelayType').addEventListener('change',updateMotorProtectionInputs);
-  $('mpCalcBtn').addEventListener('click',calcMotorProtection);
-  $('mpResetBtn').addEventListener('click',()=>{
-    ['mpRatedCurrent','mpCtPrimary','mpLoadR','mpLoadS','mpLoadT'].forEach(id=>$(id).value='');
-    $('mpStartMethod').value='dol';$('mpRelayType').value='direct';$('mpLocation').value='line';$('mpCtSecondary').value='5';
-    updateMotorProtectionInputs();$('mpResult').classList.add('hidden');$('mpResult').innerHTML='';
-  });
-  updateMotorProtectionInputs();
-}
-function calcMotorProtection(){
-  const rated=Number($('mpRatedCurrent').value), method=$('mpStartMethod').value;
-  const relayType=$('mpRelayType').value, location=$('mpLocation').value;
-  const phaseValues=['mpLoadR','mpLoadS','mpLoadT'].map(id=>$(id).value.trim()===''?null:Number($(id).value));
-  if(phaseValues.some(v=>v!==null&&(!Number.isFinite(v)||v<0))) return alert('실측 부하전류는 0 이상의 숫자로 입력하세요.');
-  const measured=phaseValues.filter(v=>v!==null);
-  if(measured.length>0&&measured.length!==3) return alert('상전류 불평형을 확인하려면 R·S·T 세 상의 전류를 모두 입력하세요.');
-  if(!(rated>0)){
-    if(measured.length===3){
-      const avg=measured.reduce((a,b)=>a+b,0)/3;
-      const maxDev=Math.max(...measured.map(v=>Math.abs(v-avg)));
-      const imbalance=avg>0?maxDev/avg*100:0;
-      $('mpResult').innerHTML=`<div class="card" id="mpReport"><h4>실측 부하전류 분석 결과</h4><div class="metric-grid"><div class="metric"><span>평균 부하전류</span><strong>${num(avg,2)} A</strong></div><div class="metric"><span>최대 상전류</span><strong>${num(Math.max(...measured),2)} A</strong></div><div class="metric"><span>전류 불평형률</span><strong>${num(imbalance,2)} %</strong></div></div><p class="basis"><strong>과부하 설정값 산출 불가:</strong> 실측 부하전류만으로 모터 정격전류를 확정할 수 없습니다. 모터 명판 또는 제조사 자료에서 정격전류를 확인한 뒤 설정하세요. 측정값은 운전상태 및 불평형 검토에만 사용합니다.</p><div class="actions"><button class="secondary" type="button" onclick="copyElementText('mpReport')">결과 복사</button></div></div>`;
-      $('mpResult').classList.remove('hidden');return;
-    }
-    return alert('모터 명판 정격전류(A)를 입력하세요. 실측전류만으로 과부하 설정값을 확정할 수 없습니다.');
-  }
-  const factor=(method==='starDelta'&&location==='delta')?Math.sqrt(1/3):1;
-  const primarySetting=rated*factor;
-  const ctPrimary=Number($('mpCtPrimary').value), ctSecondary=Number($('mpCtSecondary').value);
-  if(relayType==='ct'&&method!=='vfd'&&(!(ctPrimary>0)||!(ctSecondary>0))) return alert('CT 1차 및 2차 정격을 올바르게 입력하세요.');
-  const hasCT=relayType==='ct'&&method!=='vfd';
-  const relaySetting=hasCT?primarySetting*ctSecondary/ctPrimary:primarySetting;
-  const methodLabel=method==='dol'?'직입기동':method==='starDelta'?'Y-△ 기동':'인버터 운전';
-  let note='';
-  if(method==='vfd') note='인버터 자체 전자열동 보호기능을 사용하는 경우 인버터의 모터 정격전류 파라미터에 모터 명판 정격전류를 입력하는 것을 우선 검토하세요. 인버터 1차측 전류는 모터 출력전류와 다를 수 있으므로 1차측 EOCR 설정값으로 단순 적용하지 마세요.';
-  else if(method==='starDelta') note=location==='delta'?'△ 내부 권선 측 설치 조건으로 명판전류의 1/√3(약 0.58)을 환산했습니다. 실제 주회로/권선 결선과 계전기 제조사 결선도를 확인하세요.':'주회로 선전류 측 설치 조건으로 명판 정격전류를 적용했습니다.';
-  else note='직입기동 주회로 과부하 계전기의 기본 설정 기준으로 모터 명판 정격전류를 적용했습니다.';
-  let phaseHtml='';
-  if(measured.length===3){
-    const avg=measured.reduce((a,b)=>a+b,0)/3;
-    const maxDev=Math.max(...measured.map(v=>Math.abs(v-avg)));
-    const imbalance=avg>0?maxDev/avg*100:0;
-    phaseHtml=`<tr><th>R / S / T 실측전류</th><td>${measured.map(v=>num(v,2)+' A').join(' / ')}</td></tr><tr><th>평균 부하전류</th><td>${num(avg,2)} A</td></tr><tr><th>최대 상전류</th><td>${num(Math.max(...measured),2)} A</td></tr><tr><th>전류 불평형률</th><td>${num(imbalance,2)} %</td></tr>`;
-  }
-  $('mpResult').innerHTML=`<div class="card" id="mpReport"><h4>모터 과부하 보호계전기 설정 결과</h4>
-    <div class="metric-grid"><div class="metric"><span>모터 명판 정격전류</span><strong>${num(rated,2)} A</strong></div><div class="metric"><span>주회로 기준 설정전류</span><strong>${num(primarySetting,2)} A</strong></div><div class="metric"><span>${hasCT?'계전기 2차 설정 기준':'계전기 설정 기준'}</span><strong>${num(relaySetting,3)} A</strong></div></div>
-    <table class="report-table"><tbody><tr><th>기동방식</th><td>${methodLabel}</td></tr><tr><th>계전기 방식</th><td>${method==='vfd'?'인버터 전자열동 보호 우선':relayType==='ct'?'CT형':'직결형'}</td></tr><tr><th>계전기 설치 위치</th><td>${method==='starDelta'?(location==='delta'?'△ 내부(권선 측)':'주회로(선전류 측)'):method==='vfd'?'인버터 모터보호 기능':'주회로'}</td></tr><tr><th>적용 환산계수</th><td>${factor.toFixed(3)} × 명판전류</td></tr>${hasCT?`<tr><th>CT비</th><td>${num(ctPrimary,0)} / ${num(ctSecondary,0)}</td></tr><tr><th>계전기 2차 환산식</th><td>${num(primarySetting,3)} × ${num(ctSecondary,0)} ÷ ${num(ctPrimary,0)} = ${num(relaySetting,3)} A</td></tr>`:''}${phaseHtml}</tbody></table>
-    <p class="basis">${note}</p><p class="basis"><strong>설정 유의사항:</strong> 명판 정격전류를 기본 기준으로 한 계산 참고값입니다. 계전기 설정범위·눈금·CT 결선·서비스팩터·트립클래스·제조사 지침을 확인하고, 모터 기동 및 정상 운전 상태를 점검한 후 최종 설정하세요. 서비스팩터만으로 임의 증액하지 마세요.</p>
-    <div class="actions"><button class="secondary" type="button" onclick="copyElementText('mpReport')">결과 복사</button></div></div>`;
-  $('mpResult').classList.remove('hidden');
-}
-
 function resetEnergy(){
   ['energyKw','energyAmp','meterBefore','meterAfter'].forEach(id=>$(id).value='');
   $('energyLoad').value='100';$('energyHours').value='8';$('energyDays').value='30';$('energyQty').value='1';

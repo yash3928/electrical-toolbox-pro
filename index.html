@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="전기 실무 Toolbox" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=10.16.0" />
+  <link rel="stylesheet" href="style.css?v=10.17.0" />
 </head>
 <body>
   <main class="app">
@@ -236,11 +236,10 @@
     <section id="calculator" class="panel">
       <div class="card">
         <h2>🧮 전기계산기</h2>
-        <p class="help">부하전류, 전압강하, 모터 보호계전기 설정 참고, 3상 전류 불평형률, 전력량을 계산합니다.</p>
+        <p class="help">부하전류, 전압강하, 3상 전류 불평형률, 전력량을 계산합니다.</p>
         <div class="calc-tabs">
           <button type="button" class="calc-tab active" data-calc="current">부하전류</button>
           <button type="button" class="calc-tab" data-calc="voltageDrop">전압강하</button>
-          <button type="button" class="calc-tab" data-calc="motorProtection">모터 보호계전기</button>
           <button type="button" class="calc-tab" data-calc="imbalance">전류 불평형률</button>
           <button type="button" class="calc-tab" data-calc="energy">전력량</button>
         </div>
@@ -281,32 +280,9 @@
         </div>
       </div>
 
-      <div class="calc-panel" id="calc-motorProtection">
-        <div class="card">
-          <h3>③ 모터 과부하 보호계전기 설정 계산</h3>
-          <div class="grid">
-            <label>모터 명판 정격전류(A)<input id="mpRatedCurrent" type="number" min="0.01" step="0.01" placeholder="필수 권장 · 예: 15.2"></label>
-            <label>기동방식<select id="mpStartMethod"><option value="dol">직입기동</option><option value="starDelta">Y-△ 기동</option><option value="vfd">인버터 운전</option></select></label>
-            <label>계전기 방식<select id="mpRelayType"><option value="direct">직결형(CT 미사용)</option><option value="ct">CT형(변류기 사용)</option></select></label>
-            <label id="mpLocationWrap" class="hidden">계전기 설치 위치<select id="mpLocation"><option value="line">주회로(선전류 측)</option><option value="delta">△ 내부(권선 측)</option></select></label>
-            <label id="mpCtPrimaryWrap" class="hidden">CT 1차 정격(A)<input id="mpCtPrimary" type="number" min="1" step="1" placeholder="예: 50"></label>
-            <label id="mpCtSecondaryWrap" class="hidden">CT 2차 정격(A)<select id="mpCtSecondary"><option value="5">5A</option><option value="1">1A</option></select></label>
-          </div>
-          <h4>실측 부하전류 (선택 입력)</h4>
-          <div class="grid">
-            <label>R상 전류(A)<input id="mpLoadR" type="number" min="0" step="0.01" placeholder="예: 12.1"></label>
-            <label>S상 전류(A)<input id="mpLoadS" type="number" min="0" step="0.01" placeholder="예: 12.4"></label>
-            <label>T상 전류(A)<input id="mpLoadT" type="number" min="0" step="0.01" placeholder="예: 11.9"></label>
-          </div>
-          <p class="basis">과부하 설정은 모터 명판 정격전류와 계전기 설치 위치를 기준으로 계산합니다. 실측 R·S·T 전류는 평균 부하전류와 상전류 불평형 확인용이며, 실측값만으로 모터 정격전류나 정식 설정값을 역산하지 않습니다. Y-△ 기동은 계전기가 △ 내부에 설치된 경우에만 0.58배 환산을 적용합니다.</p>
-          <div class="actions"><button id="mpCalcBtn" class="primary" type="button">과부하 설정값 계산</button><button id="mpResetBtn" class="secondary" type="button">초기화</button></div>
-          <div id="mpResult" class="result hidden"></div>
-        </div>
-      </div>
-
       <div class="calc-panel" id="calc-imbalance">
         <div class="card">
-          <h3>④ 3상 전류 불평형률 계산</h3>
+          <h3>③ 3상 전류 불평형률 계산</h3>
           <div class="grid">
             <label>R상 전류(A)<input id="imbR" type="number" min="0" step="0.01" placeholder="예: 15"></label>
             <label>S상 전류(A)<input id="imbS" type="number" min="0" step="0.01" placeholder="예: 12"></label>
@@ -320,7 +296,7 @@
 
       <div class="calc-panel" id="calc-energy">
         <div class="card">
-          <h3>⑤ 전력량 계산기 (kWh)</h3>
+          <h3>④ 전력량 계산기 (kWh)</h3>
           <div class="calc-tabs energy-modes">
             <button type="button" class="energy-mode active" data-energy-mode="kw">소비전력 기준</button>
             <button type="button" class="energy-mode" data-energy-mode="current">전압·전류 기준</button>
@@ -406,8 +382,8 @@
     <section class="notice"><strong>주의</strong> 본 도구는 KEC, 한전 요금표, 국내 표준 자재 기준을 활용한 실무 보조용입니다. 최종 설계·시공 전 최신 규정, 포설조건, 제조사 치수, 사내 기준을 확인하세요.</section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="database.js?v=10.16.0"></script>
-  <script src="script.js?v=10.16.0"></script>
+  <script src="database.js?v=10.17.0"></script>
+  <script src="script.js?v=10.17.0"></script>
   <script>
     (function () {
       function showUpdateNotice(registration) {
