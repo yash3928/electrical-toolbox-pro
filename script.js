@@ -176,56 +176,64 @@ function calcVoltageDrop(){
   $('vdResult').classList.remove('hidden');
 }
 function initMotorProtectionCalculator(){
-  $('mpStartMethod').addEventListener('change',()=>{
+  const updateMotorProtectionInputs=()=>{
     const star=$('mpStartMethod').value==='starDelta';
     const vfd=$('mpStartMethod').value==='vfd';
+    const ct=$('mpRelayType').value==='ct'&&!vfd;
     $('mpLocationWrap').classList.toggle('hidden',!star);
-    $('mpCtPrimaryWrap').classList.toggle('hidden',vfd);
-    $('mpCtSecondaryWrap').classList.toggle('hidden',vfd);
-  });
+    $('mpCtPrimaryWrap').classList.toggle('hidden',!ct);
+    $('mpCtSecondaryWrap').classList.toggle('hidden',!ct);
+  };
+  $('mpStartMethod').addEventListener('change',updateMotorProtectionInputs);
+  $('mpRelayType').addEventListener('change',updateMotorProtectionInputs);
   $('mpCalcBtn').addEventListener('click',calcMotorProtection);
   $('mpResetBtn').addEventListener('click',()=>{
-    $('mpRatedCurrent').value='';$('mpStartMethod').value='dol';$('mpLocation').value='line';
-    $('mpCtPrimary').value='';$('mpCtSecondary').value='5';
-    $('mpLocationWrap').classList.add('hidden');$('mpCtPrimaryWrap').classList.remove('hidden');$('mpCtSecondaryWrap').classList.remove('hidden');
-    $('mpResult').classList.add('hidden');
+    ['mpRatedCurrent','mpCtPrimary','mpLoadR','mpLoadS','mpLoadT'].forEach(id=>$(id).value='');
+    $('mpStartMethod').value='dol';$('mpRelayType').value='direct';$('mpLocation').value='line';$('mpCtSecondary').value='5';
+    updateMotorProtectionInputs();$('mpResult').classList.add('hidden');$('mpResult').innerHTML='';
   });
+  updateMotorProtectionInputs();
 }
 function calcMotorProtection(){
   const rated=Number($('mpRatedCurrent').value), method=$('mpStartMethod').value;
-  if(!(rated>0)) return alert('모터 명판전류(A)를 입력하세요.');
-  const location=$('mpLocation').value;
-  const factor=(method==='starDelta'&&location==='delta')?0.58:1;
+  const relayType=$('mpRelayType').value, location=$('mpLocation').value;
+  const phaseValues=['mpLoadR','mpLoadS','mpLoadT'].map(id=>$(id).value.trim()===''?null:Number($(id).value));
+  if(phaseValues.some(v=>v!==null&&(!Number.isFinite(v)||v<0))) return alert('실측 부하전류는 0 이상의 숫자로 입력하세요.');
+  const measured=phaseValues.filter(v=>v!==null);
+  if(measured.length>0&&measured.length!==3) return alert('상전류 불평형을 확인하려면 R·S·T 세 상의 전류를 모두 입력하세요.');
+  if(!(rated>0)){
+    if(measured.length===3){
+      const avg=measured.reduce((a,b)=>a+b,0)/3;
+      const maxDev=Math.max(...measured.map(v=>Math.abs(v-avg)));
+      const imbalance=avg>0?maxDev/avg*100:0;
+      $('mpResult').innerHTML=`<div class="card" id="mpReport"><h4>실측 부하전류 분석 결과</h4><div class="metric-grid"><div class="metric"><span>평균 부하전류</span><strong>${num(avg,2)} A</strong></div><div class="metric"><span>최대 상전류</span><strong>${num(Math.max(...measured),2)} A</strong></div><div class="metric"><span>전류 불평형률</span><strong>${num(imbalance,2)} %</strong></div></div><p class="basis"><strong>과부하 설정값 산출 불가:</strong> 실측 부하전류만으로 모터 정격전류를 확정할 수 없습니다. 모터 명판 또는 제조사 자료에서 정격전류를 확인한 뒤 설정하세요. 측정값은 운전상태 및 불평형 검토에만 사용합니다.</p><div class="actions"><button class="secondary" type="button" onclick="copyElementText('mpReport')">결과 복사</button></div></div>`;
+      $('mpResult').classList.remove('hidden');return;
+    }
+    return alert('모터 명판 정격전류(A)를 입력하세요. 실측전류만으로 과부하 설정값을 확정할 수 없습니다.');
+  }
+  const factor=(method==='starDelta'&&location==='delta')?Math.sqrt(1/3):1;
   const primarySetting=rated*factor;
   const ctPrimary=Number($('mpCtPrimary').value), ctSecondary=Number($('mpCtSecondary').value);
-  const hasCT=method!=='vfd'&&ctPrimary>0;
-  if(hasCT&&!(ctSecondary>0)) return alert('CT 2차 정격을 확인하세요.');
+  if(relayType==='ct'&&method!=='vfd'&&(!(ctPrimary>0)||!(ctSecondary>0))) return alert('CT 1차 및 2차 정격을 올바르게 입력하세요.');
+  const hasCT=relayType==='ct'&&method!=='vfd';
   const relaySetting=hasCT?primarySetting*ctSecondary/ctPrimary:primarySetting;
   const methodLabel=method==='dol'?'직입기동':method==='starDelta'?'Y-△ 기동':'인버터 운전';
   let note='';
-  if(method==='vfd'){
-    note='인버터 자체 전자열동 보호기능을 사용하는 경우 모터 명판전류를 인버터의 모터 정격전류 파라미터에 입력하는 것을 우선 검토하세요. 인버터 1차측 EOCR은 모터전류와 동일하지 않으므로 이 계산값을 적용하지 마세요.';
-  }else if(method==='starDelta'){
-    note=location==='delta'?'계전기가 △ 내부 권선 측에 설치된 조건으로 0.58배 참고값을 계산했습니다. 실제 결선과 계전기 매뉴얼의 설정 기준을 반드시 대조하세요.':'계전기가 주회로 선전류 측에 설치된 조건으로 모터 명판전류를 기준으로 표시했습니다.';
-  }else{
-    note='직입기동 주회로에 설치된 과부하 계전기의 기본 참고값으로 모터 명판전류를 표시했습니다. 기동시간·서비스계수·계전기 트립클래스는 별도 확인하세요.';
+  if(method==='vfd') note='인버터 자체 전자열동 보호기능을 사용하는 경우 인버터의 모터 정격전류 파라미터에 모터 명판 정격전류를 입력하는 것을 우선 검토하세요. 인버터 1차측 전류는 모터 출력전류와 다를 수 있으므로 1차측 EOCR 설정값으로 단순 적용하지 마세요.';
+  else if(method==='starDelta') note=location==='delta'?'△ 내부 권선 측 설치 조건으로 명판전류의 1/√3(약 0.58)을 환산했습니다. 실제 주회로/권선 결선과 계전기 제조사 결선도를 확인하세요.':'주회로 선전류 측 설치 조건으로 명판 정격전류를 적용했습니다.';
+  else note='직입기동 주회로 과부하 계전기의 기본 설정 기준으로 모터 명판 정격전류를 적용했습니다.';
+  let phaseHtml='';
+  if(measured.length===3){
+    const avg=measured.reduce((a,b)=>a+b,0)/3;
+    const maxDev=Math.max(...measured.map(v=>Math.abs(v-avg)));
+    const imbalance=avg>0?maxDev/avg*100:0;
+    phaseHtml=`<tr><th>R / S / T 실측전류</th><td>${measured.map(v=>num(v,2)+' A').join(' / ')}</td></tr><tr><th>평균 부하전류</th><td>${num(avg,2)} A</td></tr><tr><th>최대 상전류</th><td>${num(Math.max(...measured),2)} A</td></tr><tr><th>전류 불평형률</th><td>${num(imbalance,2)} %</td></tr>`;
   }
-  $('mpResult').innerHTML=`<div class="card" id="mpReport"><h4>모터 보호계전기 설정 참고 결과</h4>
-    <div class="metric-grid">
-      <div class="metric"><span>모터 명판전류</span><strong>${num(rated,2)} A</strong></div>
-      <div class="metric"><span>주회로 기준 설정전류</span><strong>${num(primarySetting,2)} A</strong></div>
-      <div class="metric"><span>계전기 표시 참고값</span><strong>${num(relaySetting,2)} A</strong></div>
-    </div>
-    <table class="report-table"><tbody>
-      <tr><th>기동방식</th><td>${methodLabel}</td></tr>
-      <tr><th>계전기 설치 위치</th><td>${method==='starDelta'?(location==='delta'?'△ 내부':'주회로 선전류 측'):method==='vfd'?'인버터 모터보호 기능':'주회로'}</td></tr>
-      <tr><th>적용 배율</th><td>${factor.toFixed(2)} × 명판전류</td></tr>
-      ${hasCT?`<tr><th>CT비</th><td>${num(ctPrimary,0)} / ${num(ctSecondary,0)}</td></tr><tr><th>계전기 2차 입력 참고값</th><td>${num(relaySetting,3)} A</td></tr>`:''}
-    </tbody></table>
-    <p class="basis">${note}</p>
-    <p class="basis"><strong>주의:</strong> 이 값은 초기 설정 검토용 참고값이며 최종 설정값을 자동 확정하지 않습니다. EOCR/계전기 모델별 설정범위, CT 결선·비율, 모터 서비스계수, 보호방식, 제조사 매뉴얼을 확인하고 실제 운전전류와 시험 결과로 조정하세요.</p>
-    <div class="actions"><button class="secondary" type="button" onclick="copyElementText('mpReport')">결과 복사</button></div>
-  </div>`;
+  $('mpResult').innerHTML=`<div class="card" id="mpReport"><h4>모터 과부하 보호계전기 설정 결과</h4>
+    <div class="metric-grid"><div class="metric"><span>모터 명판 정격전류</span><strong>${num(rated,2)} A</strong></div><div class="metric"><span>주회로 기준 설정전류</span><strong>${num(primarySetting,2)} A</strong></div><div class="metric"><span>${hasCT?'계전기 2차 설정 기준':'계전기 설정 기준'}</span><strong>${num(relaySetting,3)} A</strong></div></div>
+    <table class="report-table"><tbody><tr><th>기동방식</th><td>${methodLabel}</td></tr><tr><th>계전기 방식</th><td>${method==='vfd'?'인버터 전자열동 보호 우선':relayType==='ct'?'CT형':'직결형'}</td></tr><tr><th>계전기 설치 위치</th><td>${method==='starDelta'?(location==='delta'?'△ 내부(권선 측)':'주회로(선전류 측)'):method==='vfd'?'인버터 모터보호 기능':'주회로'}</td></tr><tr><th>적용 환산계수</th><td>${factor.toFixed(3)} × 명판전류</td></tr>${hasCT?`<tr><th>CT비</th><td>${num(ctPrimary,0)} / ${num(ctSecondary,0)}</td></tr><tr><th>계전기 2차 환산식</th><td>${num(primarySetting,3)} × ${num(ctSecondary,0)} ÷ ${num(ctPrimary,0)} = ${num(relaySetting,3)} A</td></tr>`:''}${phaseHtml}</tbody></table>
+    <p class="basis">${note}</p><p class="basis"><strong>설정 유의사항:</strong> 명판 정격전류를 기본 기준으로 한 계산 참고값입니다. 계전기 설정범위·눈금·CT 결선·서비스팩터·트립클래스·제조사 지침을 확인하고, 모터 기동 및 정상 운전 상태를 점검한 후 최종 설정하세요. 서비스팩터만으로 임의 증액하지 마세요.</p>
+    <div class="actions"><button class="secondary" type="button" onclick="copyElementText('mpReport')">결과 복사</button></div></div>`;
   $('mpResult').classList.remove('hidden');
 }
 
