@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="전기 실무 Toolbox" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=10.10.0" />
+  <link rel="stylesheet" href="style.css?v=10.11.0" />
 </head>
 <body>
   <main class="app">
@@ -370,26 +370,27 @@
         <p class="basis">단위: 기본요금 원/kW, 전력량요금 원/kWh. 부가가치세·전력산업기반기금·기후환경요금 등 최종 청구금액 구성요소와는 구분해서 확인하세요.</p>
       </div>
       <div class="card">
-        <h3>요금표 PDF 반자동 분석</h3>
-        <p class="help">GitHub Pages 보안 구조상 요금 데이터는 tariff.json으로 분리했습니다. PDF 분석 후 갱신 보조 JSON을 확인하고, 최종적으로 tariff.json을 교체하는 방식으로 관리합니다. 검증되지 않은 단가를 최신 요금으로 간주하지 마세요.</p>
+        <h3>한전 요금표 PDF로 갱신하기</h3>
+        <p class="help">한전 요금표 PDF를 올리면 문서의 텍스트와 시행일을 읽고, 현재 요금표를 복사한 편집 화면을 만듭니다. 단가를 원문과 대조해 수정한 뒤 적용해야 합니다. 스캔 이미지 PDF는 OCR이 지원되지 않으므로 텍스트가 추출되지 않으면 원문을 보며 직접 입력해 주세요.</p>
         <div class="grid">
           <label class="full">한전 요금표 PDF
             <input id="tariffPdfFile" type="file" accept="application/pdf" />
           </label>
         </div>
         <div class="actions">
-          <button id="tariffPdfAnalyze" class="primary" type="button">PDF 분석</button>
-          <button id="tariffPdfClear" class="secondary" type="button">분석 초기화</button>
+          <button id="tariffPdfAnalyze" class="primary" type="button">PDF 업로드 및 분석</button>
+          <button id="tariffPdfClear" class="secondary" type="button">초기화</button>
         </div>
         <div id="tariffPdfResult" class="result-in-card hidden"></div>
+        <div id="tariffEditor" class="tariff-editor hidden"></div>
       </div>
     </section>
 
     <section class="notice"><strong>주의</strong> 본 도구는 KEC, 한전 요금표, 국내 표준 자재 기준을 활용한 실무 보조용입니다. 최종 설계·시공 전 최신 규정, 포설조건, 제조사 치수, 사내 기준을 확인하세요.</section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="database.js?v=10.10.0"></script>
-  <script src="script.js?v=10.10.0"></script>
+  <script src="database.js?v=10.11.0"></script>
+  <script src="script.js?v=10.11.0"></script>
   <script>
     (function () {
       function showUpdateNotice(registration) {

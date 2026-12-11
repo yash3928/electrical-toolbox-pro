@@ -95,3 +95,21 @@ h4{margin:8px 0 6px;font-size:14px}
 .tariff-detail-head .help{margin:3px 0}
 #tariffBrowseResult .metric strong small{font-size:12px;font-weight:600;color:var(--muted)}
 @media(max-width:760px){.material-tabs{overflow-x:auto}.tariff-detail-head{display:block}.tariff-detail-head .badge{margin-top:6px}}
+
+/* v10.11.0 PDF tariff review and apply workflow */
+.tariff-editor{margin-top:16px}
+.tariff-editor-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.tariff-editor-head h4{margin:0}
+.tariff-editor-head label{min-width:190px}
+.tariff-editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tariff-edit-list{display:grid;gap:8px;margin-top:12px}
+.tariff-edit-contract{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--card)}
+.tariff-edit-contract summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer}
+.tariff-edit-contract summary span{color:var(--muted);font-size:12px}
+.tariff-edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.tariff-edit-field{font-size:12px}
+.tariff-input-line{display:flex;align-items:center;gap:6px;margin-top:4px}
+.tariff-input-line input{min-width:0;width:100%}
+.tariff-input-line small{white-space:nowrap;color:var(--muted)}
+.tariff-raw-text{white-space:pre-wrap;max-height:360px;overflow:auto;background:var(--surface-2,var(--card));padding:10px;border-radius:8px;font-size:11px}
+@media(max-width:640px){.tariff-editor-head{display:block}.tariff-editor-head label{display:block;margin-top:10px}.tariff-edit-grid{grid-template-columns:1fr 1fr}}

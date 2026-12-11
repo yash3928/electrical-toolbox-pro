@@ -313,7 +313,7 @@ function recommendMaterial(){
 }
 
 
-// ===== Individual material selection (v10.10.0) =====
+// ===== Individual material selection (v10.11.0) =====
 const IND_CABLE_SIZES = [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630];
 function initIndividualMaterial(){
   qsa('[data-material-tool]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -682,112 +682,16 @@ function renderTariffBrowse(){
   $('tariffBrowseResult').innerHTML=`<div class="tariff-detail-head"><div><h4>${esc(t.label)}</h4><p class="help">${esc(t.note||'계약 조건 별도 확인')}</p></div><span class="badge warn">탑재 데이터 기준</span></div><div class="metric-grid"><div class="metric"><span>기본요금</span><strong>${won(t.basic)}<small> / kW</small></strong></div><div class="metric"><span>전력량요금 유형</span><strong>${t.type==='tou'?'시간대별':'계절별 단일'}</strong></div></div><h4>계절별 전력량요금 <span class="small">(원/kWh)</span></h4><div class="table-wrap"><table class="report-table"><thead><tr><th>계절</th><th>적용기간</th>${kindHeader}</tr></thead><tbody>${seasonRows}</tbody></table></div><p class="basis">기본요금 단가: ${won(t.basic)}/kW · 전력량요금 단위: 원/kWh · 요금표 시행일: ${esc(tariffVersionText())}. 시간대별 요금은 계절별 경부하·중간부하·최대부하 단가를 구분해 표시합니다.</p>`;
 }
 
-function clearTariffPdfResult(){
-  const input=$('tariffPdfFile'); if(input) input.value='';
-  const box=$('tariffPdfResult'); if(box){box.innerHTML=''; box.classList.add('hidden');}
-}
 
-function normalizeTariffText(s){
-  return String(s||'')
-    .replace(/[ⅠⅡⅢ]/g,m=>({'Ⅰ':'1','Ⅱ':'2','Ⅲ':'3'}[m]||m))
-    .replace(/[\s\u00a0·ㆍ,，.\-_/()（）\[\]{}]/g,'')
-    .replace(/전력/g,'')
-    .toLowerCase();
-}
-function findTariffEffectiveDate(text){
-  const m = text.match(/(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*시행/);
-  if(!m) return '';
-  return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
-}
-async function extractPdfText(file){
-  if(typeof pdfjsLib==='undefined') throw new Error('PDF 분석 라이브러리를 불러오지 못했습니다. 인터넷 연결 후 다시 시도하세요.');
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const data = new Uint8Array(await file.arrayBuffer());
-  const pdf = await pdfjsLib.getDocument({data}).promise;
-  let text='';
-  const pages=[];
-  for(let p=1;p<=pdf.numPages;p++){
-    const page=await pdf.getPage(p);
-    const content=await page.getTextContent();
-    const items=content.items.map(x=>({str:x.str, x:x.transform?.[4]||0, y:x.transform?.[5]||0})).filter(x=>String(x.str).trim());
-    const rows=[];
-    items.sort((a,b)=>Math.abs(b.y-a.y)>3?b.y-a.y:a.x-b.x).forEach(it=>{
-      let row=rows.find(r=>Math.abs(r.y-it.y)<3);
-      if(!row){row={y:it.y, items:[]}; rows.push(row);}
-      row.items.push(it);
-    });
-    const lines=rows.sort((a,b)=>b.y-a.y).map(r=>r.items.sort((a,b)=>a.x-b.x).map(i=>i.str).join(' ').trim()).filter(Boolean);
-    pages.push({page:p, lines});
-    text += `\n--- page ${p} ---\n` + lines.join('\n');
-  }
-  return {text,pages};
-}
-function labelKeywords(label){
-  const raw=String(label||'').replace(/[ⅠⅡⅢ]/g,m=>({'Ⅰ':'1','Ⅱ':'2','Ⅲ':'3'}[m]||m));
-  const kind=(raw.match(/(일반용|산업용|교육용|농사용|가로등|심야|전기자동차)/)||[])[1]||'';
-  const ab=(raw.match(/[\(（]([갑을ABC])?[\)）]/)||[])[1]||'';
-  const voltage=(raw.match(/고압\s*[ABC]?|저압/)||[])[0]||'';
-  const choice=(raw.match(/선택\s*[123]/)||[])[0]||'';
-  const variant=normalizeTariffText([kind,ab,voltage,choice].join(''));
-  return {full:normalizeTariffText(label), variant, parts:[kind,ab,voltage,choice].filter(Boolean).map(normalizeTariffText)};
-}
-function looseLabelDetected(normalizedText,label){
-  const k=labelKeywords(label);
-  if(k.full && normalizedText.includes(k.full)) return true;
-  if(k.variant && normalizedText.includes(k.variant)) return true;
-  if(k.parts.length>=3 && k.parts.every(part=>normalizedText.includes(part))) return true;
-  return false;
-}
-function numberVariants(n){
-  const v=Number(n);
-  if(!isFinite(v)) return [];
-  const fixed1=(Math.round(v*10)/10).toFixed(1);
-  const int=String(Math.round(v));
-  const comma=Math.round(v).toLocaleString('ko-KR');
-  return Array.from(new Set([String(n), fixed1, fixed1.replace(/\.0$/,''), int, comma]));
-}
-function numberPresent(text,n){
-  return numberVariants(n).some(v=>text.includes(v));
-}
-function tariffNumbers(t){
-  const out=[t.basic];
-  if(t.type==='tou'){
-    ['summer','springAutumn','winter'].forEach(s=>['light','mid','peak'].forEach(k=>out.push(t.energy[s][k])));
-  }else{
-    ['summer','springAutumn','winter'].forEach(s=>out.push(t.energy[s]));
-  }
-  return out.filter(v=>v!==undefined&&v!==null);
-}
-function detectTariffLabels(text){
-  const nt=normalizeTariffText(text);
-  return getTariffs().map(t=>{
-    const labelHit=looseLabelDetected(nt,t.label);
-    const nums=tariffNumbers(t);
-    const matchedNums=nums.filter(v=>numberPresent(text,v)).length;
-    const ratio=nums.length?matchedNums/nums.length:0;
-    return {id:t.id,label:t.label,type:t.type,labelHit,matchedNums,totalNums:nums.length,ratio};
-  }).filter(d=>d.labelHit || d.ratio>=0.7)
-    .sort((a,b)=>(b.labelHit-a.labelHit)||(b.ratio-a.ratio)||a.label.localeCompare(b.label,'ko'));
-}
-function buildTariffUpdateDraft(effective,detected,text,fileName){
-  return {
-    schema:'electrical-toolbox-pro-tariff-update-draft-v1',
-    fileName,
-    analyzedAt:new Date().toISOString(),
-    detectedEffectiveDate:effective,
-    currentTariffVersion:tariffVersionText(),
-    suggestedTariffVersion:effective && !effective.includes('실패') ? effective : tariffVersionText(),
-    detectedTariffCount:detected.length,
-    detectedTariffs:detected,
-    instruction:'이 결과는 tariff.json 갱신 보조 자료입니다. 감지된 계약종별과 원문 단가를 확인한 뒤 tariff.json을 갱신하세요.',
-    textPreview:text.slice(0,12000)
-  };
-}
-let tariffUpdateDraftText = '';
 let tariffPdfRawText = '';
-function downloadTextFile(filename, text){
+let tariffPdfFileName = '';
+let tariffPdfEffectiveDate = '';
+let tariffWorkingContracts = [];
+let tariffWorkingVersion = '';
+
+function downloadTextFile(filename, text, mime='application/json;charset=utf-8'){
   try{
-    const blob=new Blob([text||''],{type:'text/plain;charset=utf-8'});
+    const blob=new Blob([text||''],{type:mime});
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=url;
@@ -795,51 +699,177 @@ function downloadTextFile(filename, text){
     a.style.display='none';
     document.body.appendChild(a);
     a.click();
-    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 500);
-  }catch(e){
-    alert('다운로드 실패: '+e.message);
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 700);
+  }catch(e){ alert('다운로드 실패: '+e.message); }
+}
+function clearTariffPdfResult(){
+  if($('tariffPdfFile')) $('tariffPdfFile').value='';
+  if($('tariffPdfResult')){ $('tariffPdfResult').innerHTML=''; $('tariffPdfResult').classList.add('hidden'); }
+  if($('tariffEditor')){ $('tariffEditor').innerHTML=''; $('tariffEditor').classList.add('hidden'); }
+  tariffPdfRawText=''; tariffPdfFileName=''; tariffPdfEffectiveDate='';
+  tariffWorkingContracts=[]; tariffWorkingVersion='';
+}
+function normalizeTariffText(s){
+  return String(s||'').replace(/[ⅠⅡⅢ]/g,m=>({'Ⅰ':'1','Ⅱ':'2','Ⅲ':'3'}[m]||m))
+    .replace(/[\s\u00a0·ㆍ,，.\-_/()（）\[\]{}]/g,'').replace(/전력/g,'').toLowerCase();
+}
+function findTariffEffectiveDate(text){
+  const patterns=[
+    /(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*(?:부터|시행)/,
+    /(20\d{2})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})\s*(?:부터|시행)?/
+  ];
+  for(const re of patterns){
+    const m=String(text).match(re);
+    if(m) return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
   }
+  return '';
 }
-function downloadTariffDraft(){
-  if(!tariffUpdateDraftText) return alert('먼저 PDF를 분석해 주세요.');
-  downloadTextFile('tariff-update-draft.json', tariffUpdateDraftText);
+async function extractPdfText(file){
+  if(typeof pdfjsLib==='undefined') throw new Error('PDF 분석 라이브러리를 불러오지 못했습니다. 인터넷 연결 후 다시 시도하세요.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  let text='';
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p), content=await page.getTextContent();
+    const items=content.items.map(x=>({str:x.str,x:x.transform?.[4]||0,y:x.transform?.[5]||0})).filter(x=>String(x.str).trim());
+    const rows=[];
+    items.sort((a,b)=>Math.abs(b.y-a.y)>3?b.y-a.y:a.x-b.x).forEach(it=>{
+      let row=rows.find(r=>Math.abs(r.y-it.y)<3);
+      if(!row){row={y:it.y,items:[]};rows.push(row);}
+      row.items.push(it);
+    });
+    const lines=rows.sort((a,b)=>b.y-a.y).map(r=>r.items.sort((a,b)=>a.x-b.x).map(i=>i.str).join(' ').trim()).filter(Boolean);
+    text+=`\n--- page ${p} ---\n${lines.join('\n')}`;
+  }
+  return {text,pages:pdf.numPages};
 }
-function downloadTariffRawText(){
-  if(!tariffPdfRawText) return alert('먼저 PDF를 분석해 주세요.');
-  downloadTextFile('tariff-pdf-text.txt', tariffPdfRawText);
+function tariffInputValue(t, path){
+  if(path==='basic') return Number(t.basic);
+  const [season,key]=path.split('.');
+  return key ? Number(t.energy?.[season]?.[key]) : Number(t.energy?.[season]);
+}
+function tariffEditorFields(t){
+  const fields=[{key:'basic',label:'기본요금',unit:'원/kW'}];
+  ['summer','springAutumn','winter'].forEach(season=>{
+    if(t.type==='tou'){
+      ['light','mid','peak'].forEach(k=>fields.push({key:`${season}.${k}`,label:`${seasonsShortKo[season]} ${loadKo[k]}`,unit:'원/kWh'}));
+    }else fields.push({key:season,label:`${seasonsShortKo[season]} 전력량요금`,unit:'원/kWh'});
+  });
+  return fields;
+}
+function renderTariffEditor(){
+  const editor=$('tariffEditor');
+  if(!editor) return;
+  const rows=tariffWorkingContracts.map((t,i)=>{
+    const fields=tariffEditorFields(t);
+    const controls=fields.map(f=>`<label class="tariff-edit-field">${esc(f.label)}<span class="tariff-input-line"><input type="number" step="0.1" min="0.1" data-tariff-index="${i}" data-tariff-path="${f.key}" value="${tariffInputValue(t,f.key)}"><small>${f.unit}</small></span></label>`).join('');
+    return `<details class="tariff-edit-contract" open><summary><strong>${esc(t.label)}</strong><span>${t.type==='tou'?'시간대별':'계절별 단일'}</span></summary><div class="tariff-edit-grid">${controls}</div></details>`;
+  }).join('');
+  editor.innerHTML=`<div class="tariff-editor-head"><div><h4>요금 단가 검토 및 수정</h4><p class="help">기존 값이 미리 입력되어 있습니다. PDF 원문과 비교해 변경된 단가만 수정하세요. 자동 추출이 불확실한 값은 직접 확인해야 합니다.</p></div><label>신규 시행일<input id="tariffNewEffectiveDate" type="date" value="${esc(tariffWorkingVersion)}"></label></div>
+    <div class="tariff-editor-actions"><button id="tariffApplyBtn" class="primary" type="button">검토한 요금표 적용</button><button id="tariffDownloadBtn" class="secondary" type="button">tariff.json 다운로드</button></div>
+    <div id="tariffChangeSummary" class="basis">단가를 수정하면 변경 내역이 여기에 표시됩니다.</div>
+    <div class="tariff-edit-list">${rows}</div>
+    <div class="tariff-editor-actions"><button id="tariffApplyBtnBottom" class="primary" type="button">검토한 요금표 적용</button><button id="tariffDownloadBtnBottom" class="secondary" type="button">tariff.json 다운로드</button></div>`;
+  editor.classList.remove('hidden');
+  editor.querySelectorAll('[data-tariff-index]').forEach(input=>input.addEventListener('input',updateTariffChangeSummary));
+  $('tariffApplyBtn').addEventListener('click',applyTariffEditor);
+  $('tariffApplyBtnBottom').addEventListener('click',applyTariffEditor);
+  $('tariffDownloadBtn').addEventListener('click',downloadEditedTariffJson);
+  $('tariffDownloadBtnBottom').addEventListener('click',downloadEditedTariffJson);
+  updateTariffChangeSummary();
+}
+function collectTariffEditorValues(){
+  const contracts=JSON.parse(JSON.stringify(tariffWorkingContracts));
+  $('tariffEditor').querySelectorAll('[data-tariff-index]').forEach(input=>{
+    const i=Number(input.dataset.tariffIndex), path=input.dataset.tariffPath, value=Number(input.value);
+    if(!Number.isFinite(value)||value<=0) throw new Error(`${contracts[i].label}의 ${path} 단가를 확인하세요.`);
+    if(path==='basic') contracts[i].basic=value;
+    else{
+      const [season,key]=path.split('.');
+      if(key) contracts[i].energy[season][key]=value;
+      else contracts[i].energy[season]=value;
+    }
+  });
+  return contracts;
+}
+function updateTariffChangeSummary(){
+  const box=$('tariffChangeSummary'); if(!box) return;
+  try{
+    const now=collectTariffEditorValues(), changes=[];
+    now.forEach((t,i)=>tariffEditorFields(t).forEach(f=>{
+      const before=tariffInputValue(tariffWorkingContracts[i],f.key), after=tariffInputValue(t,f.key);
+      if(Math.abs(before-after)>0.00001) changes.push(`${t.label} · ${f.label}: ${before} → ${after} ${f.unit}`);
+    }));
+    box.innerHTML=changes.length?`<strong>수정된 단가 ${changes.length}건</strong><ul>${changes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'변경된 단가가 없습니다. 현재 입력값 그대로 적용할 수 있습니다.';
+  }catch(e){ box.textContent=e.message; }
+}
+function buildTariffJson(contracts){
+  const effective=$('tariffNewEffectiveDate')?.value||tariffWorkingVersion||appTariffVersion;
+  return {
+    ...appTariffMeta,
+    schema:appTariffMeta.schema||'electrical-toolbox-pro-tariff-v1',
+    version:effective,
+    effectiveDate:effective,
+    reviewedOn:new Date().toISOString().slice(0,10),
+    source:'한국전력공사 요금표 PDF (사용자 업로드)',
+    sourceFile:tariffPdfFileName||appTariffMeta.sourceFile||'',
+    verificationStatus:'user_reviewed_not_officially_verified',
+    verificationNote:'사용자가 PDF 원문과 대조해 적용한 데이터입니다. 한전 공식 원문 전체와 독립적인 전수 검증이 완료되었다는 의미는 아닙니다.',
+    contracts
+  };
+}
+function applyTariffEditor(){
+  let contracts;
+  try{ contracts=collectTariffEditorValues(); }catch(e){ return alert(e.message); }
+  const data=buildTariffJson(contracts), validation=validateTariffData(data);
+  if(!validation.ok) return alert('요금표 데이터 검증에 실패했습니다.\n'+validation.errors.join('\n'));
+  const changes=$('tariffChangeSummary')?.innerText||'변경 내역 없음';
+  if(!confirm(`PDF 원문과 단가를 대조했습니까?\n\n${changes}\n\n확인하면 현재 브라우저 세션의 요금표가 새 데이터로 바뀝니다. 다른 사용자에게 반영하려면 tariff.json을 다운로드해 GitHub에 배포해야 합니다.`)) return;
+  appTariffs=contracts;
+  appTariffMeta=data;
+  appTariffVerificationStatus=data.verificationStatus;
+  appTariffVersion=data.effectiveDate;
+  appTariffValidation=validation;
+  tariffJsonStatus=`사용자 검토 요금표 적용 (${appTariffVersion} 시행, ${contracts.length}개 계약종별)`;
+  populateTariffBrowse();
+  initTariffAdmin();
+  $('tariffPdfResult').insertAdjacentHTML('beforeend','<p class="basis"><strong>적용 완료:</strong> 현재 브라우저에서 요금표가 갱신되었습니다. 영구 배포를 위해 아래 tariff.json을 GitHub Pages 저장소에 교체해 주세요.</p>');
+}
+function downloadEditedTariffJson(){
+  try{
+    const contracts=collectTariffEditorValues(), data=buildTariffJson(contracts);
+    const validation=validateTariffData(data);
+    if(!validation.ok) return alert(validation.errors.join('\n'));
+    downloadTextFile('tariff.json',JSON.stringify(data,null,2));
+  }catch(e){ alert(e.message); }
 }
 async function analyzeTariffPdf(){
-  const file=$('tariffPdfFile')?.files?.[0];
-  const box=$('tariffPdfResult');
+  const file=$('tariffPdfFile')?.files?.[0], box=$('tariffPdfResult');
   if(!file) return alert('분석할 한전 요금표 PDF를 선택하세요.');
   if(!box) return;
   box.classList.remove('hidden');
-  box.innerHTML='<div class="basis">PDF 표·텍스트를 분석하는 중입니다...</div>';
+  box.innerHTML='<div class="basis">PDF 페이지와 텍스트를 분석하는 중입니다...</div>';
+  $('tariffEditor')?.classList.add('hidden');
   try{
-    const extracted=await extractPdfText(file);
-    const text=extracted.text;
-    const effective=findTariffEffectiveDate(text)||'시행일 자동 인식 실패';
-    const detected=detectTariffLabels(text);
-    const draft=buildTariffUpdateDraft(effective,detected,text,file.name);
-    const detectedRows=detected.map(d=>`<tr><td>${esc(d.id)}</td><td>${esc(d.label)}</td><td>${d.type==='tou'?'시간대별':'단일'}</td><td>${d.labelHit?'감지':'보조감지'}</td><td>${d.matchedNums}/${d.totalNums}</td></tr>`).join('') || '<tr><td colspan="5">감지된 계약종별이 없습니다. PDF 원문 텍스트를 다운로드해 확인하세요.</td></tr>';
-    const json=JSON.stringify(draft,null,2);
-    tariffUpdateDraftText=json;
-    tariffPdfRawText=text;
+    const extracted=await extractPdfText(file), text=extracted.text;
+    tariffPdfRawText=text; tariffPdfFileName=file.name;
+    tariffPdfEffectiveDate=findTariffEffectiveDate(text);
+    tariffWorkingVersion=tariffPdfEffectiveDate||appTariffVersion||'';
+    tariffWorkingContracts=JSON.parse(JSON.stringify(getTariffs()));
+    const textLength=text.replace(/--- page \d+ ---/g,'').trim().length;
+    const scanned=textLength<80;
     box.innerHTML=`<h4>PDF 분석 결과</h4><div class="table-wrap"><table class="report-table"><tbody>
-      <tr><th>파일명</th><td>${esc(file.name)}</td></tr>
-      <tr><th>현재 요금표</th><td>${tariffVersionText()} 시행</td></tr>
-      <tr><th>PDF 인식 기준일</th><td>${esc(effective)}</td></tr>
-      <tr><th>감지 계약종별</th><td>${detected.length}개</td></tr>
+      <tr><th>파일명</th><td>${esc(file.name)}</td></tr><tr><th>페이지 수</th><td>${extracted.pages}페이지</td></tr>
+      <tr><th>시행일 인식</th><td>${tariffPdfEffectiveDate?esc(tariffPdfEffectiveDate):'자동 인식 실패 — 시행일을 직접 입력하세요.'}</td></tr>
+      <tr><th>텍스트 추출량</th><td>${textLength.toLocaleString('ko-KR')}자</td></tr>
+      <tr><th>PDF 유형 판정</th><td>${scanned?'스캔 이미지형 또는 텍스트 미포함':'텍스트 추출 가능'}</td></tr>
     </tbody></table></div>
-    <div class="basis">PDF 표 추출은 갱신 보조 기능입니다. <b>적용 전 한전 원문 단가와 미리보기 값을 반드시 대조</b>하세요. 현재 단계에서는 GitHub Pages 보안상 database.js를 직접 덮어쓰지 않고 갱신 보조 파일을 생성합니다.</div>
-    <details open><summary>감지된 계약종별 보기</summary><div class="table-wrap"><table class="report-table"><thead><tr><th>ID</th><th>계약종별</th><th>구분</th><th>감지방식</th><th>현재 DB 단가 대조</th></tr></thead><tbody>${detectedRows}</tbody></table></div></details>
-    <div class="actions">
-      <button class="secondary" type="button" onclick="downloadTariffDraft()">갱신 보조 JSON 다운로드</button>
-      <button class="secondary" type="button" onclick="downloadTariffRawText()">PDF 원문 텍스트 다운로드</button>
-    </div>`;
-  }catch(e){
-    box.innerHTML=`<div class="basis">PDF 분석 실패: ${esc(e.message)}</div>`;
-  }
+    <div class="basis">${scanned?'이 PDF에서는 텍스트가 거의 추출되지 않았습니다. 현재 버전은 OCR을 지원하지 않으므로 PDF를 열어 단가를 직접 입력해야 합니다.':'PDF 텍스트를 읽었습니다. 표의 셀 구조와 단가를 자동으로 확정하지는 않으므로, 아래 편집 화면에서 원문과 한 항목씩 대조해 주세요.'}</div>
+    <details><summary>PDF에서 추출한 텍스트 보기</summary><pre class="tariff-raw-text">${esc(text.slice(0,25000))}</pre></details>
+    <div class="actions"><button type="button" class="secondary" id="tariffRawDownload">추출 텍스트 저장</button></div>`;
+    $('tariffRawDownload').addEventListener('click',()=>downloadTextFile('kepco-tariff-pdf-extracted.txt',tariffPdfRawText,'text/plain;charset=utf-8'));
+    renderTariffEditor();
+  }catch(e){ box.innerHTML=`<div class="basis">PDF 분석 실패: ${esc(e.message)}</div>`; }
 }
 
 function copyElementText(id){const el=$(id); if(!el) return; navigator.clipboard?.writeText(el.innerText).then(()=>alert('복사했습니다.')).catch(()=>alert('복사에 실패했습니다.'));}
