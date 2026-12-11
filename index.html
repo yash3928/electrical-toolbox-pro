@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="전기 실무 Toolbox" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=10.9.0" />
+  <link rel="stylesheet" href="style.css?v=10.10.0" />
 </head>
 <body>
   <main class="app">
@@ -23,7 +23,8 @@
 
     <nav class="tabs" aria-label="메뉴">
       <button class="tab active" data-tab="converter">⚡ 전기변환기</button>
-      <button class="tab" data-tab="material">🔧 자재선정</button>
+      <button class="tab" data-tab="material">🔧 통합 자재선정</button>
+      <button class="tab" data-tab="materialIndividual">🧰 개별 자재선정</button>
       <button class="tab" data-tab="calculator">🧮 전기계산</button>
       <button class="tab" data-tab="saving">💡 전력절감</button>
       <button class="tab" data-tab="tariffAdmin">📊 한전 요금표 관리</button>
@@ -104,20 +105,8 @@
       <div id="matResult" class="result hidden"></div>
     </section>
 
-    <section id="conduit" class="panel">
-      <div class="card"><h2>전선관 부속 선정</h2><div class="grid"><label>전선관 종류<select id="conduitType"><option value="CD">CD관</option><option value="GW">GW 방수후렉시블관</option></select></label><label>전선관 규격<select id="conduitSize"></select></label></div><div class="actions"><button id="conduitBtn" class="primary">부속 추천</button></div></div>
-      <div id="conduitResult" class="result hidden"></div>
-    </section>
 
-    <section id="cable" class="panel">
-      <div class="card"><h2>케이블 압착단자 선정</h2><p class="help">단자 구멍 규격은 현장 기기 치수 확인 후 최종 적용하세요.</p><div class="grid"><label>케이블 종류<select id="cableType"><option value="CV_4C">CV 4C</option><option value="CV_3C">CV 3C</option><option value="CV_2C">CV 2C</option><option value="HIV_SINGLE">HIV/IV 단심</option></select></label><label>케이블 굵기<select id="cableSq"></select></label></div><div class="actions"><button id="cableBtn" class="primary">자재 추천</button></div></div>
-      <div id="cableResult" class="result hidden"></div>
-    </section>
 
-    <section id="terminalBlock" class="panel">
-      <div class="card"><h2>단자대 규격별 자재 선정</h2><p class="help">단자대 정격과 극수를 선택하면 해당 단자대 범위에 들어오는 케이블 굵기와 압착단자 참고 규격을 자동 표시합니다.</p><div class="grid"><label>단자대 정격<select id="tbAmp"></select></label><label>극수<select id="tbPole"><option>2P</option><option>3P</option><option selected>4P</option></select></label></div><p id="tbRangeHint" class="basis"></p></div>
-      <div id="tbResult" class="result hidden"></div>
-    </section>
 
     <section id="saving" class="panel">
       <div class="card">
@@ -186,6 +175,66 @@
       <div id="savingResult" class="result hidden"></div>
     </section>
 
+
+
+
+    <section id="materialIndividual" class="panel">
+      <div class="card">
+        <h2>🧰 개별 자재선정</h2>
+        <p class="help">부하용량을 입력하지 않고 필요한 자재만 따로 선택할 수 있습니다. 선정 결과는 현장 확인용 참고이며, 차단기 차단용량과 케이블 허용전류 등은 실제 계통·포설조건·제조사 자료로 최종 확인하세요.</p>
+        <div class="calc-tabs material-tabs">
+          <button type="button" class="calc-tab active" data-material-tool="breaker">차단기</button>
+          <button type="button" class="calc-tab" data-material-tool="cable">전선·케이블</button>
+          <button type="button" class="calc-tab" data-material-tool="lug">압착단자</button>
+          <button type="button" class="calc-tab" data-material-tool="terminal">단자대</button>
+          <button type="button" class="calc-tab" data-material-tool="conduit">전선관·부속</button>
+        </div>
+      </div>
+
+      <div class="material-tool-panel active" id="material-tool-breaker">
+        <div class="card">
+          <h3>① 차단기 개별 선정</h3>
+          <div class="grid">
+            <label>차단기 종류<select id="indBreakerType"><option value="MCCB">MCCB 배선용차단기</option><option value="ELB">ELB 누전차단기</option></select></label>
+            <label>극수<select id="indBreakerPole"><option value="2P">2P</option><option value="3P" selected>3P</option><option value="4P">4P</option></select></label>
+            <label>프레임(AF)<select id="indBreakerAF"><option>30</option><option>50</option><option>60</option><option>100</option><option>125</option><option>150</option><option>225</option><option>250</option><option>400</option></select></label>
+            <label>정격전류(AT)<select id="indBreakerAT"></select></label>
+            <label id="indSensitivityWrap">정격감도전류<select id="indSensitivity"><option value="30">30mA</option><option value="100">100mA</option><option value="200">200mA</option><option value="500">500mA</option></select></label>
+          </div>
+          <p class="basis">차단기 종류·극수·AF·AT를 독립적으로 확인합니다. ELB 감도전류는 회로 용도와 보호 목적에 따라 선정해야 하며, 정격차단전류(kA)는 예상 단락전류와 제조사 카탈로그를 별도로 확인하세요.</p>
+          <div class="actions"><button id="indBreakerShow" class="primary" type="button">차단기 규격 확인</button><button id="indBreakerReset" class="secondary" type="button">초기화</button></div>
+          <div id="indBreakerResult" class="result hidden"></div>
+        </div>
+      </div>
+
+      <div class="material-tool-panel" id="material-tool-cable">
+        <div class="card">
+          <h3>② 전선·케이블 개별 선택</h3>
+          <div class="grid">
+            <label>전선·케이블 종류<select id="indCableType"><option value="CV">CV</option><option value="FCV">F-CV</option><option value="HIV">HIV</option><option value="HFIX">HFIX</option><option value="KIV">KIV</option></select></label>
+            <label>심수<select id="indCableCore"><option value="1C">1C 단심</option><option value="2C">2C</option><option value="3C">3C</option><option value="4C" selected>4C</option></select></label>
+            <label>도체 굵기<select id="indCableSq"></select></label>
+            <label>설치 환경<select id="indCableInstall"><option>전선관 내</option><option>케이블 트레이</option><option>노출·직접 고정</option><option>지중</option></select></label>
+          </div>
+          <p class="basis">케이블 종류·심수·SQ를 별도로 확인하는 기능입니다. 허용전류는 공사방법, 절연체 온도등급, 부하도체 수, 주위온도, 집합조건에 따라 달라지므로 검증되지 않은 단일 허용전류를 자동 표시하지 않습니다.</p>
+          <div class="actions"><button id="indCableShow" class="primary" type="button">케이블 규격 확인</button><button id="indCableReset" class="secondary" type="button">초기화</button></div>
+          <div id="indCableResult" class="result hidden"></div>
+        </div>
+      </div>
+
+      <div class="material-tool-panel" id="material-tool-lug">
+        <div class="material-tool-inner"><div class="card"><h2>케이블 압착단자 선정</h2><p class="help">단자 구멍 규격은 현장 기기 치수 확인 후 최종 적용하세요.</p><div class="grid"><label>케이블 종류<select id="cableType"><option value="CV_4C">CV 4C</option><option value="CV_3C">CV 3C</option><option value="CV_2C">CV 2C</option><option value="HIV_SINGLE">HIV/IV 단심</option></select></label><label>케이블 굵기<select id="cableSq"></select></label></div><div class="actions"><button id="cableBtn" class="primary">자재 추천</button></div></div>
+      <div id="cableResult" class="result hidden"></div></div>
+      </div>
+      <div class="material-tool-panel" id="material-tool-terminal">
+        <div class="material-tool-inner"><div class="card"><h2>단자대 규격별 자재 선정</h2><p class="help">단자대 정격과 극수를 선택하면 해당 단자대 범위에 들어오는 케이블 굵기와 압착단자 참고 규격을 자동 표시합니다.</p><div class="grid"><label>단자대 정격<select id="tbAmp"></select></label><label>극수<select id="tbPole"><option>2P</option><option>3P</option><option selected>4P</option></select></label></div><p id="tbRangeHint" class="basis"></p></div>
+      <div id="tbResult" class="result hidden"></div></div>
+      </div>
+      <div class="material-tool-panel" id="material-tool-conduit">
+        <div class="material-tool-inner"><div class="card"><h2>전선관 부속 선정</h2><div class="grid"><label>전선관 종류<select id="conduitType"><option value="CD">CD관</option><option value="GW">GW 방수후렉시블관</option></select></label><label>전선관 규격<select id="conduitSize"></select></label></div><div class="actions"><button id="conduitBtn" class="primary">부속 추천</button></div></div>
+      <div id="conduitResult" class="result hidden"></div></div>
+      </div>
+    </section>
 
 
     <section id="calculator" class="panel">
@@ -307,8 +356,18 @@
     <section id="tariffAdmin" class="panel">
       <div class="card">
         <h2>📊 한전 요금표 관리</h2>
-        <p class="help">요금표 데이터와 기준일을 확인하고, 새 한전 요금표 PDF를 업로드해 텍스트를 분석합니다. 요금 데이터 34개 항목은 최신 공식 원문과 전수 대조가 완료되지 않은 참고 상태입니다. 실제 요금 정산에 사용하기 전에 최신 한전 PDF와 대조하세요.</p>
+        <p class="help">현재 앱에 탑재된 34개 계약종별 요금 데이터를 검색하고, 기본요금·계절별 전력량요금을 바로 확인할 수 있습니다. 공식 원문 전수 대조가 끝나지 않은 항목은 참고용으로 표시합니다.</p>
         <div id="tariffInfo" class="result-in-card"></div>
+      </div>
+      <div class="card">
+        <h3>현재 탑재 요금표에서 단가 찾기</h3>
+        <div class="grid tariff-filter-grid">
+          <label>계약종별 분류<select id="tariffCategory"><option value="">전체 계약종별</option><option value="일반용">일반용</option><option value="산업용">산업용</option><option value="교육용">교육용</option><option value="농사용">농사용</option><option value="주택용">주택용</option><option value="가로등">가로등</option><option value="심야">심야</option><option value="기타">기타</option></select></label>
+          <label>계약종별 검색<input id="tariffSearch" type="search" placeholder="예: 산업용(을), 고압A, 선택Ⅱ"></label>
+          <label class="full">요금표 선택<select id="tariffBrowseSelect"></select></label>
+        </div>
+        <div id="tariffBrowseResult" class="result-in-card"></div>
+        <p class="basis">단위: 기본요금 원/kW, 전력량요금 원/kWh. 부가가치세·전력산업기반기금·기후환경요금 등 최종 청구금액 구성요소와는 구분해서 확인하세요.</p>
       </div>
       <div class="card">
         <h3>요금표 PDF 반자동 분석</h3>
@@ -329,8 +388,8 @@
     <section class="notice"><strong>주의</strong> 본 도구는 KEC, 한전 요금표, 국내 표준 자재 기준을 활용한 실무 보조용입니다. 최종 설계·시공 전 최신 규정, 포설조건, 제조사 치수, 사내 기준을 확인하세요.</section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="database.js?v=10.9.0"></script>
-  <script src="script.js?v=10.9.0"></script>
+  <script src="database.js?v=10.10.0"></script>
+  <script src="script.js?v=10.10.0"></script>
   <script>
     (function () {
       function showUpdateNotice(registration) {

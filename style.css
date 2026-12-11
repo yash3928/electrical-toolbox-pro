@@ -83,3 +83,15 @@ h4{margin:8px 0 6px;font-size:14px}
 .energy-mode{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:9px;padding:9px 11px;font-weight:700;white-space:nowrap}
 .energy-mode.active{background:#1f2937;color:#fff;border-color:#1f2937}
 .energy-input-panel{display:none}.energy-input-panel.active{display:block}
+
+/* v10.10.0: independent material selection and tariff browser */
+.material-tabs{flex-wrap:nowrap}
+.material-tool-panel{display:none}
+.material-tool-panel.active{display:block}
+.material-tool-inner .card{margin-bottom:8px}
+.tariff-filter-grid{margin:8px 0}
+.tariff-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tariff-detail-head h4{margin:0}
+.tariff-detail-head .help{margin:3px 0}
+#tariffBrowseResult .metric strong small{font-size:12px;font-weight:600;color:var(--muted)}
+@media(max-width:760px){.material-tabs{overflow-x:auto}.tariff-detail-head{display:block}.tariff-detail-head .badge{margin-top:6px}}

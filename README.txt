@@ -56,3 +56,8 @@ v1.4.7: 앱 아이콘 내부 문구와 홈 화면 표시 이름을 dzzhzz로 변
 - KEC 핸드북 e-Book(공식): https://kec.kea.kr/sub_tech/regulation_book.php?cate=2024-2-S&mode=ebook
 - KEPCO 전기공급약관 별표1: https://cyber.kepco.co.kr/ckepco/front/jsp/CY/D/C/CYDCHP00401.jsp
 - 전력요금표 데이터는 최신 공식 원문과 전수 검증 전이므로 tariff.json의 검증 상태를 partial_verification_required로 표시.
+
+[v10.10.0 추가사항]
+- 기존 통합 자재선정은 유지하고, 차단기·전선/케이블·압착단자·단자대·전선관/부속 개별 선정 메뉴 추가.
+- 한전 요금표 관리에 계약종별 분류/검색, 기본요금, 계절별 및 시간대별 전력량요금 조회 기능 추가.
+- 기존 tariff.json의 공식 원문 전수 대조 미완료 상태를 경고로 표시하며, 기존 단가를 임의로 최신 검증값으로 표기하지 않음.

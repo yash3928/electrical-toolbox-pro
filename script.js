@@ -9,6 +9,8 @@ let appTariffVersion = (typeof TARIFF_VERSION !== 'undefined') ? TARIFF_VERSION 
 let appTariffs = (typeof TARIFFS !== 'undefined') ? TARIFFS : [];
 let tariffJsonStatus = '내장 요금표 사용';
 let appTariffValidation = {ok:true, errors:[], warnings:[]};
+let appTariffMeta = {};
+let appTariffVerificationStatus = 'unknown';
 
 function validateTariffData(data){
   const errors=[];
@@ -52,8 +54,9 @@ function validateTariffData(data){
 }
 function validationBadge(v){
   if(!v) return '';
-  if(v.errors?.length) return `<span class="badge danger">검증 실패</span>`;
-  return `<span class="badge ok">검증된 요금표</span>`;
+  if(v.errors?.length) return `<span class="badge danger">데이터 형식 오류</span>`;
+  if(appTariffVerificationStatus !== 'verified') return `<span class="badge warn">공식 원문 전수 대조 필요</span>`;
+  return `<span class="badge ok">공식 원문 대조 완료</span>`;
 }
 function validationList(v){
   if(!v) return '';
@@ -76,6 +79,8 @@ async function loadTariffJson(){
     if(!res.ok) throw new Error('tariff.json 없음');
     const data = await res.json();
     const validation = validateTariffData(data);
+    appTariffMeta = data;
+    appTariffVerificationStatus = data.verificationStatus || 'unknown';
     if(!validation.ok) throw new Error(validation.errors.join(' / '));
     const contracts = Array.isArray(data.contracts) ? data.contracts : [];
     appTariffValidation = validation;
@@ -84,7 +89,7 @@ async function loadTariffJson(){
     tariffJsonStatus = `요금표 적용 (${appTariffVersion} 시행, ${contracts.length}개 계약종별)`;
   }catch(e){
     const builtInContracts = (typeof TARIFFS !== 'undefined' && Array.isArray(TARIFFS)) ? TARIFFS : [];
-    appTariffValidation = {ok:true, errors:[], warnings:[], contractCount:builtInContracts.length};
+    appTariffValidation = {ok:true, errors:[], warnings:['tariff.json을 불러오지 못해 내장 데이터 사용'], contractCount:builtInContracts.length};
     tariffJsonStatus = `내장 검증 요금표 적용 (${appTariffVersion} 시행, ${builtInContracts.length}개 계약종별)`;
   }
 }
@@ -211,7 +216,7 @@ function calcImbalance(){
   $('imbResult').classList.remove('hidden');
 }
 function init(){
-  initTabs(); initConverter(); initMaterial(); initConduit(); initCable(); initTerminalBlock(); initCalculator(); initSaving(); initTariffAdmin();
+  initTabs(); initConverter(); initMaterial(); initIndividualMaterial(); initConduit(); initCable(); initTerminalBlock(); initCalculator(); initSaving(); initTariffAdmin();
 }
 document.addEventListener('DOMContentLoaded', async()=>{ await loadTariffJson(); init(); });
 
@@ -305,6 +310,51 @@ function recommendMaterial(){
     $('matResult').innerHTML = `<div class="card"><h3>결과</h3><div class="actions"><button class="secondary" onclick="copyElementText('matResult')">결과 복사</button></div><div class="table-wrap"><table class="report-table"><tbody><tr><th>전원 방식</th><td>${phase==='three'?'삼상 380V':'단상 220V'}</td></tr><tr><th>부하용량</th><td>${num(kw,2)}kW${motor?` (${(MOTOR_SIZES.find(m=>Number(m.kw)===kw)||{}).hp||''}HP)`:''}</td></tr><tr><th>설계전류</th><td>${num(ib,2)}A</td></tr></tbody></table></div><h4>추천 자재</h4><div class="table-wrap"><table class="report-table"><tbody><tr><th>MCCB</th><td>${phase==='three'?'3P':'2P'} ${frame}AF / ${at}AT</td></tr><tr><th>ELB</th><td>${phase==='three'?'3P':'2P'} ${frame}AF / ${at}AT</td></tr><tr><th>감도전류</th><td>일반 회로 30mA 권장<br>인버터·UPS 등 누설전류가 큰 설비는 현장 기준에 따라 100~200mA 적용 검토</td></tr><tr><th>케이블</th><td>CV ${phase==='three'?'4C':'3C'} × ${cable.sq}SQ</td></tr><tr><th>도체 구성</th><td>${phase==='three'?'R / S / T / PE':'L / N / PE'}</td></tr><tr><th>압착단자</th><td>${terminalRecommendation(cable.sq)}</td></tr><tr><th>단자대</th><td>${at<=30?'30A':at<=60?'60A':at<=100?'100A':at<=200?'200A':'제조사 확인'} ${phase==='three'?'4P':'2P'}</td></tr><tr><th>전선관</th><td>${conduitType}${conduitSize}</td></tr><tr><th>부속</th><td>${fit.connector}, ${fit.insert}, ${fit.saddle}</td></tr><tr><th>홀커터</th><td>${HOLE_CUTTERS[conduitSize]}<br><span class="small">커넥터 체결용 권장 규격</span></td></tr></tbody></table></div><h4>KEC 검토</h4><div class="table-wrap"><table class="report-table"><thead><tr><th>기호</th><th>의미</th><th>값</th></tr></thead><tbody><tr><td>IB</td><td>설계전류</td><td class="right">${num(ib,2)}A</td></tr><tr><td>In</td><td>차단기 정격전류</td><td class="right">${at}A</td></tr><tr><td>Iz</td><td>전선 허용전류</td><td class="right">${cable.iz}A</td></tr></tbody></table></div><div class="basis">KEC 검토: IB ≤ In ≤ Iz 조건 ${ib<=at&&at<=cable.iz?'만족':'확인 필요'}. 실제 현장 적용 전 포설방법, 주위온도, 집합보정, 전압강하, 단락전류를 확인하세요.</div>${motorBreakerNotice}</div>`;
     $('matResult').classList.remove('hidden');
   }catch(e){alert(e.message)}
+}
+
+
+// ===== Individual material selection (v10.10.0) =====
+const IND_CABLE_SIZES = [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630];
+function initIndividualMaterial(){
+  qsa('[data-material-tool]').forEach(btn=>btn.addEventListener('click',()=>{
+    qsa('[data-material-tool]').forEach(x=>x.classList.toggle('active',x===btn));
+    qsa('.material-tool-panel').forEach(p=>p.classList.toggle('active',p.id==='material-tool-'+btn.dataset.materialTool));
+  }));
+  $('indBreakerAT').innerHTML=BREAKER_RATINGS.map(a=>`<option value="${a}">${a}AT</option>`).join('');
+  $('indBreakerAF').addEventListener('change',syncIndividualBreakerAT);
+  $('indBreakerType').addEventListener('change',()=>{
+    $('indSensitivityWrap').classList.toggle('hidden',$('indBreakerType').value!=='ELB');
+  });
+  $('indBreakerShow').addEventListener('click',showIndividualBreaker);
+  $('indBreakerReset').addEventListener('click',()=>{
+    $('indBreakerType').value='MCCB';$('indBreakerPole').value='3P';$('indBreakerAF').value='30';
+    syncIndividualBreakerAT();$('indBreakerResult').classList.add('hidden');
+  });
+  syncIndividualBreakerAT();
+  $('indCableSq').innerHTML=IND_CABLE_SIZES.map(s=>`<option value="${s}">${s} SQ</option>`).join('');
+  $('indCableShow').addEventListener('click',showIndividualCable);
+  $('indCableReset').addEventListener('click',()=>{
+    $('indCableType').value='CV';$('indCableCore').value='4C';$('indCableSq').value='1.5';
+    $('indCableInstall').selectedIndex=0;$('indCableResult').classList.add('hidden');
+  });
+}
+function syncIndividualBreakerAT(){
+  const af=Number($('indBreakerAF').value);
+  const allowed=BREAKER_RATINGS.filter(a=>a<=af);
+  $('indBreakerAT').innerHTML=allowed.map(a=>`<option value="${a}">${a}AT</option>`).join('');
+  if(!allowed.includes(Number($('indBreakerAT').value))) $('indBreakerAT').value=String(allowed[allowed.length-1]||30);
+}
+function showIndividualBreaker(){
+  const type=$('indBreakerType').value,pole=$('indBreakerPole').value,af=Number($('indBreakerAF').value),at=Number($('indBreakerAT').value);
+  if(!(af>0&&at>0&&at<=af)) return alert('AF와 AT를 확인하세요. AT는 AF를 초과할 수 없습니다.');
+  const sens=type==='ELB'?`<tr><th>정격감도전류</th><td>${$('indSensitivity').value}mA</td></tr>`:'';
+  $('indBreakerResult').innerHTML=`<div class="card" id="indBreakerReport"><h4>선택한 차단기 규격</h4><div class="actions"><button class="secondary" type="button" onclick="copyElementText('indBreakerReport')">결과 복사</button></div><div class="metric-grid"><div class="metric"><span>차단기 형식</span><strong>${type}</strong></div><div class="metric"><span>극수 / 정격</span><strong>${pole} · ${af}AF / ${at}AT</strong></div></div><table class="report-table"><tbody><tr><th>종류</th><td>${type==='MCCB'?'배선용차단기':'누전차단기'}</td></tr><tr><th>극수</th><td>${pole}</td></tr><tr><th>프레임 정격</th><td>${af}AF</td></tr><tr><th>정격전류</th><td>${at}AT</td></tr>${sens}<tr><th>별도 확인</th><td>정격차단전류(kA), 트립특성, 제조사별 단자·외형 치수</td></tr></tbody></table><p class="basis">선택 규격을 정리하는 도구이며, 부하전류·케이블 허용전류·예상 단락전류 검토 없이 적합성을 보증하지 않습니다.</p></div>`;
+  $('indBreakerResult').classList.remove('hidden');
+}
+function showIndividualCable(){
+  const type=$('indCableType').value,core=$('indCableCore').value,sq=Number($('indCableSq').value),install=$('indCableInstall').value;
+  $('indCableResult').innerHTML=`<div class="card" id="indCableReport"><h4>선택한 전선·케이블 규격</h4><div class="actions"><button class="secondary" type="button" onclick="copyElementText('indCableReport')">결과 복사</button></div><div class="metric-grid"><div class="metric"><span>케이블 규격</span><strong>${type} ${core}</strong></div><div class="metric"><span>도체 굵기</span><strong>${sq} SQ</strong></div></div><table class="report-table"><tbody><tr><th>종류</th><td>${type}</td></tr><tr><th>심수</th><td>${core}</td></tr><tr><th>도체 굵기</th><td>${sq} SQ</td></tr><tr><th>설치 환경</th><td>${install}</td></tr><tr><th>허용전류</th><td>공사방법·부하도체 수·온도·집합조건 확인 후 별도 산정</td></tr></tbody></table><p class="basis">케이블 규격 선택 결과입니다. 동일 SQ라도 케이블 구조와 포설조건에 따라 허용전류 및 외경이 달라집니다.</p></div>`;
+  $('indCableResult').classList.remove('hidden');
 }
 
 // ===== Accessories =====
@@ -582,19 +632,54 @@ function basisDetails(results){const basisRows=results.map(x=>`<tr><td>${esc(x.i
 function compressHours(hours){ if(!hours.length) return ''; const sorted=[...hours].sort((a,b)=>a-b); const ranges=[]; let start=sorted[0], prev=sorted[0]; for(let i=1;i<=sorted.length;i++){ if(sorted[i]===prev+1){prev=sorted[i]; continue;} ranges.push(`${String(start).padStart(2,'0')}:00~${String((prev+1)%24).padStart(2,'0')}:00`); start=prev=sorted[i]; } return ranges.join(', '); }
 
 
+
 function initTariffAdmin(){
   const box=$('tariffInfo');
   if(!box || !getTariffs().length) return;
   const touCount=getTariffs().filter(t=>t.type==='tou').length;
   const flatCount=getTariffs().filter(t=>t.type==='flat').length;
+  const verifyNote=appTariffMeta.verificationNote || '공식 원문 대조 상태를 확인할 수 없습니다.';
   box.innerHTML=`<div class="table-wrap"><table class="report-table"><tbody>
-    <tr><th>현재 요금표 기준</th><td>${tariffVersionText()} 시행</td></tr>
-    <tr><th>탑재 계약종별</th><td>${getTariffs().length}개 (시간대별 ${touCount}개, 단일요금 ${flatCount}개)</td></tr>
-    <tr><th>데이터 검사</th><td>${validationBadge(appTariffValidation)}</td></tr>
-    <tr><th>계절 기준</th><td>${tariffSeasonBasisText()}</td></tr>
-  </tbody></table></div>${validationList(appTariffValidation)}${kepcoTimeGuideHtml()}`;
+    <tr><th>탑재 요금표 기준일</th><td>${esc(tariffVersionText())} 시행</td></tr>
+    <tr><th>계약종별</th><td>${getTariffs().length}개 (시간대별 ${touCount}개, 단일요금 ${flatCount}개)</td></tr>
+    <tr><th>데이터 상태</th><td>${validationBadge(appTariffValidation)}</td></tr>
+    <tr><th>계절 구분</th><td>${tariffSeasonBasisText()}</td></tr>
+    <tr><th>데이터 확인일</th><td>${esc(appTariffMeta.reviewedOn || '-')}</td></tr>
+    <tr><th>출처</th><td>${esc(appTariffMeta.source || '내장 데이터')} ${appTariffMeta.sourceUrl?`· <a href="${esc(appTariffMeta.sourceUrl)}" target="_blank" rel="noopener">한전 요금표 안내</a>`:''}</td></tr>
+  </tbody></table></div><div class="basis">${esc(verifyNote)}</div>${validationList(appTariffValidation)}${kepcoTimeGuideHtml()}`;
+  $('tariffBrowseSelect').addEventListener('change',renderTariffBrowse);
+  $('tariffCategory').addEventListener('change',populateTariffBrowse);
+  $('tariffSearch').addEventListener('input',populateTariffBrowse);
+  populateTariffBrowse();
   $('tariffPdfAnalyze')?.addEventListener('click', analyzeTariffPdf);
   $('tariffPdfClear')?.addEventListener('click', clearTariffPdfResult);
+}
+function tariffCategoryOf(t){
+  const m=String(t.label||'').match(/^(일반용|산업용|교육용|농사용|주택용|가로등|심야)/);
+  return m?m[1]:'기타';
+}
+function populateTariffBrowse(){
+  const category=$('tariffCategory')?.value||'', query=($('tariffSearch')?.value||'').trim().toLowerCase();
+  const list=getTariffs().filter(t=>(!category||tariffCategoryOf(t)===category)&&(!query||String(t.label+' '+t.note+' '+t.id).toLowerCase().includes(query)));
+  $('tariffBrowseSelect').innerHTML=list.map(t=>`<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
+  if(!list.length){
+    $('tariffBrowseResult').innerHTML='<p class="help">검색 조건에 맞는 계약종별이 없습니다. 검색어를 지우거나 분류를 전체로 변경하세요.</p>';
+    return;
+  }
+  renderTariffBrowse();
+}
+function renderTariffBrowse(){
+  const t=getTariffs().find(x=>x.id===$('tariffBrowseSelect').value);
+  if(!t) return;
+  const seasonRows=['summer','springAutumn','winter'].map(s=>{
+    const e=t.energy[s];
+    const vals=t.type==='tou'
+      ? `<td>${num(e.light,1)}</td><td>${num(e.mid,1)}</td><td>${num(e.peak,1)}</td>`
+      : `<td colspan="3">${num(e,1)}</td>`;
+    return `<tr><th>${seasonsShortKo[s]}</th><td>${seasonPeriod(s)}</td>${vals}</tr>`;
+  }).join('');
+  const kindHeader=t.type==='tou'?'<th>경부하</th><th>중간부하</th><th>최대부하</th>':'<th colspan="3">단일 전력량요금</th>';
+  $('tariffBrowseResult').innerHTML=`<div class="tariff-detail-head"><div><h4>${esc(t.label)}</h4><p class="help">${esc(t.note||'계약 조건 별도 확인')}</p></div><span class="badge warn">탑재 데이터 기준</span></div><div class="metric-grid"><div class="metric"><span>기본요금</span><strong>${won(t.basic)}<small> / kW</small></strong></div><div class="metric"><span>전력량요금 유형</span><strong>${t.type==='tou'?'시간대별':'계절별 단일'}</strong></div></div><h4>계절별 전력량요금 <span class="small">(원/kWh)</span></h4><div class="table-wrap"><table class="report-table"><thead><tr><th>계절</th><th>적용기간</th>${kindHeader}</tr></thead><tbody>${seasonRows}</tbody></table></div><p class="basis">기본요금 단가: ${won(t.basic)}/kW · 전력량요금 단위: 원/kWh · 요금표 시행일: ${esc(tariffVersionText())}. 시간대별 요금은 계절별 경부하·중간부하·최대부하 단가를 구분해 표시합니다.</p>`;
 }
 
 function clearTariffPdfResult(){
