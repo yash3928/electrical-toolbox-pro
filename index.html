@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="전기 실무 Toolbox" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=10.11.0" />
+  <link rel="stylesheet" href="style.css?v=10.12.0" />
 </head>
 <body>
   <main class="app">
@@ -201,8 +201,26 @@
             <label>정격전류(AT)<select id="indBreakerAT"></select></label>
             <label id="indSensitivityWrap">정격감도전류<select id="indSensitivity"><option value="30">30mA</option><option value="100">100mA</option><option value="200">200mA</option><option value="500">500mA</option></select></label>
           </div>
-          <p class="basis">차단기 종류·극수·AF·AT를 독립적으로 확인합니다. ELB 감도전류는 회로 용도와 보호 목적에 따라 선정해야 하며, 정격차단전류(kA)는 예상 단락전류와 제조사 카탈로그를 별도로 확인하세요.</p>
-          <div class="actions"><button id="indBreakerShow" class="primary" type="button">차단기 규격 확인</button><button id="indBreakerReset" class="secondary" type="button">초기화</button></div>
+          <div class="kec-input-card">
+            <h4>연결 케이블 허용전류·보호협조 확인</h4>
+            <div class="grid">
+              <label>케이블 종류<select id="brKecType"><option value="CV">CV</option><option value="FCV">F-CV</option><option value="HIV">HIV</option><option value="HFIX">HFIX</option><option value="KIV">KIV</option></select></label>
+              <label>케이블 굵기<select id="brKecSq"></select></label>
+              <label>공사방법<select id="brKecMethod">
+                <option value="A1">A1 단열벽 내 전선관·단심</option><option value="A2">A2 단열벽 내 전선관·다심</option>
+                <option value="B1">B1 일반 벽체 전선관·단심</option><option value="B2" selected>B2 일반 벽체 전선관·다심</option>
+                <option value="C">C 벽면 직접 고정</option><option value="D1">D1 지중 관로</option><option value="D2">D2 직접 매설</option>
+                <option value="E">E 통풍 트레이·기중 다심</option><option value="F_TRI">F 단심 삼각 밀착</option><option value="F_FLAT">F 단심 평면 밀착</option><option value="G_H">G 단심 수평 이격</option><option value="G_V">G 단심 수직 이격</option>
+              </select></label>
+              <label>부하도체 수<select id="brKecLoaded"><option value="2">2개</option><option value="3" selected>3개</option><option value="4">4개</option></select></label>
+              <label>주위온도(℃)<select id="brKecTemp"><option>20</option><option>25</option><option selected>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option><option>60</option><option>65</option><option>70</option><option>75</option><option>80</option></select></label>
+              <label>집합 보정계수<input id="brKecGroup" type="number" min="0.1" max="1.5" step="0.01" value="1.00"></label>
+              <label>지중온도 보정계수(D1/D2용)<input id="brKecSoilFactor" type="number" min="0.1" max="1.5" step="0.01" value="1.00"></label>
+              <label>설계전류 Ib (A)<input id="brKecIb" type="number" min="0" step="0.1" placeholder="예: 42"></label>
+            </div>
+            <p class="basis">차단기 AT는 위에서 선택한 정격을 사용합니다. 기준표는 3개 부하도체 전용이며, 2개 또는 4개는 자동 산정하지 않습니다. 4C 케이블의 중성선에 고조파 전류가 흐르면 부하도체 수를 별도 검토하세요. CV/F-CV 이외의 절연체는 이 참고표의 자동 조회 대상이 아닙니다. 제조사별 I₂, 차단용량(kA), 단락보호는 별도 검토가 필요합니다.</p>
+          </div>
+          <div class="actions"><button id="indBreakerShow" class="primary" type="button">차단기 및 케이블 보호협조 확인</button><button id="indBreakerReset" class="secondary" type="button">초기화</button></div>
           <div id="indBreakerResult" class="result hidden"></div>
         </div>
       </div>
@@ -216,8 +234,25 @@
             <label>도체 굵기<select id="indCableSq"></select></label>
             <label>설치 환경<select id="indCableInstall"><option>전선관 내</option><option>케이블 트레이</option><option>노출·직접 고정</option><option>지중</option></select></label>
           </div>
-          <p class="basis">케이블 종류·심수·SQ를 별도로 확인하는 기능입니다. 허용전류는 공사방법, 절연체 온도등급, 부하도체 수, 주위온도, 집합조건에 따라 달라지므로 검증되지 않은 단일 허용전류를 자동 표시하지 않습니다.</p>
-          <div class="actions"><button id="indCableShow" class="primary" type="button">케이블 규격 확인</button><button id="indCableReset" class="secondary" type="button">초기화</button></div>
+          <div class="kec-input-card">
+            <h4>KEC 허용전류 계산 조건</h4>
+            <div class="grid">
+              <label>공사방법<select id="cabKecMethod">
+                <option value="A1">A1 단열벽 내 전선관·단심</option><option value="A2">A2 단열벽 내 전선관·다심</option>
+                <option value="B1">B1 일반 벽체 전선관·단심</option><option value="B2" selected>B2 일반 벽체 전선관·다심</option>
+                <option value="C">C 벽면 직접 고정</option><option value="D1">D1 지중 관로</option><option value="D2">D2 직접 매설</option>
+                <option value="E">E 통풍 트레이·기중 다심</option><option value="F_TRI">F 단심 삼각 밀착</option><option value="F_FLAT">F 단심 평면 밀착</option><option value="G_H">G 단심 수평 이격</option><option value="G_V">G 단심 수직 이격</option>
+              </select></label>
+              <label>부하도체 수<select id="cabKecLoaded"><option value="2">2개</option><option value="3" selected>3개</option><option value="4">4개</option></select></label>
+              <label>주위온도(℃)<select id="cabKecTemp"><option>20</option><option>25</option><option selected>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option><option>60</option><option>65</option><option>70</option><option>75</option><option>80</option></select></label>
+              <label>집합 보정계수<input id="cabKecGroup" type="number" min="0.1" max="1.5" step="0.01" value="1.00"></label>
+              <label>지중온도 보정계수(D1/D2용)<input id="cabKecSoilFactor" type="number" min="0.1" max="1.5" step="0.01" value="1.00"></label>
+              <label>설계전류 Ib (A)<input id="cabKecIb" type="number" min="0" step="0.1" placeholder="예: 42"></label>
+              <label>차단기 정격 In (A)<input id="cabKecIn" type="number" min="0" step="1" placeholder="예: 50"></label>
+            </div>
+            <p class="basis">기준표는 KEC 핸드북 부록 230-1 / KS C IEC 60364-5-52 부속서 B를 참고해 전사한 구리도체·XLPE 90℃·단일회로·공기 30℃/지중 20℃·3개 부하도체용 참고값입니다. 정식 원문 전수 대조가 완료된 인증 데이터는 아닙니다. 2개 또는 4개 부하도체는 자동 산정하지 않습니다. 4C 케이블의 중성선에 고조파 등으로 전류가 흐르면 부하도체 수를 별도 검토하세요. 집합계수는 배치·공사방법별 표를 확인해 입력하세요. D1/D2의 토양온도 보정은 별도 확인이 필요합니다.</p>
+          </div>
+          <div class="actions"><button id="indCableShow" class="primary" type="button">허용전류 및 케이블 규격 확인</button><button id="indCableReset" class="secondary" type="button">초기화</button></div>
           <div id="indCableResult" class="result hidden"></div>
         </div>
       </div>
@@ -389,8 +424,8 @@
     <section class="notice"><strong>주의</strong> 본 도구는 KEC, 한전 요금표, 국내 표준 자재 기준을 활용한 실무 보조용입니다. 최종 설계·시공 전 최신 규정, 포설조건, 제조사 치수, 사내 기준을 확인하세요.</section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="database.js?v=10.11.0"></script>
-  <script src="script.js?v=10.11.0"></script>
+  <script src="database.js?v=10.12.0"></script>
+  <script src="script.js?v=10.12.0"></script>
   <script>
     (function () {
       function showUpdateNotice(registration) {
