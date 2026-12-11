@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="전기 실무 Toolbox" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=10.13.0" />
+  <link rel="stylesheet" href="style.css?v=10.14.0" />
 </head>
 <body>
   <main class="app">
@@ -208,12 +208,12 @@
 
       <div class="material-tool-panel" id="material-tool-cable">
         <div class="card">
-          <h3>② 차단기 기준 케이블 굵기·허용전류 확인</h3>
+          <h3>② 케이블 굵기별 허용전류 확인</h3>
           <div class="grid">
-            <label>차단기 정격(AT)<select id="indCableBreaker"></select></label>
-            <label>케이블 종류<select id="indCableType"><option value="CV">CV</option><option value="FCV">F-CV</option></select></label>
+            <label>케이블 종류<select id="indCableType"></select></label>
+            <label>케이블 굵기<select id="indCableSq"></select></label>
           </div>
-          <p class="basis">차단기 정격을 선택하면 해당 정격을 만족하는 참고 케이블 굵기와 기준 허용전류를 바로 표시합니다. 공사방법은 B2(일반 벽체 전선관 내 다심), 구리 XLPE 90℃, 3개 부하도체, 단일회로, 주위온도 30℃ 조건으로 고정하며 보정 계산은 하지 않습니다.</p>
+          <p class="basis">케이블 종류와 굵기를 선택하면 기준 허용전류를 바로 표시합니다. 기준값이 마련된 절연체·도체 조합만 자동 표시하며, 별도 기준표가 필요한 케이블은 제조사 카탈로그 확인 안내가 표시됩니다.</p>
           <div id="indCableResult" class="result"></div>
         </div>
       </div>
@@ -264,13 +264,13 @@
 
       <div class="calc-panel" id="calc-ampacity">
         <div class="card">
-          <h3>② 차단기 기준 전선 허용전류 간편 확인</h3>
-          <p class="help">차단기 정격을 선택하면 기본 포설조건에서 권장 케이블 굵기와 기준 허용전류를 즉시 확인합니다.</p>
+          <h3>② 케이블 종류별 허용전류 간편 확인</h3>
+          <p class="help">기존 간편 확인 방식은 유지하고 케이블 종류 선택 항목을 확대했습니다. 기준표가 없는 케이블은 임의 허용전류를 표시하지 않습니다.</p>
           <div class="grid">
             <label>차단기 정격(AT)<select id="quickAmpBreaker"></select></label>
-            <label>케이블 종류<select id="quickAmpCableType"><option value="CV">CV</option><option value="FCV">F-CV</option></select></label>
+            <label>케이블 종류<select id="quickAmpCableType"></select></label>
           </div>
-          <div class="basis">기준 조건: 구리도체 XLPE 90℃, B2(일반 벽체 전선관 내 다심), 3개 부하도체, 단일회로, 주위온도 30℃. 보정계수는 적용하지 않는 간편 참고값입니다. 실제 설치조건이 다르면 KEC 원표 및 보정조건을 별도 검토하세요.</div>
+          <div class="basis">기준 조건: B2(일반 벽체 전선관 내 다심), 구리도체, 3개 부하도체, 단일회로, 주위온도 30℃. 절연체에 따라 PVC 70℃ 또는 XLPE 90℃ 기준표를 적용하며, 별도 기준표가 없는 종류는 제조사 자료를 확인하세요.</div>
           <div id="quickAmpResult" class="result"></div>
         </div>
       </div>
@@ -377,8 +377,8 @@
     <section class="notice"><strong>주의</strong> 본 도구는 KEC, 한전 요금표, 국내 표준 자재 기준을 활용한 실무 보조용입니다. 최종 설계·시공 전 최신 규정, 포설조건, 제조사 치수, 사내 기준을 확인하세요.</section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="database.js?v=10.13.0"></script>
-  <script src="script.js?v=10.13.0"></script>
+  <script src="database.js?v=10.14.0"></script>
+  <script src="script.js?v=10.14.0"></script>
   <script>
     (function () {
       function showUpdateNotice(registration) {

@@ -116,6 +116,7 @@ function initCalculator(){
   });
   $('quickAmpBreaker').innerHTML=BREAKER_RATINGS.map(a=>`<option value="${a}">${a}AT</option>`).join('');
   $('quickAmpBreaker').value='30';
+  $('quickAmpCableType').innerHTML=CABLE_TYPE_OPTIONS.map(x=>`<option value="${x.value}">${x.label}</option>`).join('');
   const renderQuickAmp=()=>{$('quickAmpResult').innerHTML=quickCableResultHtml(Number($('quickAmpBreaker').value),$('quickAmpCableType').value,'전선 허용전류 간편 확인');$('quickAmpResult').classList.remove('hidden');};
   $('quickAmpBreaker').addEventListener('change',renderQuickAmp);
   $('quickAmpCableType').addEventListener('change',renderQuickAmp);
@@ -307,6 +308,35 @@ function recommendMaterial(){
 // Cu conductor, XLPE 90°C, one circuit, 3 loaded conductors; air 30°C / soil 20°C.
 // Reference transcription from KEC Handbook Appendix 230-1 / KS C IEC 60364-5-52 Annex B.
 const KEC_AMPACITY_90C_CU_3LOADED = {"1.5":{"A1":17,"A2":16.5,"B1":20,"B2":19.5,"C":22,"D1":22,"D2":23,"E":23,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"2.5":{"A1":23,"A2":22,"B1":28,"B2":26,"C":30,"D1":28,"D2":30,"E":32,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"4":{"A1":31,"A2":30,"B1":37,"B2":35,"C":40,"D1":36,"D2":39,"E":42,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"6":{"A1":40,"A2":38,"B1":48,"B2":44,"C":52,"D1":44,"D2":49,"E":54,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"10":{"A1":54,"A2":51,"B1":66,"B2":60,"C":71,"D1":58,"D2":65,"E":75,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"16":{"A1":73,"A2":68,"B1":88,"B2":80,"C":96,"D1":75,"D2":84,"E":100,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"25":{"A1":95,"A2":89,"B1":117,"B2":105,"C":119,"D1":96,"D2":107,"E":127,"F_TRI":135,"F_FLAT":141,"G_H":182,"G_V":161},"35":{"A1":117,"A2":109,"B1":144,"B2":128,"C":147,"D1":115,"D2":129,"E":158,"F_TRI":169,"F_FLAT":176,"G_H":226,"G_V":201},"50":{"A1":141,"A2":130,"B1":175,"B2":154,"C":179,"D1":135,"D2":153,"E":192,"F_TRI":207,"F_FLAT":216,"G_H":275,"G_V":246},"70":{"A1":179,"A2":164,"B1":222,"B2":194,"C":229,"D1":167,"D2":188,"E":246,"F_TRI":268,"F_FLAT":279,"G_H":353,"G_V":318},"95":{"A1":216,"A2":197,"B1":269,"B2":233,"C":278,"D1":197,"D2":226,"E":298,"F_TRI":328,"F_FLAT":342,"G_H":430,"G_V":389},"120":{"A1":249,"A2":227,"B1":312,"B2":268,"C":322,"D1":223,"D2":257,"E":346,"F_TRI":383,"F_FLAT":400,"G_H":500,"G_V":454},"150":{"A1":285,"A2":259,"B1":342,"B2":300,"C":371,"D1":251,"D2":287,"E":399,"F_TRI":444,"F_FLAT":464,"G_H":577,"G_V":527},"185":{"A1":324,"A2":295,"B1":384,"B2":340,"C":424,"D1":281,"D2":324,"E":456,"F_TRI":510,"F_FLAT":533,"G_H":661,"G_V":605},"240":{"A1":380,"A2":346,"B1":450,"B2":398,"C":500,"D1":324,"D2":375,"E":538,"F_TRI":607,"F_FLAT":634,"G_H":781,"G_V":719},"300":{"A1":435,"A2":396,"B1":514,"B2":455,"C":576,"D1":365,"D2":419,"E":621,"F_TRI":703,"F_FLAT":736,"G_H":902,"G_V":833},"400":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":823,"F_FLAT":868,"G_H":1085,"G_V":1008},"500":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":946,"F_FLAT":998,"G_H":1253,"G_V":1169},"630":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":1088,"F_FLAT":1151,"G_H":1454,"G_V":1362}};
+// PVC 70°C / Cu / 3 loaded conductors / reference method B2 / 30°C air.
+// Reference: KS C IEC 60364-5-52 Annex B, Table B.52.4.
+const IEC_PVC_70C_CU_3LOADED_B2 = {"1.5":15,"2.5":20,"4":27,"6":34,"10":46,"16":62,"25":80,"35":99,"50":118,"70":149,"95":179,"120":206,"150":225,"185":255,"240":297,"300":339};
+const CABLE_TYPE_OPTIONS = [
+  {value:"CV",label:"CV (XLPE 90℃)",family:"XLPE",note:"0.6/1kV 구리 XLPE 절연"},
+  {value:"FCV",label:"F-CV (XLPE 90℃)",family:"XLPE",note:"난연 CV 계열, 제품 규격 확인"},
+  {value:"TFRCV",label:"TFR-CV (XLPE 90℃)",family:"XLPE",note:"트레이용 난연 CV 계열, 제품 규격 확인"},
+  {value:"IV",label:"IV (PVC 70℃)",family:"PVC",note:"PVC 절연 구리 단심 전선"},
+  {value:"HIV",label:"HIV (내열 PVC)",family:"UNSUPPORTED",note:"내열 등급·제조사 정격에 따라 별도 확인 필요"},
+  {value:"HFIX",label:"HFIX (저독성 난연)",family:"UNSUPPORTED",note:"제품별 절연체 온도 등급 및 KS 기준표 확인 필요"},
+  {value:"KIV",label:"KIV (PVC 유연도체)",family:"UNSUPPORTED",note:"유연도체 전선으로 제품 허용전류표 확인 필요"},
+  {value:"VCT",label:"VCT (캡타이어 케이블)",family:"UNSUPPORTED",note:"심수·사용조건·제품 규격별 허용전류 확인 필요"},
+  {value:"VCTF",label:"VCTF (비닐 캡타이어 코드)",family:"UNSUPPORTED",note:"코드류로 고정배선용 B2 표를 직접 적용하지 않음"},
+  {value:"CVV",label:"CVV (제어용 케이블)",family:"UNSUPPORTED",note:"제어용 케이블로 심수·도체 굵기·제품별 정격 확인 필요"}
+];
+function cableTypeInfo(type){return CABLE_TYPE_OPTIONS.find(x=>x.value===type)||CABLE_TYPE_OPTIONS[0];}
+function cableAmpacity(sq,type){
+  const info=cableTypeInfo(type), key=String(Number(sq));
+  if(info.family==="XLPE"){
+    const value=KEC_AMPACITY_90C_CU_3LOADED[key]?.B2;
+    return Number(value)>0?{ok:true,iz:Number(value),insulation:"XLPE 90℃",typeInfo:info}: {ok:false,reason:"선택 굵기에 대한 XLPE 기준표 값이 없습니다.",typeInfo:info};
+  }
+  if(info.family==="PVC"){
+    const value=IEC_PVC_70C_CU_3LOADED_B2[key];
+    return Number(value)>0?{ok:true,iz:Number(value),insulation:"PVC 70℃",typeInfo:info}: {ok:false,reason:"PVC 70℃ 기준표에 해당 굵기가 없습니다.",typeInfo:info};
+  }
+  return {ok:false,reason:info.note+" 자동 허용전류를 임의 산정하지 않습니다.",typeInfo:info};
+}
+
 const KEC_METHOD_NAMES={A1:'A1 단열벽 전선관·단심',A2:'A2 단열벽 전선관·다심',B1:'B1 일반 벽체 전선관·단심',B2:'B2 일반 벽체 전선관·다심',C:'C 벽면 직접 고정',D1:'D1 지중 관로',D2:'D2 직접 매설',E:'E 기중·다심',F_TRI:'F 삼각 밀착',F_FLAT:'F 평면 밀착',G_H:'G 수평 이격',G_V:'G 수직 이격'};
 const KEC_XLPE_AIR_TEMP_FACTOR={20:1.08,25:1.04,30:1.00,35:0.96,40:0.91,45:0.87,50:0.82,55:0.76,60:0.71,65:0.65,70:0.58,75:0.50,80:0.41};
 function getKecAmpacity(type,sq,method,temp,group,soilFactor,loaded){
@@ -343,7 +373,7 @@ function kecAmpacityResultHtml(data,ib,inn,label){
   <p class="basis">참고 전사 기준표를 이용해 KEC 과부하 보호협조의 기본조건 Ib ≤ In ≤ Iz를 비교했습니다. 차단기 I₂ ≤ 1.45Iz 조건은 차단기 종류·정격별 규약동작전류(I₂) 제조사 자료 확인이 필요하여 자동 합격 판정하지 않습니다. 정격차단용량(kA), 단락보호, 전압강하, 기동전류, 중성선 고조파 영향도 별도 검토 대상입니다.</p></div>`;
 }
 
-// ===== Individual material selection (v10.13.0) =====
+// ===== Individual material selection (v10.14.0) =====
 const IND_CABLE_SIZES = [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630];
 
 function initIndividualMaterial(){
@@ -361,10 +391,10 @@ function initIndividualMaterial(){
   });
   ['indBreakerPole','indBreakerSensitivity'].forEach(id=>{if($(id)) $(id).addEventListener('change',showIndividualBreaker);});
   $('indSensitivity').addEventListener('change',showIndividualBreaker);
-  $('indCableBreaker').innerHTML=BREAKER_RATINGS.map(a=>`<option value="${a}">${a}AT</option>`).join('');
-  $('indCableBreaker').value='30';
-  $('indCableBreaker').addEventListener('change',showIndividualCable);
+  $('indCableType').innerHTML=CABLE_TYPE_OPTIONS.map(x=>`<option value="${x.value}">${x.label}</option>`).join('');
+  $('indCableSq').innerHTML=IND_CABLE_SIZES.map(sq=>`<option value="${sq}">${sq}SQ</option>`).join('');
   $('indCableType').addEventListener('change',showIndividualCable);
+  $('indCableSq').addEventListener('change',showIndividualCable);
   showIndividualBreaker();
   showIndividualCable();
 }
@@ -378,32 +408,24 @@ function syncIndividualBreakerAT(){
 
 
 function getQuickCableSelection(at,type='CV'){
-  const method='B2';
   const sizes=Object.keys(KEC_AMPACITY_90C_CU_3LOADED).map(Number).sort((a,b)=>a-b);
   for(const sq of sizes){
-    const iz=Number(KEC_AMPACITY_90C_CU_3LOADED[String(sq)]?.[method]);
-    if(iz>=Number(at)) return {sq,iz,type,at:Number(at),method};
+    const data=cableAmpacity(sq,type);
+    if(data.ok && data.iz>=Number(at)) return {sq,iz:data.iz,type,at:Number(at),insulation:data.insulation};
   }
   return null;
 }
 function quickCableResultHtml(at,type='CV',heading='간편 선정 결과'){
-  const result=getQuickCableSelection(at,type);
-  if(!result) return `<div class="card"><h4>${heading}</h4><p class="basis">현재 내장 참고표 범위에서 ${num(at,0)}AT에 맞는 케이블을 찾을 수 없습니다. 더 큰 굵기의 공식 허용전류표와 제조사 자료를 확인하세요.</p></div>`;
+  const info=cableTypeInfo(type), result=getQuickCableSelection(at,type);
+  if(!result){
+    const check=cableAmpacity(IND_CABLE_SIZES[0],type);
+    return `<div class="card"><h4>${heading}</h4><p class="basis"><strong>${esc(info.label)}</strong><br>${esc(check.reason||'현재 내장 참고표 범위에서 조건에 맞는 케이블을 찾을 수 없습니다.')}</p></div>`;
+  }
   return `<div class="card" id="quickCableReport"><h4>${heading}</h4>
-    <div class="metric-grid">
-      <div class="metric"><span>선택 차단기</span><strong>${num(result.at,0)} AT</strong></div>
-      <div class="metric"><span>참고 케이블 굵기</span><strong>${result.sq} SQ</strong></div>
-      <div class="metric"><span>기준 허용전류 Iz</span><strong>${num(result.iz,1)} A</strong></div>
-    </div>
-    <table class="report-table"><tbody>
-      <tr><th>케이블 종류</th><td>${type==='CV'?'CV':'F-CV'}</td></tr>
-      <tr><th>공사방법</th><td>B2 · 일반 벽체 전선관 내 다심</td></tr>
-      <tr><th>기준조건</th><td>구리도체 XLPE 90℃ · 부하도체 3개 · 단일회로 · 주위온도 30℃</td></tr>
-      <tr><th>기본 비교</th><td>${num(result.at,0)} A ≤ ${num(result.iz,1)} A</td></tr>
-    </tbody></table>
-    <p class="basis">차단기 정격 이상인 기준 허용전류를 갖는 가장 작은 굵기를 표시한 간편 참고 결과입니다. 온도·집합·지중 등 보정계수는 적용하지 않았습니다. 실제 포설조건이 다르면 이 결과만으로 선정하지 마세요.</p>
-    <div class="actions"><button class="secondary" type="button" onclick="copyElementText('quickCableReport')">결과 복사</button></div>
-  </div>`;
+    <div class="metric-grid"><div class="metric"><span>선택 차단기</span><strong>${num(result.at,0)} AT</strong></div><div class="metric"><span>참고 케이블 굵기</span><strong>${result.sq} SQ</strong></div><div class="metric"><span>기준 허용전류 Iz</span><strong>${num(result.iz,1)} A</strong></div></div>
+    <table class="report-table"><tbody><tr><th>케이블 종류</th><td>${esc(info.label)}</td></tr><tr><th>공사방법</th><td>B2 · 일반 벽체 전선관 내 다심</td></tr><tr><th>절연체 기준</th><td>${result.insulation}</td></tr><tr><th>기준조건</th><td>구리도체 · 부하도체 3개 · 단일회로 · 주위온도 30℃</td></tr><tr><th>기본 비교</th><td>${num(result.at,0)} A ≤ ${num(result.iz,1)} A</td></tr></tbody></table>
+    <p class="basis">차단기 정격 이상인 기준 허용전류를 갖는 가장 작은 굵기를 표시한 참고 결과입니다. 실제 케이블 제품 구조와 포설조건, 온도·집합 보정, 전압강하 및 단락조건은 별도 검토하세요.</p>
+    <div class="actions"><button class="secondary" type="button" onclick="copyElementText('quickCableReport')">결과 복사</button></div></div>`;
 }
 function showIndividualBreaker(){
   const type=$('indBreakerType').value,pole=$('indBreakerPole').value,af=Number($('indBreakerAF').value),at=Number($('indBreakerAT').value);
@@ -412,11 +434,20 @@ function showIndividualBreaker(){
   $('indBreakerResult').innerHTML=`<div class="card" id="indBreakerReport"><h4>차단기 선정 결과</h4>
     <div class="metric-grid"><div class="metric"><span>차단기 종류</span><strong>${type}</strong></div><div class="metric"><span>극수 / 정격</span><strong>${pole} · ${af}AF / ${at}AT</strong></div></div>
     <table class="report-table"><tbody><tr><th>종류</th><td>${type==='MCCB'?'배선용차단기':'누전차단기'}</td></tr><tr><th>극수</th><td>${pole}</td></tr><tr><th>프레임 정격</th><td>${af}AF</td></tr><tr><th>정격전류</th><td>${at}AT</td></tr>${sens}<tr><th>정격차단용량</th><td>현장 예상 단락전류 및 제조사 카탈로그 확인</td></tr></tbody></table>
-    ${quickCableResultHtml(at,'CV','연결 케이블 간편 참고')}</div>`;
+    <p class="basis">케이블 굵기와 허용전류는 전선·케이블 메뉴에서 케이블 종류와 SQ를 직접 선택해 확인하세요.</p></div>`;
 }
 function showIndividualCable(){
-  const at=Number($('indCableBreaker').value),type=$('indCableType').value;
-  $('indCableResult').innerHTML=quickCableResultHtml(at,type,'차단기 기준 케이블·허용전류');
+  const sq=Number($('indCableSq').value),type=$('indCableType').value;
+  const info=cableTypeInfo(type),data=cableAmpacity(sq,type);
+  if(!data.ok){
+    $('indCableResult').innerHTML=`<div class="card"><h4>${esc(info.label)} · ${sq}SQ</h4><div class="basis"><strong>자동 허용전류 표시 불가</strong><br>${esc(data.reason)}<br><br>제품 제조사 카탈로그 또는 해당 케이블의 KS/KEC 적용 허용전류표를 확인하세요.</div><p class="small">케이블 종류에 따라 도체 온도, 절연체, 심수, 유연도체 여부 및 사용 장소가 달라 동일한 B2 값을 일괄 적용할 수 없습니다.</p></div>`;
+  }else{
+    $('indCableResult').innerHTML=`<div class="card" id="indCableReport"><h4>케이블 허용전류 확인 결과</h4>
+      <div class="metric-grid"><div class="metric"><span>케이블 종류</span><strong>${esc(info.label)}</strong></div><div class="metric"><span>케이블 굵기</span><strong>${sq} SQ</strong></div><div class="metric"><span>기준 허용전류 Iz</span><strong>${num(data.iz,1)} A</strong></div></div>
+      <table class="report-table"><tbody><tr><th>절연체 기준</th><td>${data.insulation}</td></tr><tr><th>공사방법</th><td>B2 · 일반 벽체 전선관 내 다심</td></tr><tr><th>기준조건</th><td>구리도체 · 3개 부하도체 · 단일회로 · 주위온도 30℃</td></tr><tr><th>제품 참고</th><td>${esc(info.note)}</td></tr></tbody></table>
+      <p class="basis">기준표의 기본 허용전류입니다. 보정계수는 적용하지 않았습니다. 실제 포설방법·주위온도·집합배선·심수·단자 허용온도에 따라 허용전류가 달라지므로 최종 선정 전 KEC 원표 및 제조사 자료를 확인하세요.</p>
+      <div class="actions"><button class="secondary" type="button" onclick="copyElementText('indCableReport')">결과 복사</button></div></div>`;
+  }
   $('indCableResult').classList.remove('hidden');
 }
 
