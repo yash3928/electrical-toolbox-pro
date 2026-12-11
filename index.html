@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="전기 실무 Toolbox" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=10.14.0" />
+  <link rel="stylesheet" href="style.css?v=10.15.0" />
 </head>
 <body>
   <main class="app">
@@ -193,7 +193,7 @@
 
       <div class="material-tool-panel active" id="material-tool-breaker">
         <div class="card">
-          <h3>① 차단기 선정 및 케이블 자동 확인</h3>
+          <h3>① 차단기 단품 선정</h3>
           <div class="grid">
             <label>차단기 종류<select id="indBreakerType"><option value="MCCB">MCCB 배선용차단기</option><option value="ELB">ELB 누전차단기</option></select></label>
             <label>극수<select id="indBreakerPole"><option value="2P">2P</option><option value="3P" selected>3P</option><option value="4P">4P</option></select></label>
@@ -201,7 +201,7 @@
             <label>정격전류(AT)<select id="indBreakerAT"></select></label>
             <label id="indSensitivityWrap">정격감도전류<select id="indSensitivity"><option value="30">30mA</option><option value="100">100mA</option><option value="200">200mA</option><option value="500">500mA</option></select></label>
           </div>
-          <p class="basis">차단기 AT를 선택하면 기본 포설조건의 케이블 굵기와 허용전류가 즉시 표시됩니다. 별도 보정계수 입력은 없습니다.</p>
+          <p class="basis">차단기 종류, 극수, 프레임 및 정격전류를 선택해 단품 규격을 확인합니다. 케이블 허용전류는 전선·케이블 메뉴에서 별도로 확인하세요.</p>
           <div id="indBreakerResult" class="result"></div>
         </div>
       </div>
@@ -236,10 +236,11 @@
     <section id="calculator" class="panel">
       <div class="card">
         <h2>🧮 전기계산기</h2>
-        <p class="help">단상·삼상 부하전류, 전선 허용전류 검토, 3상 전류 불평형률, 월간 전력요금을 계산합니다.</p>
+        <p class="help">부하전류, 전압강하, 모터 보호계전기 설정 참고, 3상 전류 불평형률, 전력량을 계산합니다.</p>
         <div class="calc-tabs">
           <button type="button" class="calc-tab active" data-calc="current">부하전류</button>
-          <button type="button" class="calc-tab" data-calc="ampacity">전선 허용전류</button>
+          <button type="button" class="calc-tab" data-calc="voltageDrop">전압강하</button>
+          <button type="button" class="calc-tab" data-calc="motorProtection">모터 보호계전기</button>
           <button type="button" class="calc-tab" data-calc="imbalance">전류 불평형률</button>
           <button type="button" class="calc-tab" data-calc="energy">전력량</button>
         </div>
@@ -262,22 +263,43 @@
         </div>
       </div>
 
-      <div class="calc-panel" id="calc-ampacity">
+      <div class="calc-panel" id="calc-voltageDrop">
         <div class="card">
-          <h3>② 케이블 종류별 허용전류 간편 확인</h3>
-          <p class="help">기존 간편 확인 방식은 유지하고 케이블 종류 선택 항목을 확대했습니다. 기준표가 없는 케이블은 임의 허용전류를 표시하지 않습니다.</p>
+          <h3>② 전압강하 계산</h3>
           <div class="grid">
-            <label>차단기 정격(AT)<select id="quickAmpBreaker"></select></label>
-            <label>케이블 종류<select id="quickAmpCableType"></select></label>
+            <label>전원 방식<select id="vdPhase"><option value="three">삼상</option><option value="single">단상</option></select></label>
+            <label>전압(V)<input id="vdVolt" type="number" min="1" step="1" value="380"></label>
+            <label>케이블 종류<select id="vdCableType"></select></label>
+            <label>케이블 굵기<select id="vdCableSq"></select></label>
+            <label>배선 길이(편도 m)<input id="vdLength" type="number" min="0.1" step="0.1" placeholder="예: 50"></label>
+            <label>부하전류(A)<input id="vdCurrent" type="number" min="0.01" step="0.01" placeholder="예: 15"></label>
+            <label>역률(PF)<input id="vdPf" type="number" min="0.01" max="1" step="0.01" value="0.90"></label>
           </div>
-          <div class="basis">기준 조건: B2(일반 벽체 전선관 내 다심), 구리도체, 3개 부하도체, 단일회로, 주위온도 30℃. 절연체에 따라 PVC 70℃ 또는 XLPE 90℃ 기준표를 적용하며, 별도 기준표가 없는 종류는 제조사 자료를 확인하세요.</div>
-          <div id="quickAmpResult" class="result"></div>
+          <p class="basis">구리도체의 절연체 온도 등급별 저항률을 이용한 간편 추정입니다. 케이블 리액턴스는 반영하지 않으며, 실제 설계는 제조사 도체저항·리액턴스와 운전온도, 기동조건을 확인하세요.</p>
+          <div class="actions"><button id="vdCalcBtn" class="primary" type="button">전압강하 계산</button><button id="vdResetBtn" class="secondary" type="button">초기화</button></div>
+          <div id="vdResult" class="result hidden"></div>
+        </div>
+      </div>
+
+      <div class="calc-panel" id="calc-motorProtection">
+        <div class="card">
+          <h3>③ 모터 보호계전기 설정 참고</h3>
+          <div class="grid">
+            <label>모터 명판전류(A)<input id="mpRatedCurrent" type="number" min="0.01" step="0.01" placeholder="예: 15.2"></label>
+            <label>기동방식<select id="mpStartMethod"><option value="dol">직입기동</option><option value="starDelta">Y-△ 기동</option><option value="vfd">인버터 운전</option></select></label>
+            <label id="mpLocationWrap" class="hidden">계전기 설치 위치<select id="mpLocation"><option value="line">주회로(선전류 측)</option><option value="delta">△ 내부(권선 측)</option></select></label>
+            <label id="mpCtPrimaryWrap">CT 1차 정격(A)<input id="mpCtPrimary" type="number" min="0" step="1" placeholder="미사용 시 비워두세요"></label>
+            <label id="mpCtSecondaryWrap">CT 2차 정격(A)<select id="mpCtSecondary"><option value="5">5A</option><option value="1">1A</option></select></label>
+          </div>
+          <p class="basis">명판전류를 기준으로 설정전류의 참고값을 산출합니다. Y-△ 기동에서 계전기가 △ 내부에 설치된 경우에만 0.58배를 적용합니다. 인버터 운전은 인버터의 모터 정격전류 파라미터를 우선 설정하세요.</p>
+          <div class="actions"><button id="mpCalcBtn" class="primary" type="button">설정 참고값 확인</button><button id="mpResetBtn" class="secondary" type="button">초기화</button></div>
+          <div id="mpResult" class="result hidden"></div>
         </div>
       </div>
 
       <div class="calc-panel" id="calc-imbalance">
         <div class="card">
-          <h3>③ 3상 전류 불평형률 계산</h3>
+          <h3>④ 3상 전류 불평형률 계산</h3>
           <div class="grid">
             <label>R상 전류(A)<input id="imbR" type="number" min="0" step="0.01" placeholder="예: 15"></label>
             <label>S상 전류(A)<input id="imbS" type="number" min="0" step="0.01" placeholder="예: 12"></label>
@@ -291,7 +313,7 @@
 
       <div class="calc-panel" id="calc-energy">
         <div class="card">
-          <h3>④ 전력량 계산기 (kWh)</h3>
+          <h3>⑤ 전력량 계산기 (kWh)</h3>
           <div class="calc-tabs energy-modes">
             <button type="button" class="energy-mode active" data-energy-mode="kw">소비전력 기준</button>
             <button type="button" class="energy-mode" data-energy-mode="current">전압·전류 기준</button>
@@ -377,8 +399,8 @@
     <section class="notice"><strong>주의</strong> 본 도구는 KEC, 한전 요금표, 국내 표준 자재 기준을 활용한 실무 보조용입니다. 최종 설계·시공 전 최신 규정, 포설조건, 제조사 치수, 사내 기준을 확인하세요.</section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="database.js?v=10.14.0"></script>
-  <script src="script.js?v=10.14.0"></script>
+  <script src="database.js?v=10.15.0"></script>
+  <script src="script.js?v=10.15.0"></script>
   <script>
     (function () {
       function showUpdateNotice(registration) {

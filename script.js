@@ -98,8 +98,8 @@ async function loadTariffJson(){
 // ===== Added calculators (v10.9.0) =====
 function initCalculator(){
   if(!$('curPhase')) return;
-  qsa('.calc-tab').forEach(btn=>btn.addEventListener('click',()=>{
-    qsa('.calc-tab').forEach(x=>x.classList.toggle('active',x===btn));
+  qsa('.calc-tab[data-calc]').forEach(btn=>btn.addEventListener('click',()=>{
+    qsa('.calc-tab[data-calc]').forEach(x=>x.classList.toggle('active',x===btn));
     qsa('.calc-panel').forEach(x=>x.classList.toggle('active',x.id==='calc-'+btn.dataset.calc));
   }));
   $('curPhase').addEventListener('change',()=>{
@@ -114,13 +114,8 @@ function initCalculator(){
     ['curKw','curResult'].forEach(id=>{if($(id)) $(id).value='';});
     $('curVolt').value='380';$('curPhase').value='three';$('curPowerType').value='input';$('curPf').value='.90';$('curEff').value='.90';$('curEff').disabled=true;$('curResult').classList.add('hidden');
   });
-  $('quickAmpBreaker').innerHTML=BREAKER_RATINGS.map(a=>`<option value="${a}">${a}AT</option>`).join('');
-  $('quickAmpBreaker').value='30';
-  $('quickAmpCableType').innerHTML=CABLE_TYPE_OPTIONS.map(x=>`<option value="${x.value}">${x.label}</option>`).join('');
-  const renderQuickAmp=()=>{$('quickAmpResult').innerHTML=quickCableResultHtml(Number($('quickAmpBreaker').value),$('quickAmpCableType').value,'전선 허용전류 간편 확인');$('quickAmpResult').classList.remove('hidden');};
-  $('quickAmpBreaker').addEventListener('change',renderQuickAmp);
-  $('quickAmpCableType').addEventListener('change',renderQuickAmp);
-  renderQuickAmp();
+  initVoltageDropCalculator();
+  initMotorProtectionCalculator();
   $('imbCalcBtn').addEventListener('click',calcImbalance);
   $('imbResetBtn').addEventListener('click',()=>{
     ['imbR','imbS','imbT'].forEach(id=>$(id).value='');$('imbResult').classList.add('hidden');
@@ -133,6 +128,105 @@ function initCalculator(){
   $('energyCalcBtn').addEventListener('click',calcEnergy);
   $('energyResetBtn').addEventListener('click',resetEnergy);
   $('curEff').disabled=true;
+}
+
+
+function initVoltageDropCalculator(){
+  $('vdCableType').innerHTML=CABLE_TYPE_OPTIONS.map(x=>`<option value="${x.value}">${x.label}</option>`).join('');
+  const fillSizes=()=>{
+    const type=$('vdCableType').value, sizes=availableCableSizes(type);
+    $('vdCableSq').innerHTML=sizes.map(sq=>`<option value="${sq}">${sq}SQ</option>`).join('');
+  };
+  fillSizes();
+  $('vdCableType').addEventListener('change',fillSizes);
+  $('vdPhase').addEventListener('change',()=>{$('vdVolt').value=$('vdPhase').value==='three'?'380':'220';});
+  $('vdCalcBtn').addEventListener('click',calcVoltageDrop);
+  $('vdResetBtn').addEventListener('click',()=>{
+    $('vdPhase').value='three';$('vdVolt').value='380';$('vdLength').value='';$('vdCurrent').value='';
+    $('vdPf').value='.90';$('vdCableType').value='CV';fillSizes();$('vdResult').classList.add('hidden');
+  });
+}
+function calcVoltageDrop(){
+  const phase=$('vdPhase').value, voltage=Number($('vdVolt').value), type=$('vdCableType').value;
+  const sq=Number($('vdCableSq').value), length=Number($('vdLength').value), current=Number($('vdCurrent').value), pf=Number($('vdPf').value);
+  if(!(voltage>0&&sq>0&&length>0&&current>0&&pf>0&&pf<=1)) return alert('전압, 케이블 굵기, 배선 길이, 부하전류, 역률을 올바르게 입력하세요.');
+  const info=cableTypeInfo(type);
+  // Approximate copper resistivity at the insulation's reference temperature.
+  const rho=info.family==='PVC'?0.0206:0.0220; // ohm·mm²/m at approx. 70°C / 90°C
+  const factor=phase==='three'?Math.sqrt(3):2;
+  const drop=factor*length*current*rho/sq*pf;
+  const percent=drop/voltage*100, endVoltage=voltage-drop;
+  const phaseLabel=phase==='three'?'삼상':'단상';
+  $('vdResult').innerHTML=`<div class="card" id="vdReport"><h4>전압강하 계산 결과</h4>
+    <div class="metric-grid">
+      <div class="metric"><span>전압강하</span><strong>${num(drop,2)} V</strong></div>
+      <div class="metric"><span>전압강하율</span><strong>${num(percent,2)} %</strong></div>
+      <div class="metric"><span>말단 예상전압</span><strong>${num(endVoltage,2)} V</strong></div>
+    </div>
+    <table class="report-table"><tbody>
+      <tr><th>전원 / 기준전압</th><td>${phaseLabel} ${num(voltage,0)}V</td></tr>
+      <tr><th>케이블</th><td>${esc(info.label)} · ${sq}SQ</td></tr>
+      <tr><th>배선 길이</th><td>${num(length,1)}m (편도)</td></tr>
+      <tr><th>부하전류 / 역률</th><td>${num(current,2)}A / ${num(pf,2)}</td></tr>
+      <tr><th>계산 기준</th><td>구리도체 저항률 약 ${rho.toFixed(4)} Ω·mm²/m</td></tr>
+    </tbody></table>
+    <p class="basis">저항성분만 반영한 간편 추정값이며 케이블 리액턴스, 접속부 저항, 실제 도체온도 변화는 포함하지 않습니다. 장거리·대전류·모터 기동 회로는 제조사 R/X 데이터와 KEC 기준으로 재검토하세요. 허용 전압강하 판정은 설비 용도와 설계기준을 확인해야 합니다.</p>
+    <div class="actions"><button class="secondary" type="button" onclick="copyElementText('vdReport')">결과 복사</button></div>
+  </div>`;
+  $('vdResult').classList.remove('hidden');
+}
+function initMotorProtectionCalculator(){
+  $('mpStartMethod').addEventListener('change',()=>{
+    const star=$('mpStartMethod').value==='starDelta';
+    const vfd=$('mpStartMethod').value==='vfd';
+    $('mpLocationWrap').classList.toggle('hidden',!star);
+    $('mpCtPrimaryWrap').classList.toggle('hidden',vfd);
+    $('mpCtSecondaryWrap').classList.toggle('hidden',vfd);
+  });
+  $('mpCalcBtn').addEventListener('click',calcMotorProtection);
+  $('mpResetBtn').addEventListener('click',()=>{
+    $('mpRatedCurrent').value='';$('mpStartMethod').value='dol';$('mpLocation').value='line';
+    $('mpCtPrimary').value='';$('mpCtSecondary').value='5';
+    $('mpLocationWrap').classList.add('hidden');$('mpCtPrimaryWrap').classList.remove('hidden');$('mpCtSecondaryWrap').classList.remove('hidden');
+    $('mpResult').classList.add('hidden');
+  });
+}
+function calcMotorProtection(){
+  const rated=Number($('mpRatedCurrent').value), method=$('mpStartMethod').value;
+  if(!(rated>0)) return alert('모터 명판전류(A)를 입력하세요.');
+  const location=$('mpLocation').value;
+  const factor=(method==='starDelta'&&location==='delta')?0.58:1;
+  const primarySetting=rated*factor;
+  const ctPrimary=Number($('mpCtPrimary').value), ctSecondary=Number($('mpCtSecondary').value);
+  const hasCT=method!=='vfd'&&ctPrimary>0;
+  if(hasCT&&!(ctSecondary>0)) return alert('CT 2차 정격을 확인하세요.');
+  const relaySetting=hasCT?primarySetting*ctSecondary/ctPrimary:primarySetting;
+  const methodLabel=method==='dol'?'직입기동':method==='starDelta'?'Y-△ 기동':'인버터 운전';
+  let note='';
+  if(method==='vfd'){
+    note='인버터 자체 전자열동 보호기능을 사용하는 경우 모터 명판전류를 인버터의 모터 정격전류 파라미터에 입력하는 것을 우선 검토하세요. 인버터 1차측 EOCR은 모터전류와 동일하지 않으므로 이 계산값을 적용하지 마세요.';
+  }else if(method==='starDelta'){
+    note=location==='delta'?'계전기가 △ 내부 권선 측에 설치된 조건으로 0.58배 참고값을 계산했습니다. 실제 결선과 계전기 매뉴얼의 설정 기준을 반드시 대조하세요.':'계전기가 주회로 선전류 측에 설치된 조건으로 모터 명판전류를 기준으로 표시했습니다.';
+  }else{
+    note='직입기동 주회로에 설치된 과부하 계전기의 기본 참고값으로 모터 명판전류를 표시했습니다. 기동시간·서비스계수·계전기 트립클래스는 별도 확인하세요.';
+  }
+  $('mpResult').innerHTML=`<div class="card" id="mpReport"><h4>모터 보호계전기 설정 참고 결과</h4>
+    <div class="metric-grid">
+      <div class="metric"><span>모터 명판전류</span><strong>${num(rated,2)} A</strong></div>
+      <div class="metric"><span>주회로 기준 설정전류</span><strong>${num(primarySetting,2)} A</strong></div>
+      <div class="metric"><span>계전기 표시 참고값</span><strong>${num(relaySetting,2)} A</strong></div>
+    </div>
+    <table class="report-table"><tbody>
+      <tr><th>기동방식</th><td>${methodLabel}</td></tr>
+      <tr><th>계전기 설치 위치</th><td>${method==='starDelta'?(location==='delta'?'△ 내부':'주회로 선전류 측'):method==='vfd'?'인버터 모터보호 기능':'주회로'}</td></tr>
+      <tr><th>적용 배율</th><td>${factor.toFixed(2)} × 명판전류</td></tr>
+      ${hasCT?`<tr><th>CT비</th><td>${num(ctPrimary,0)} / ${num(ctSecondary,0)}</td></tr><tr><th>계전기 2차 입력 참고값</th><td>${num(relaySetting,3)} A</td></tr>`:''}
+    </tbody></table>
+    <p class="basis">${note}</p>
+    <p class="basis"><strong>주의:</strong> 이 값은 초기 설정 검토용 참고값이며 최종 설정값을 자동 확정하지 않습니다. EOCR/계전기 모델별 설정범위, CT 결선·비율, 모터 서비스계수, 보호방식, 제조사 매뉴얼을 확인하고 실제 운전전류와 시험 결과로 조정하세요.</p>
+    <div class="actions"><button class="secondary" type="button" onclick="copyElementText('mpReport')">결과 복사</button></div>
+  </div>`;
+  $('mpResult').classList.remove('hidden');
 }
 
 function resetEnergy(){
@@ -312,16 +406,10 @@ const KEC_AMPACITY_90C_CU_3LOADED = {"1.5":{"A1":17,"A2":16.5,"B1":20,"B2":19.5,
 // Reference: KS C IEC 60364-5-52 Annex B, Table B.52.4.
 const IEC_PVC_70C_CU_3LOADED_B2 = {"1.5":15,"2.5":20,"4":27,"6":34,"10":46,"16":62,"25":80,"35":99,"50":118,"70":149,"95":179,"120":206,"150":225,"185":255,"240":297,"300":339};
 const CABLE_TYPE_OPTIONS = [
-  {value:"CV",label:"CV (XLPE 90℃)",family:"XLPE",note:"0.6/1kV 구리 XLPE 절연"},
-  {value:"FCV",label:"F-CV (XLPE 90℃)",family:"XLPE",note:"난연 CV 계열, 제품 규격 확인"},
-  {value:"TFRCV",label:"TFR-CV (XLPE 90℃)",family:"XLPE",note:"트레이용 난연 CV 계열, 제품 규격 확인"},
-  {value:"IV",label:"IV (PVC 70℃)",family:"PVC",note:"PVC 절연 구리 단심 전선"},
-  {value:"HIV",label:"HIV (내열 PVC)",family:"UNSUPPORTED",note:"내열 등급·제조사 정격에 따라 별도 확인 필요"},
-  {value:"HFIX",label:"HFIX (저독성 난연)",family:"UNSUPPORTED",note:"제품별 절연체 온도 등급 및 KS 기준표 확인 필요"},
-  {value:"KIV",label:"KIV (PVC 유연도체)",family:"UNSUPPORTED",note:"유연도체 전선으로 제품 허용전류표 확인 필요"},
-  {value:"VCT",label:"VCT (캡타이어 케이블)",family:"UNSUPPORTED",note:"심수·사용조건·제품 규격별 허용전류 확인 필요"},
-  {value:"VCTF",label:"VCTF (비닐 캡타이어 코드)",family:"UNSUPPORTED",note:"코드류로 고정배선용 B2 표를 직접 적용하지 않음"},
-  {value:"CVV",label:"CVV (제어용 케이블)",family:"UNSUPPORTED",note:"제어용 케이블로 심수·도체 굵기·제품별 정격 확인 필요"}
+  {value:"CV",label:"CV (XLPE 90℃)",family:"XLPE",note:"구리 XLPE 절연, B2 기준표"},
+  {value:"FCV",label:"F-CV (XLPE 90℃)",family:"XLPE",note:"난연 CV 계열, 실제 제품 규격 확인"},
+  {value:"TFRCV",label:"TFR-CV (XLPE 90℃)",family:"XLPE",note:"트레이용 난연 CV 계열, 실제 제품 규격 확인"},
+  {value:"IV",label:"IV (PVC 70℃)",family:"PVC",note:"구리 PVC 절연, B2 기준표"}
 ];
 function cableTypeInfo(type){return CABLE_TYPE_OPTIONS.find(x=>x.value===type)||CABLE_TYPE_OPTIONS[0];}
 function cableAmpacity(sq,type){
@@ -373,7 +461,7 @@ function kecAmpacityResultHtml(data,ib,inn,label){
   <p class="basis">참고 전사 기준표를 이용해 KEC 과부하 보호협조의 기본조건 Ib ≤ In ≤ Iz를 비교했습니다. 차단기 I₂ ≤ 1.45Iz 조건은 차단기 종류·정격별 규약동작전류(I₂) 제조사 자료 확인이 필요하여 자동 합격 판정하지 않습니다. 정격차단용량(kA), 단락보호, 전압강하, 기동전류, 중성선 고조파 영향도 별도 검토 대상입니다.</p></div>`;
 }
 
-// ===== Individual material selection (v10.14.0) =====
+// ===== Individual material selection (v10.15.0) =====
 const IND_CABLE_SIZES = [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630];
 
 function initIndividualMaterial(){
@@ -392,8 +480,8 @@ function initIndividualMaterial(){
   ['indBreakerPole','indBreakerSensitivity'].forEach(id=>{if($(id)) $(id).addEventListener('change',showIndividualBreaker);});
   $('indSensitivity').addEventListener('change',showIndividualBreaker);
   $('indCableType').innerHTML=CABLE_TYPE_OPTIONS.map(x=>`<option value="${x.value}">${x.label}</option>`).join('');
-  $('indCableSq').innerHTML=IND_CABLE_SIZES.map(sq=>`<option value="${sq}">${sq}SQ</option>`).join('');
-  $('indCableType').addEventListener('change',showIndividualCable);
+  populateIndividualCableSizes();
+  $('indCableType').addEventListener('change',()=>{populateIndividualCableSizes();showIndividualCable();});
   $('indCableSq').addEventListener('change',showIndividualCable);
   showIndividualBreaker();
   showIndividualCable();
@@ -407,26 +495,6 @@ function syncIndividualBreakerAT(){
 }
 
 
-function getQuickCableSelection(at,type='CV'){
-  const sizes=Object.keys(KEC_AMPACITY_90C_CU_3LOADED).map(Number).sort((a,b)=>a-b);
-  for(const sq of sizes){
-    const data=cableAmpacity(sq,type);
-    if(data.ok && data.iz>=Number(at)) return {sq,iz:data.iz,type,at:Number(at),insulation:data.insulation};
-  }
-  return null;
-}
-function quickCableResultHtml(at,type='CV',heading='간편 선정 결과'){
-  const info=cableTypeInfo(type), result=getQuickCableSelection(at,type);
-  if(!result){
-    const check=cableAmpacity(IND_CABLE_SIZES[0],type);
-    return `<div class="card"><h4>${heading}</h4><p class="basis"><strong>${esc(info.label)}</strong><br>${esc(check.reason||'현재 내장 참고표 범위에서 조건에 맞는 케이블을 찾을 수 없습니다.')}</p></div>`;
-  }
-  return `<div class="card" id="quickCableReport"><h4>${heading}</h4>
-    <div class="metric-grid"><div class="metric"><span>선택 차단기</span><strong>${num(result.at,0)} AT</strong></div><div class="metric"><span>참고 케이블 굵기</span><strong>${result.sq} SQ</strong></div><div class="metric"><span>기준 허용전류 Iz</span><strong>${num(result.iz,1)} A</strong></div></div>
-    <table class="report-table"><tbody><tr><th>케이블 종류</th><td>${esc(info.label)}</td></tr><tr><th>공사방법</th><td>B2 · 일반 벽체 전선관 내 다심</td></tr><tr><th>절연체 기준</th><td>${result.insulation}</td></tr><tr><th>기준조건</th><td>구리도체 · 부하도체 3개 · 단일회로 · 주위온도 30℃</td></tr><tr><th>기본 비교</th><td>${num(result.at,0)} A ≤ ${num(result.iz,1)} A</td></tr></tbody></table>
-    <p class="basis">차단기 정격 이상인 기준 허용전류를 갖는 가장 작은 굵기를 표시한 참고 결과입니다. 실제 케이블 제품 구조와 포설조건, 온도·집합 보정, 전압강하 및 단락조건은 별도 검토하세요.</p>
-    <div class="actions"><button class="secondary" type="button" onclick="copyElementText('quickCableReport')">결과 복사</button></div></div>`;
-}
 function showIndividualBreaker(){
   const type=$('indBreakerType').value,pole=$('indBreakerPole').value,af=Number($('indBreakerAF').value),at=Number($('indBreakerAT').value);
   if(!(af>0&&at>0&&at<=af)) return;
@@ -435,6 +503,13 @@ function showIndividualBreaker(){
     <div class="metric-grid"><div class="metric"><span>차단기 종류</span><strong>${type}</strong></div><div class="metric"><span>극수 / 정격</span><strong>${pole} · ${af}AF / ${at}AT</strong></div></div>
     <table class="report-table"><tbody><tr><th>종류</th><td>${type==='MCCB'?'배선용차단기':'누전차단기'}</td></tr><tr><th>극수</th><td>${pole}</td></tr><tr><th>프레임 정격</th><td>${af}AF</td></tr><tr><th>정격전류</th><td>${at}AT</td></tr>${sens}<tr><th>정격차단용량</th><td>현장 예상 단락전류 및 제조사 카탈로그 확인</td></tr></tbody></table>
     <p class="basis">케이블 굵기와 허용전류는 전선·케이블 메뉴에서 케이블 종류와 SQ를 직접 선택해 확인하세요.</p></div>`;
+}
+function availableCableSizes(type){
+  return IND_CABLE_SIZES.filter(sq=>cableAmpacity(sq,type).ok);
+}
+function populateIndividualCableSizes(){
+  const type=$('indCableType').value, sizes=availableCableSizes(type);
+  $('indCableSq').innerHTML=sizes.map(sq=>`<option value="${sq}">${sq}SQ</option>`).join('');
 }
 function showIndividualCable(){
   const sq=Number($('indCableSq').value),type=$('indCableType').value;
