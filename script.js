@@ -114,23 +114,12 @@ function initCalculator(){
     ['curKw','curResult'].forEach(id=>{if($(id)) $(id).value='';});
     $('curVolt').value='380';$('curPhase').value='three';$('curPowerType').value='input';$('curPf').value='.90';$('curEff').value='.90';$('curEff').disabled=true;$('curResult').classList.add('hidden');
   });
-  const currentCableSizes=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630];
-  $('ampSq').innerHTML='<option value="">굵기 선택</option>'+currentCableSizes.map(s=>`<option value="${s}">${s} SQ</option>`).join('');
-  $('ampSq').addEventListener('change',()=>{
-    $('ampBase').value='';
-    $('ampBase').placeholder='KEC 기준표에서 확인한 Iz(A) 직접 입력';
-  });
-  $('ampCableType').addEventListener('change',()=>{
-    $('ampBase').value='';
-    $('ampBase').placeholder='절연체·공사방법에 맞는 기준 Iz 입력';
-  });
-  $('ampCalcBtn').addEventListener('click',calcAmpacity);
-  $('ampResetBtn').addEventListener('click',()=>{
-    ['ampSq','ampBase','ampIb','ampIn'].forEach(id=>$(id).value='');
-    $('ampCableType').value='CV';$('ampMethod').value='B2';
-    $('ampTempFactor').value='1';$('ampGroupFactor').value='1';$('ampOtherFactor').value='1';
-    $('ampResult').classList.add('hidden');
-  });
+  $('quickAmpBreaker').innerHTML=BREAKER_RATINGS.map(a=>`<option value="${a}">${a}AT</option>`).join('');
+  $('quickAmpBreaker').value='30';
+  const renderQuickAmp=()=>{$('quickAmpResult').innerHTML=quickCableResultHtml(Number($('quickAmpBreaker').value),$('quickAmpCableType').value,'전선 허용전류 간편 확인');$('quickAmpResult').classList.remove('hidden');};
+  $('quickAmpBreaker').addEventListener('change',renderQuickAmp);
+  $('quickAmpCableType').addEventListener('change',renderQuickAmp);
+  renderQuickAmp();
   $('imbCalcBtn').addEventListener('click',calcImbalance);
   $('imbResetBtn').addEventListener('click',()=>{
     ['imbR','imbS','imbT'].forEach(id=>$(id).value='');$('imbResult').classList.add('hidden');
@@ -354,32 +343,32 @@ function kecAmpacityResultHtml(data,ib,inn,label){
   <p class="basis">참고 전사 기준표를 이용해 KEC 과부하 보호협조의 기본조건 Ib ≤ In ≤ Iz를 비교했습니다. 차단기 I₂ ≤ 1.45Iz 조건은 차단기 종류·정격별 규약동작전류(I₂) 제조사 자료 확인이 필요하여 자동 합격 판정하지 않습니다. 정격차단용량(kA), 단락보호, 전압강하, 기동전류, 중성선 고조파 영향도 별도 검토 대상입니다.</p></div>`;
 }
 
-// ===== Individual material selection (v10.12.0) =====
+// ===== Individual material selection (v10.13.0) =====
 const IND_CABLE_SIZES = [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630];
+
 function initIndividualMaterial(){
   qsa('[data-material-tool]').forEach(btn=>btn.addEventListener('click',()=>{
     qsa('[data-material-tool]').forEach(x=>x.classList.toggle('active',x===btn));
     qsa('.material-tool-panel').forEach(p=>p.classList.toggle('active',p.id==='material-tool-'+btn.dataset.materialTool));
   }));
   $('indBreakerAT').innerHTML=BREAKER_RATINGS.map(a=>`<option value="${a}">${a}AT</option>`).join('');
-  $('indBreakerAF').addEventListener('change',syncIndividualBreakerAT);
+  $('indBreakerAT').value='30';syncIndividualBreakerAT();
+  $('indBreakerAF').addEventListener('change',()=>{syncIndividualBreakerAT();showIndividualBreaker();});
+  $('indBreakerAT').addEventListener('change',showIndividualBreaker);
   $('indBreakerType').addEventListener('change',()=>{
     $('indSensitivityWrap').classList.toggle('hidden',$('indBreakerType').value!=='ELB');
+    showIndividualBreaker();
   });
-  $('indBreakerShow').addEventListener('click',showIndividualBreaker);
-  $('indBreakerReset').addEventListener('click',()=>{
-    $('indBreakerType').value='MCCB';$('indBreakerPole').value='3P';$('indBreakerAF').value='30';
-    syncIndividualBreakerAT();$('brKecType').value='CV';$('brKecSq').value='2.5';$('brKecMethod').value='B2';$('brKecTemp').value='30';$('brKecLoaded').value='3';$('brKecGroup').value='1';$('brKecSoilFactor').value='1';$('brKecIb').value='';$('indBreakerResult').classList.add('hidden');
-  });
-  syncIndividualBreakerAT();
-  $('indCableSq').innerHTML=IND_CABLE_SIZES.map(s=>`<option value="${s}">${s} SQ</option>`).join('');
-  $('brKecSq').innerHTML=IND_CABLE_SIZES.map(s=>`<option value="${s}">${s} SQ</option>`).join('');
-  $('indCableShow').addEventListener('click',showIndividualCable);
-  $('indCableReset').addEventListener('click',()=>{
-    $('indCableType').value='CV';$('indCableCore').value='4C';$('indCableSq').value='1.5';
-    $('indCableInstall').selectedIndex=0;$('cabKecMethod').value='B2';$('cabKecTemp').value='30';$('cabKecLoaded').value='3';$('cabKecGroup').value='1';$('cabKecSoilFactor').value='1';$('cabKecIb').value='';$('cabKecIn').value='';$('indCableResult').classList.add('hidden');
-  });
+  ['indBreakerPole','indBreakerSensitivity'].forEach(id=>{if($(id)) $(id).addEventListener('change',showIndividualBreaker);});
+  $('indSensitivity').addEventListener('change',showIndividualBreaker);
+  $('indCableBreaker').innerHTML=BREAKER_RATINGS.map(a=>`<option value="${a}">${a}AT</option>`).join('');
+  $('indCableBreaker').value='30';
+  $('indCableBreaker').addEventListener('change',showIndividualCable);
+  $('indCableType').addEventListener('change',showIndividualCable);
+  showIndividualBreaker();
+  showIndividualCable();
 }
+
 function syncIndividualBreakerAT(){
   const af=Number($('indBreakerAF').value);
   const allowed=BREAKER_RATINGS.filter(a=>a<=af);
@@ -387,24 +376,47 @@ function syncIndividualBreakerAT(){
   if(!allowed.includes(Number($('indBreakerAT').value))) $('indBreakerAT').value=String(allowed[allowed.length-1]||30);
 }
 
+
+function getQuickCableSelection(at,type='CV'){
+  const method='B2';
+  const sizes=Object.keys(KEC_AMPACITY_90C_CU_3LOADED).map(Number).sort((a,b)=>a-b);
+  for(const sq of sizes){
+    const iz=Number(KEC_AMPACITY_90C_CU_3LOADED[String(sq)]?.[method]);
+    if(iz>=Number(at)) return {sq,iz,type,at:Number(at),method};
+  }
+  return null;
+}
+function quickCableResultHtml(at,type='CV',heading='간편 선정 결과'){
+  const result=getQuickCableSelection(at,type);
+  if(!result) return `<div class="card"><h4>${heading}</h4><p class="basis">현재 내장 참고표 범위에서 ${num(at,0)}AT에 맞는 케이블을 찾을 수 없습니다. 더 큰 굵기의 공식 허용전류표와 제조사 자료를 확인하세요.</p></div>`;
+  return `<div class="card" id="quickCableReport"><h4>${heading}</h4>
+    <div class="metric-grid">
+      <div class="metric"><span>선택 차단기</span><strong>${num(result.at,0)} AT</strong></div>
+      <div class="metric"><span>참고 케이블 굵기</span><strong>${result.sq} SQ</strong></div>
+      <div class="metric"><span>기준 허용전류 Iz</span><strong>${num(result.iz,1)} A</strong></div>
+    </div>
+    <table class="report-table"><tbody>
+      <tr><th>케이블 종류</th><td>${type==='CV'?'CV':'F-CV'}</td></tr>
+      <tr><th>공사방법</th><td>B2 · 일반 벽체 전선관 내 다심</td></tr>
+      <tr><th>기준조건</th><td>구리도체 XLPE 90℃ · 부하도체 3개 · 단일회로 · 주위온도 30℃</td></tr>
+      <tr><th>기본 비교</th><td>${num(result.at,0)} A ≤ ${num(result.iz,1)} A</td></tr>
+    </tbody></table>
+    <p class="basis">차단기 정격 이상인 기준 허용전류를 갖는 가장 작은 굵기를 표시한 간편 참고 결과입니다. 온도·집합·지중 등 보정계수는 적용하지 않았습니다. 실제 포설조건이 다르면 이 결과만으로 선정하지 마세요.</p>
+    <div class="actions"><button class="secondary" type="button" onclick="copyElementText('quickCableReport')">결과 복사</button></div>
+  </div>`;
+}
 function showIndividualBreaker(){
   const type=$('indBreakerType').value,pole=$('indBreakerPole').value,af=Number($('indBreakerAF').value),at=Number($('indBreakerAT').value);
-  if(!(af>0&&at>0&&at<=af)) return alert('AF와 AT를 확인하세요. AT는 AF를 초과할 수 없습니다.');
+  if(!(af>0&&at>0&&at<=af)) return;
   const sens=type==='ELB'?`<tr><th>정격감도전류</th><td>${$('indSensitivity').value}mA</td></tr>`:'';
-  const cableType=$('brKecType').value,sq=Number($('brKecSq').value),method=$('brKecMethod').value,temp=Number($('brKecTemp').value),group=Number($('brKecGroup').value),soil=Number($('brKecSoilFactor').value),ib=Number($('brKecIb').value)||0;
-  const amp=getKecAmpacity(cableType,sq,method,temp,group,soil,Number($('brKecLoaded').value));
-  const ampHtml=kecAmpacityResultHtml(amp,ib,at,`${cableType} ${sq}SQ`);
-  $('indBreakerResult').innerHTML=`<div class="card" id="indBreakerReport"><h4>선택한 차단기 규격 및 케이블 보호협조</h4><div class="actions"><button class="secondary" type="button" onclick="copyElementText('indBreakerReport')">결과 복사</button></div><div class="metric-grid"><div class="metric"><span>차단기 형식</span><strong>${type}</strong></div><div class="metric"><span>극수 / 정격</span><strong>${pole} · ${af}AF / ${at}AT</strong></div></div><table class="report-table"><tbody><tr><th>종류</th><td>${type==='MCCB'?'배선용차단기':'누전차단기'}</td></tr><tr><th>극수</th><td>${pole}</td></tr><tr><th>프레임 정격</th><td>${af}AF</td></tr><tr><th>정격전류</th><td>${at}AT</td></tr>${sens}<tr><th>정격차단전류</th><td>예상 단락전류 및 제조사 카탈로그 확인</td></tr></tbody></table>${ampHtml}</div>`;
-  $('indBreakerResult').classList.remove('hidden');
+  $('indBreakerResult').innerHTML=`<div class="card" id="indBreakerReport"><h4>차단기 선정 결과</h4>
+    <div class="metric-grid"><div class="metric"><span>차단기 종류</span><strong>${type}</strong></div><div class="metric"><span>극수 / 정격</span><strong>${pole} · ${af}AF / ${at}AT</strong></div></div>
+    <table class="report-table"><tbody><tr><th>종류</th><td>${type==='MCCB'?'배선용차단기':'누전차단기'}</td></tr><tr><th>극수</th><td>${pole}</td></tr><tr><th>프레임 정격</th><td>${af}AF</td></tr><tr><th>정격전류</th><td>${at}AT</td></tr>${sens}<tr><th>정격차단용량</th><td>현장 예상 단락전류 및 제조사 카탈로그 확인</td></tr></tbody></table>
+    ${quickCableResultHtml(at,'CV','연결 케이블 간편 참고')}</div>`;
 }
-
-
 function showIndividualCable(){
-  const type=$('indCableType').value,core=$('indCableCore').value,sq=Number($('indCableSq').value),install=$('indCableInstall').value;
-  const method=$('cabKecMethod').value,temp=Number($('cabKecTemp').value),group=Number($('cabKecGroup').value),soil=Number($('cabKecSoilFactor').value),ib=Number($('cabKecIb').value)||0,inn=Number($('cabKecIn').value)||0;
-  const amp=getKecAmpacity(type,sq,method,temp,group,soil,Number($('cabKecLoaded').value));
-  const ampHtml=kecAmpacityResultHtml(amp,ib,inn,`${type} ${core} ${sq}SQ`);
-  $('indCableResult').innerHTML=`<div class="card" id="indCableReport"><h4>전선·케이블 규격 및 허용전류 결과</h4><div class="actions"><button class="secondary" type="button" onclick="copyElementText('indCableReport')">결과 복사</button></div><div class="metric-grid"><div class="metric"><span>케이블 규격</span><strong>${type} ${core}</strong></div><div class="metric"><span>도체 굵기</span><strong>${sq} SQ</strong></div></div><table class="report-table"><tbody><tr><th>종류</th><td>${type}</td></tr><tr><th>심수</th><td>${core}</td></tr><tr><th>도체 굵기</th><td>${sq} SQ</td></tr><tr><th>설치 환경 선택</th><td>${install}</td></tr><tr><th>KEC 공사방법</th><td>${KEC_METHOD_NAMES[method]}</td></tr></tbody></table>${ampHtml}</div>`;
+  const at=Number($('indCableBreaker').value),type=$('indCableType').value;
+  $('indCableResult').innerHTML=quickCableResultHtml(at,type,'차단기 기준 케이블·허용전류');
   $('indCableResult').classList.remove('hidden');
 }
 
