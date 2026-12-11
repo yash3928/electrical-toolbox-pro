@@ -89,8 +89,123 @@ async function loadTariffJson(){
   }
 }
 
+
+// ===== Added calculators (v10.8.0) =====
+function initCalculator(){
+  if(!$('curPhase')) return;
+  qsa('.calc-tab').forEach(btn=>btn.addEventListener('click',()=>{
+    qsa('.calc-tab').forEach(x=>x.classList.toggle('active',x===btn));
+    qsa('.calc-panel').forEach(x=>x.classList.toggle('active',x.id==='calc-'+btn.dataset.calc));
+  }));
+  $('curPhase').addEventListener('change',()=>{
+    $('curVolt').value=$('curPhase').value==='three'?'380':'220';
+  });
+  $('curPowerType').addEventListener('change',()=>{
+    $('curEff').disabled=$('curPowerType').value==='input';
+    $('curEff').style.opacity=$('curPowerType').value==='input'?'.45':'1';
+  });
+  $('curCalcBtn').addEventListener('click',calcLoadCurrent);
+  $('curResetBtn').addEventListener('click',()=>{
+    ['curKw','curResult'].forEach(id=>{if($(id)) $(id).value='';});
+    $('curVolt').value='380';$('curPhase').value='three';$('curPowerType').value='input';$('curPf').value='.90';$('curEff').value='.90';$('curEff').disabled=true;$('curResult').classList.add('hidden');
+  });
+  $('ampSq').innerHTML='<option value="">굵기 선택</option>'+CABLES.map(c=>`<option value="${c.sq}">${c.sq} SQ</option>`).join('');
+  $('ampSq').addEventListener('change',()=>{
+    const c=CABLES.find(x=>x.sq===Number($('ampSq').value));
+    if(c) $('ampBase').value=c.iz;
+  });
+  $('ampCableType').addEventListener('change',()=>{
+    $('ampBase').value='';
+    $('ampBase').placeholder='절연체·공사방법에 맞는 기준 Iz 입력';
+  });
+  $('ampCalcBtn').addEventListener('click',calcAmpacity);
+  $('ampResetBtn').addEventListener('click',()=>{
+    ['ampSq','ampBase','ampIb','ampIn'].forEach(id=>$(id).value='');
+    $('ampCableType').value='CV';$('ampMethod').value='B2';
+    $('ampTempFactor').value='1';$('ampGroupFactor').value='1';$('ampOtherFactor').value='1';
+    $('ampResult').classList.add('hidden');
+  });
+  $('imbCalcBtn').addEventListener('click',calcImbalance);
+  $('imbResetBtn').addEventListener('click',()=>{
+    ['imbR','imbS','imbT'].forEach(id=>$(id).value='');$('imbResult').classList.add('hidden');
+  });
+  $('billTariff').innerHTML=getTariffs().map(t=>`<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
+  $('billTariff').addEventListener('change',updateBillInputs);
+  $('billCalcBtn').addEventListener('click',calcBill);
+  $('billResetBtn').addEventListener('click',()=>{
+    $('billContract').value='';$('billKwh').value='';$('billLight').value='0';$('billMid').value='0';$('billPeak').value='0';
+    $('billSeason').value='springAutumn';$('billResult').classList.add('hidden');updateBillInputs();
+  });
+  $('curEff').disabled=true;
+  updateBillInputs();
+}
+function calcLoadCurrent(){
+  const kw=Number($('curKw').value), v=Number($('curVolt').value), pf=Number($('curPf').value), eff=Number($('curEff').value);
+  const phase=$('curPhase').value, output=$('curPowerType').value==='output';
+  if(!(kw>0&&v>0&&pf>0&&pf<=1&&(!output||(eff>0&&eff<=1)))) return alert('용량, 전압, 역률 및 효율을 올바르게 입력하세요.');
+  const p=kw*1000/(output?eff:1);
+  const current=p/(phase==='three'?Math.sqrt(3)*v*pf:v*pf);
+  const title=phase==='three'?'삼상':'단상';
+  $('curResult').innerHTML=`<h4>계산 결과</h4><div class="metric-grid"><div class="metric"><span>계산 부하전류</span><strong>${num(current,2)} A</strong></div><div class="metric"><span>계산 조건</span><strong>${title} ${num(v,0)}V</strong></div></div><p class="basis">적용식: ${phase==='three'?'I = P ÷ (√3 × V × PF)':'I = P ÷ (V × PF)'}${output?' / 축출력 입력이므로 효율을 반영했습니다.':' / 입력전력이므로 효율은 반영하지 않았습니다.'} 실제 모터 전류는 명판전류 및 운전조건과 대조하세요.</p>`;
+  $('curResult').classList.remove('hidden');
+}
+function calcAmpacity(){
+  const sq=Number($('ampSq').value), base=Number($('ampBase').value), ib=Number($('ampIb').value), inn=Number($('ampIn').value);
+  const factors=['ampTempFactor','ampGroupFactor','ampOtherFactor'].map(id=>Number($(id).value));
+  if(!(base>0) || factors.some(x=>!(x>0&&x<=2))) return alert('기준 허용전류와 보정계수를 올바르게 입력하세요.');
+  if(ib<0||inn<0) return alert('설계전류와 차단기 정격을 확인하세요.');
+  const total=factors.reduce((a,b)=>a*b,1), iz=base*total;
+  const checks=[];
+  if(ib>0&&inn>0) checks.push({label:'Ib ≤ In',ok:ib<=inn,detail:`${num(ib,2)} A ≤ ${num(inn,1)} A`});
+  if(inn>0) checks.push({label:'In ≤ Iz',ok:inn<=iz,detail:`${num(inn,1)} A ≤ ${num(iz,2)} A`});
+  const ok=checks.length===2&&checks.every(x=>x.ok);
+  const method=$('ampMethod').selectedOptions[0].textContent;
+  $('ampResult').innerHTML=`<h4>보정 허용전류 결과</h4><div class="metric-grid"><div class="metric"><span>보정 허용전류 Iz</span><strong>${num(iz,2)} A</strong></div><div class="metric"><span>종합 보정계수</span><strong>${num(total,3)}</strong></div></div><div class="table-wrap"><table class="report-table"><tbody><tr><th>케이블</th><td>${esc($('ampCableType').selectedOptions[0].textContent)} · ${sq?sq+' SQ':'사용자 입력 기준값'}</td></tr><tr><th>공사방법</th><td>${esc(method)}</td></tr><tr><th>기준 Iz</th><td>${num(base,2)} A</td></tr><tr><th>온도 / 집합 / 기타</th><td>${factors.map(x=>num(x,2)).join(' × ')}</td></tr>${checks.map(x=>`<tr><th>${x.label}</th><td><span class="badge ${x.ok?'ok':'danger'}">${x.ok?'적합':'검토 필요'}</span> ${x.detail}</td></tr>`).join('')}</tbody></table></div><p class="basis">${checks.length===2?(ok?'입력한 값 기준으로 Ib ≤ In ≤ Iz 조건을 만족합니다.':'입력한 값 기준으로 보호협조 조건을 만족하지 않습니다.'):'설계전류와 차단기 정격을 모두 입력하면 Ib ≤ In ≤ Iz 조건을 확인할 수 있습니다.'} 공사방법별 기준 Iz 및 보정계수는 해당 KEC/KS 표와 케이블 제조사 자료로 확인한 값을 입력해야 합니다.</p>`;
+  $('ampResult').classList.remove('hidden');
+}
+function calcImbalance(){
+  const a=[Number($('imbR').value),Number($('imbS').value),Number($('imbT').value)];
+  if(a.some(x=>!Number.isFinite(x)||x<0)||a.every(x=>x===0)) return alert('R·S·T상 전류를 0 이상으로 입력하세요(세 상 모두 0은 불가).');
+  const avg=a.reduce((x,y)=>x+y,0)/3, max=Math.max(...a), min=Math.min(...a);
+  const deviations=a.map(x=>Math.abs(x-avg)), maxDev=Math.max(...deviations), rate=maxDev/avg*100;
+  const rows=['R상','S상','T상'].map((name,i)=>`<tr><th>${name}</th><td>${num(a[i],2)} A</td><td>${num(deviations[i],2)} A</td></tr>`).join('');
+  $('imbResult').innerHTML=`<h4>불평형률 계산 결과</h4><div class="metric-grid"><div class="metric"><span>평균전류</span><strong>${num(avg,2)} A</strong></div><div class="metric"><span>전류 불평형률</span><strong>${num(rate,2)} %</strong></div></div><div class="table-wrap"><table class="report-table"><thead><tr><th>상</th><th>측정전류</th><th>평균 대비 편차</th></tr></thead><tbody>${rows}</tbody></table></div><p class="basis">최대전류 ${num(max,2)} A / 최소전류 ${num(min,2)} A. 판정 기준은 설비·제조사·적용 규정에 따라 달라질 수 있으므로 본 계산기는 수치 확인용이며 임의의 합격 기준을 적용하지 않습니다.</p>`;
+  $('imbResult').classList.remove('hidden');
+}
+function updateBillInputs(){
+  const t=getTariffs().find(x=>x.id===$('billTariff').value)||getTariffs()[0];
+  if(!t) return;
+  const tou=t.type==='tou';
+  ['billLight','billMid','billPeak'].forEach(id=>$(id).disabled=!tou);
+  $('billKwh').disabled=tou;
+  $('billKwh').placeholder=tou?'시간대별 계약은 아래 합계 확인용':'예: 25000';
+}
+function calcBill(){
+  const t=getTariffs().find(x=>x.id===$('billTariff').value);
+  if(!t) return alert('계약종별 요금 데이터를 찾을 수 없습니다.');
+  const contract=Number($('billContract').value), season=$('billSeason').value;
+  if(!(contract>0)) return alert('계약전력을 입력하세요.');
+  let kwh=Number($('billKwh').value)||0, energy=0, details='';
+  if(t.type==='tou'){
+    const vals={light:Number($('billLight').value)||0,mid:Number($('billMid').value)||0,peak:Number($('billPeak').value)||0};
+    if(Object.values(vals).some(x=>x<0)) return alert('사용량은 0 이상이어야 합니다.');
+    const sum=vals.light+vals.mid+vals.peak;
+    if(kwh>0&&Math.abs(kwh-sum)>0.5) return alert('총 사용량과 시간대별 사용량 합계가 일치하지 않습니다.');
+    kwh=sum;
+    energy=Object.entries(vals).reduce((s,[k,v])=>s+v*t.energy[season][k],0);
+    details=`경부하 ${num(vals.light,0)}kWh × ${t.energy[season].light}원 + 중간부하 ${num(vals.mid,0)}kWh × ${t.energy[season].mid}원 + 최대부하 ${num(vals.peak,0)}kWh × ${t.energy[season].peak}원`;
+  }else{
+    if(!(kwh>=0)) return alert('사용량을 확인하세요.');
+    energy=kwh*t.energy[season];
+    details=`${num(kwh,0)}kWh × ${t.energy[season]}원/kWh`;
+  }
+  const basic=contract*t.basic, supply=basic+energy, vat=Math.round(supply*0.1), fund=Math.round(supply*0.037), total=supply+vat+fund;
+  $('billResult').innerHTML=`<h4>월간 예상 전력요금</h4><div class="metric-grid"><div class="metric"><span>예상 합계</span><strong>${won(total)}</strong></div><div class="metric"><span>사용량</span><strong>${num(kwh,0)} kWh</strong></div></div><div class="table-wrap"><table class="report-table"><tbody><tr><th>계약종별</th><td>${esc(t.label)}</td></tr><tr><th>요금표 기준</th><td>${tariffVersionText()} 시행</td></tr><tr><th>기본요금</th><td>${won(basic)} (${num(contract,1)}kW × ${won(t.basic)}/kW)</td></tr><tr><th>전력량요금</th><td>${won(energy)}</td></tr><tr><th>공급가액</th><td>${won(supply)}</td></tr><tr><th>부가가치세(10% 간편계산)</th><td>${won(vat)}</td></tr><tr><th>전력산업기반기금(3.7% 간편계산)</th><td>${won(fund)}</td></tr><tr><th>합계</th><td><b>${won(total)}</b></td></tr></tbody></table></div><p class="basis">전력량 산식: ${details}. 본 결과는 기본요금·전력량요금·부가가치세·전력산업기반기금을 반영한 간편 추정치입니다. 기후환경요금, 연료비조정액, 역률요금, 할인·감면, 최대수요전력, 원단위 절사·반올림 및 세부 계약조건은 반영하지 않아 실제 청구액과 다를 수 있습니다.</p>`;
+  $('billResult').classList.remove('hidden');
+}
+
 function init(){
-  initTabs(); initConverter(); initMaterial(); initConduit(); initCable(); initTerminalBlock(); initSaving(); initTariffAdmin();
+  initTabs(); initConverter(); initMaterial(); initConduit(); initCable(); initTerminalBlock(); initCalculator(); initSaving(); initTariffAdmin();
 }
 document.addEventListener('DOMContentLoaded', async()=>{ await loadTariffJson(); init(); });
 
