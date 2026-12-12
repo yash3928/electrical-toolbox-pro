@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electric-toolbox-pwa-v10.20.2';
+const CACHE_NAME = 'electric-toolbox-pwa-v10.20.3';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,9 @@ const APP_ASSETS = [
   './icon-lightning-192.png',
   './icon-lightning-512.png',
   './apple-touch-icon.png',
-  './favicon.png'
+  './favicon.png',
+  './favicon-16.png',
+  './favicon-32.png'
 ];
 
 self.addEventListener('install', (event) => {
