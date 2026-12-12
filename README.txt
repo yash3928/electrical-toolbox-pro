@@ -1,3 +1,14 @@
+[v10.33.0 - Firebase 결제 없는 사진 공유]
+- Firebase Storage SDK 및 Storage 업로드 기능 제거. Storage/Blaze 결제 계정 없이 운영하도록 변경.
+- 자재 사진을 브라우저에서 JPEG로 자동 압축한 뒤 Firestore 자재 문서에 직접 저장.
+- Firestore 문서 1MiB 제한을 고려해 사진 데이터 문자열을 약 650KB 이하로 제한.
+- 기존 기기의 localStorage에 남아 있는 사진은 클라우드 자료에 사진이 없거나 이전 Storage URL인 경우 Firestore로 복구.
+- 사진은 자재 문서와 함께 실시간 동기화되어 다른 기기에서도 표시.
+- 주의: Firestore 무료 할당량(저장 1GiB, 읽기 50,000회/일, 쓰기 20,000회/일, 삭제 20,000회/일, 송신 10GiB/월)을 초과하면 Spark 요금제에서는 해당 서비스가 제한될 수 있음.
+- Firestore 문서당 최대 크기는 1MiB. 사진이 큰 경우 자동 압축하며, 너무 큰 사진은 등록 오류 안내.
+- Storage에만 존재하고 원본 브라우저에도 남아 있지 않은 기존 사진은 자동 복구할 수 없음.
+- 적용: GitHub 저장소에 압축 파일 내부의 파일 전체를 기존 파일과 교체 업로드. Firebase Storage Rules는 더 이상 사용하지 않음. Firestore Rules는 기존 앱의 공유 방식에 맞게 설정 유지.
+
 # Financial Toolbox Pro v5
 
 ## 구성 파일
