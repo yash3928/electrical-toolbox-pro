@@ -124,3 +124,20 @@ h4{margin:8px 0 6px;font-size:14px}
 /* Electrical material catalog */
 .catalog-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.catalog-form{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:#f8fafc}.catalog-tools{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:12px 0}.catalog-tools input,.catalog-tools select{margin:0}.catalog-grid{display:block}.catalog-group{margin:16px 0 20px}.catalog-group h3{font-size:14px;margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.catalog-group h3 span{font-size:11px;color:var(--muted);font-weight:500}.catalog-group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:11px}.catalog-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;min-width:0}.catalog-photo{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f8fafc;display:block}.catalog-photo-placeholder{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#f1f5f9;color:#94a3b8;font-size:34px}.catalog-card-body{padding:9px}.catalog-category{font-size:10px;color:var(--muted);margin-bottom:4px}.catalog-name{font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}.catalog-spec{font-size:11px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.catalog-card-actions{display:flex;gap:5px;margin-top:8px}.catalog-card-actions button{flex:1;padding:6px 4px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:11px;font-weight:700}.catalog-empty{text-align:center;color:var(--muted);font-size:13px;padding:24px 8px}.catalog-detail{white-space:pre-wrap;font-size:12px;color:var(--muted);margin-top:7px}.catalog-form textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;resize:vertical;margin-top:4px}
 @media(max-width:480px){.catalog-heading{align-items:flex-start}.catalog-heading .primary{white-space:nowrap}.catalog-group-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-tools{grid-template-columns:1fr 1fr}}
+
+/* v10.27.0 catalog category accordion and manager */
+
+.catalog-category-manager{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0 10px;align-items:center}
+.catalog-category-manager input{margin:0;min-width:0}
+.catalog-category-manager button{white-space:nowrap}
+.catalog-group{margin:9px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.catalog-group-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:13px 12px;border:0;background:#f8fafc;text-align:left;color:var(--text);font-weight:750}
+.catalog-group-number{width:27px;height:27px;border-radius:8px;background:#e8eef8;color:#2563eb;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:0 0 27px}
+.catalog-group-title{flex:1;font-size:14px}
+.catalog-group-count{font-size:11px;color:var(--muted);font-weight:600}
+.catalog-group-chevron{font-size:18px;color:var(--muted);transition:transform .18s}
+.catalog-group-content{display:none;padding:11px}
+.catalog-group.open .catalog-group-content{display:block}
+.catalog-group.open .catalog-group-chevron{transform:rotate(180deg)}
+.catalog-group-grid{padding:0}
+.catalog-photo-placeholder{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#f8fafc;color:#9aa4b2;font-size:12px}

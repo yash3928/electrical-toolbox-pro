@@ -251,12 +251,12 @@
 
     <section id="materialCatalog" class="panel">
       <div class="card">
-        <div class="catalog-heading"><div><h2>🗂️ 전기 자재 목록</h2><p class="help">전기공사·전기설비·계장 자재와 공구를 분류, 사진, 규격별로 찾아볼 수 있습니다.</p></div><button id="catalogAddToggle" class="primary" type="button">+ 자재 등록</button></div>
+        <div class="catalog-heading"><div><h2>🗂️ 전기 자재 목록</h2><p class="help">전기공사 자재와 수공구를 분류별로 관리합니다. 분류를 누르면 해당 자재 목록이 펼쳐집니다.</p></div><button id="catalogAddToggle" class="primary" type="button">+ 자재 등록</button></div>
         <div id="catalogForm" class="catalog-form hidden">
           <h3 id="catalogFormTitle">새 자재 등록</h3>
           <div class="grid">
             <label>자재명 *<input id="catalogName" maxlength="80" placeholder="예: 전자접촉기 MC-18a"></label>
-            <label>분류<select id="catalogCategory"><option>전선관·배관자재</option><option>찬넬·지지자재</option><option>박스·함체자재</option><option>전선관 부속·커넥터</option><option>수공구</option><option>기타</option></select></label>
+            <label>분류<select id="catalogCategory"></select></label>
             <label class="full">규격 / 모델<input id="catalogSpec" maxlength="120" placeholder="예: 18A, AC 220V"></label>
             <label class="full">사진<input id="catalogPhoto" type="file" accept="image/*"></label>
             <label class="full">메모<textarea id="catalogMemo" rows="2" maxlength="500" placeholder="제조사, 적용 설비, 구매처 등"></textarea></label>
@@ -264,7 +264,7 @@
           <div class="actions"><button id="catalogSave" class="primary" type="button">저장</button><button id="catalogCancel" class="secondary" type="button">취소</button></div>
           <p class="small">사진은 자동으로 크기를 줄여 저장합니다. 현재 버전은 등록한 기기의 브라우저에 보관됩니다.</p>
         </div>
-        <div class="catalog-tools"><input id="catalogSearch" type="search" placeholder="자재명·규격·분류 검색"><select id="catalogFilter"><option value="">전체 분류</option><option>전선관·배관자재</option><option>찬넬·지지자재</option><option>박스·함체자재</option><option>전선관 부속·커넥터</option><option>수공구</option><option>기타</option></select></div>
+        <div class="catalog-category-manager"><input id="catalogNewCategory" type="text" maxlength="40" placeholder="새 분류명 입력"><button id="catalogCategoryAdd" class="secondary" type="button">+ 분류 추가</button></div><div class="catalog-tools"><input id="catalogSearch" type="search" placeholder="자재명·규격·분류 검색"><select id="catalogFilter"><option value="">전체 분류</option></select></div>
         <div id="catalogGrid" class="catalog-grid"></div>
         <p id="catalogEmpty" class="catalog-empty">자재 목록을 불러오는 중이거나 검색 결과가 없습니다.</p>
       </div>

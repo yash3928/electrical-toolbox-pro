@@ -141,3 +141,6 @@ v1.4.7: 앱 아이콘 내부 문구와 홈 화면 표시 이름을 dzzhzz로 변
 
 
 [v10.26.0] Catalog narrowed to electrical construction materials and hand tools only: CD conduit, PF flexible conduit, metal conduit, flexible metal conduit, C-channel, channel clamps/joints, junction boxes, high boxes, conduit connectors/couplings/locknuts/bushings/saddles, and common hand tools. On first load, old built-in base entries are replaced by the focused set while user-created entries are retained.
+
+
+[v10.27.0] Removed all default catalog product photos. Existing standard material names remain but show '사진 미등록' until the user uploads a photo. Added user-defined categories with local persistence and numbered accordion sections; tapping a category opens its item list. Existing user-uploaded photos and custom items are retained. Default catalog image assets are no longer required.
