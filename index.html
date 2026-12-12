@@ -252,7 +252,7 @@
 
     <section id="materialCatalog" class="panel">
       <div class="card">
-        <div class="catalog-heading"><div><h2>🗂️ 전기 자재 목록</h2><p class="help">전기공사 자재와 수공구를 분류별로 관리합니다. 분류를 누르면 해당 자재 목록이 펼쳐집니다.</p></div><button id="catalogAddToggle" class="primary" type="button">+ 자재 등록</button></div>
+        <div class="catalog-heading"><div><h2>🗂️ 전기 자재 목록</h2><p class="help">전기공사 자재와 수공구를 분류별로 관리합니다. 분류를 누르면 해당 자재 목록이 펼쳐집니다.</p><p id="catalogSyncStatus" class="small" role="status">클라우드 연결 준비 중...</p></div><button id="catalogAddToggle" class="primary" type="button">+ 자재 등록</button></div>
         <div id="catalogForm" class="catalog-form hidden">
           <h3 id="catalogFormTitle">새 자재 등록</h3>
           <div class="grid">
@@ -262,7 +262,7 @@
             <label class="full">사진<input id="catalogPhoto" type="file" accept="image/*"></label>
           </div>
           <div class="actions"><button id="catalogSave" class="primary" type="button">저장</button><button id="catalogCancel" class="secondary" type="button">취소</button></div>
-          <p class="small">사진은 자동으로 크기를 줄여 저장합니다. 현재 버전은 등록한 기기의 브라우저에 보관됩니다.</p>
+          <p class="small">사진은 자동으로 크기를 줄여 클라우드에 저장하며, 등록한 자료는 다른 기기와 공유됩니다.</p>
         </div>
         <div class="catalog-category-manager"><input id="catalogNewCategory" type="text" maxlength="40" placeholder="새 분류명 입력"><button id="catalogCategoryAdd" class="secondary" type="button">+ 분류 추가</button></div><div class="catalog-tools"><input id="catalogSearch" type="search" placeholder="자재명·메모·분류 검색"><select id="catalogFilter"><option value="">전체 분류</option></select></div>
         <div id="catalogGrid" class="catalog-grid"></div>
@@ -419,8 +419,11 @@
     <section class="notice"><strong>주의</strong> 본 도구는 KEC, 한전 요금표, 국내 표준 자재 기준을 활용한 실무 보조용입니다. 최종 설계·시공 전 최신 규정, 포설조건, 제조사 치수, 사내 기준을 확인하세요.</section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="database.js?v=10.20.2"></script>
-  <script src="script.js?v=10.20.2"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+  <script src="database.js?v=10.31.0"></script>
+  <script src="script.js?v=10.31.0"></script>
   <script>
     (function () {
       function showUpdateNotice(registration) {

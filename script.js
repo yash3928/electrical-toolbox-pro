@@ -275,25 +275,35 @@ const CATALOG_SEED=[
   ["수공구","스패너·복스 세트","","볼트·너트 체결 및 해체용"],
 ];
 let catalogItems=[]; let catalogEditId=null; let catalogPendingPhoto='';
-function loadCatalog(){try{const raw=localStorage.getItem(CATALOG_STORAGE_KEY);catalogItems=raw?JSON.parse(raw):[];if(!Array.isArray(catalogItems))catalogItems=[];if(!localStorage.getItem(CATALOG_SEEDED_KEY)){catalogItems=catalogItems.filter(v=>!/^base-\d+$/.test(String(v.id||'')));CATALOG_SEED.forEach((x,i)=>{const id='base-'+(i+1),existing=catalogItems.find(v=>v.id===id);if(existing){existing.category=x[0];existing.name=x[1];existing.photo=(existing.photo&&existing.photo.startsWith('data:'))?existing.photo:'';existing.memo=existing.memo||x[3];}else catalogItems.push({id,category:x[0],name:x[1],photo:x[2],memo:x[3],spec:''});});localStorage.setItem(CATALOG_SEEDED_KEY,'1');}const legacy={'공구·측정기기':'측정·시험기기','동력·구동기기':'제어기기'};catalogItems.forEach(x=>{if(legacy[x.category])x.category=legacy[x.category];if(!CATALOG_CATEGORY_ORDER.includes(x.category))x.category='기타';if(!x.spec&&x.memo)x.spec=x.memo;delete x.memo;});saveCatalogData();}catch(e){catalogItems=[];}renderCatalog();}
-function saveCatalogData(){try{localStorage.setItem(CATALOG_STORAGE_KEY,JSON.stringify(catalogItems));return true;}catch(e){alert('저장 공간이 부족합니다. 사진 크기를 줄이거나 기존 자재를 정리해 주세요.');return false;}}
-
 const CATALOG_CATEGORY_STORAGE_KEY='electricalToolboxMaterialCatalog_categories_v1';
 const CATALOG_DEFAULT_CATEGORIES=['전선관·배관자재','찬넬·지지자재','박스·함체자재','전선관 부속·커넥터','수공구','기타'];
 let catalogCategories=[...CATALOG_DEFAULT_CATEGORIES];
 let catalogOpenCategory='';
-function loadCatalogCategories(){
+let catalogCloudReady=false, catalogUnsubscribe=null, catalogSaveQueue=Promise.resolve();
+const firebaseConfig={apiKey:'AIzaSyC7VGzXjoM-q6Io7rykURc-HIa893PF5us',authDomain:'electrical-toolbox-pro.firebaseapp.com',projectId:'electrical-toolbox-pro',storageBucket:'electrical-toolbox-pro.firebasestorage.app',messagingSenderId:'361029261445',appId:'1:361029261445:web:bca32d7de625e7ffbe71ec',measurementId:'G-PVF8XET25L'};
+let catalogDb=null,catalogStorage=null;
+function catalogStatus(message,isError=false){const el=$('catalogSyncStatus');if(el){el.textContent=message;el.style.color=isError?'#dc2626':'';}}
+function initFirebaseCatalog(){
   try{
-    const saved=JSON.parse(localStorage.getItem(CATALOG_CATEGORY_STORAGE_KEY)||'null');
-    if(Array.isArray(saved)&&saved.length) catalogCategories=[...new Set(saved.map(x=>String(x).trim()).filter(Boolean))];
-    else catalogCategories=[...CATALOG_DEFAULT_CATEGORIES];
-  }catch(e){catalogCategories=[...CATALOG_DEFAULT_CATEGORIES];}
-  catalogItems.forEach(x=>{if(x.category&&!catalogCategories.includes(x.category))catalogCategories.push(x.category);});
-  saveCatalogCategories();
+    if(!window.firebase){catalogStatus('Firebase SDK를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.',true);return false;}
+    const app=window.firebase.apps.length?window.firebase.app():window.firebase.initializeApp(firebaseConfig);
+    catalogDb=app.firestore();catalogStorage=app.storage();return true;
+  }catch(e){console.error(e);catalogStatus('Firebase 초기화 실패: '+e.message,true);return false;}
 }
+function loadLocalCatalog(){
+  try{const raw=localStorage.getItem(CATALOG_STORAGE_KEY);catalogItems=raw?JSON.parse(raw):[];if(!Array.isArray(catalogItems))catalogItems=[];
+    if(!localStorage.getItem(CATALOG_SEEDED_KEY)){catalogItems=catalogItems.filter(v=>!/^base-\d+$/.test(String(v.id||'')));CATALOG_SEED.forEach((x,i)=>{const id='base-'+(i+1);if(!catalogItems.some(v=>v.id===id))catalogItems.push({id,category:x[0],name:x[1],photo:'',memo:x[3],spec:''});});localStorage.setItem(CATALOG_SEEDED_KEY,'1');}
+    const legacy={'공구·측정기기':'측정·시험기기','동력·구동기기':'제어기기'};catalogItems.forEach(x=>{if(legacy[x.category])x.category=legacy[x.category];if(!CATALOG_CATEGORY_ORDER.includes(x.category))x.category='기타';if(!x.spec&&x.memo)x.spec=x.memo;delete x.memo;});
+  }catch(e){catalogItems=[];}
+  try{const saved=JSON.parse(localStorage.getItem(CATALOG_CATEGORY_STORAGE_KEY)||'null');catalogCategories=Array.isArray(saved)&&saved.length?[...new Set(saved.map(x=>String(x).trim()).filter(Boolean))]:[...CATALOG_DEFAULT_CATEGORIES];}catch(e){catalogCategories=[...CATALOG_DEFAULT_CATEGORIES];}
+  catalogItems.forEach(x=>{if(x.category&&!catalogCategories.includes(x.category))catalogCategories.push(x.category);});
+  saveCatalogData();saveCatalogCategories();
+}
+function saveCatalogData(){try{localStorage.setItem(CATALOG_STORAGE_KEY,JSON.stringify(catalogItems));return true;}catch(e){console.warn(e);return false;}}
 function saveCatalogCategories(){try{localStorage.setItem(CATALOG_CATEGORY_STORAGE_KEY,JSON.stringify(catalogCategories));}catch(e){}}
+function loadCatalogCategories(){catalogItems.forEach(x=>{if(x.category&&!catalogCategories.includes(x.category))catalogCategories.push(x.category);});saveCatalogCategories();}
 function refreshCatalogCategoryControls(){
-  const select=$('catalogCategory'), filter=$('catalogFilter');
+  const select=$('catalogCategory'),filter=$('catalogFilter');
   if(select){const current=select.value;select.innerHTML=catalogCategories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');select.value=catalogCategories.includes(current)?current:(catalogCategories[0]||'기타');}
   if(filter){const current=filter.value;filter.innerHTML='<option value="">전체 분류</option>'+catalogCategories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');filter.value=catalogCategories.includes(current)?current:'';}
 }
@@ -306,10 +316,42 @@ function renderCatalog(){
   grid.innerHTML=groups.map(g=>`<section class="catalog-group ${catalogOpenCategory===g.category||q||cat?'open':''}"><button type="button" class="catalog-group-toggle" data-catalog-category="${esc(g.category)}"><span class="catalog-group-number">${g.index}</span><span class="catalog-group-title">${esc(g.category)}</span><span class="catalog-group-count">${g.items.length}개</span><span class="catalog-group-chevron">⌄</span></button><div class="catalog-group-content"><div class="catalog-group-grid">${g.items.map(card).join('')}</div></div></section>`).join('');
   $('catalogEmpty').classList.toggle('hidden',list.length>0);
 }
+async function uploadCatalogPhoto(dataUrl,itemId){
+  if(!dataUrl||!dataUrl.startsWith('data:'))return dataUrl||'';
+  const blob=await (await fetch(dataUrl)).blob();const ref=catalogStorage.ref().child('catalog/'+itemId+'/'+Date.now()+'.jpg');
+  await ref.put(blob,{contentType:'image/jpeg'});return await ref.getDownloadURL();
+}
+async function persistCatalogItem(item){
+  if(!catalogDb||!catalogCloudReady)throw new Error('클라우드 연결이 아직 준비되지 않았습니다.');
+  const clean={...item};if(clean.photo&&clean.photo.startsWith('data:'))clean.photo=await uploadCatalogPhoto(clean.photo,clean.id);
+  await catalogDb.collection('catalogItems').doc(String(clean.id)).set(clean);return clean;
+}
+async function persistCatalogCategories(){if(!catalogDb||!catalogCloudReady)return;await catalogDb.collection('catalogSettings').doc('main').set({categories:catalogCategories,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}
+async function startCatalogCloud(){
+  if(!initFirebaseCatalog())return;
+  catalogStatus('클라우드 자료 확인 중...');
+  try{
+    const itemsRef=catalogDb.collection('catalogItems');const existing=await itemsRef.limit(1).get();
+    const migrationRef=catalogDb.collection('catalogSettings').doc('migration');const migration=await migrationRef.get();
+    if(!migration.exists){
+      if(existing.empty){const batch=catalogDb.batch();for(const item of catalogItems){let photo=item.photo||'';if(photo.startsWith('data:')){try{photo=await uploadCatalogPhoto(photo,item.id);}catch(err){console.warn('사진 이전 실패',item.id,err);photo='';}}batch.set(itemsRef.doc(String(item.id)),{...item,photo});}batch.set(migrationRef,{completed:true,completedAt:firebase.firestore.FieldValue.serverTimestamp(),source:'localStorage'});await batch.commit();}
+      else await migrationRef.set({completed:true,skipped:true,completedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    }
+    const settings=await catalogDb.collection('catalogSettings').doc('main').get();
+    if(!settings.exists){await catalogDb.collection('catalogSettings').doc('main').set({categories:catalogCategories});}
+    catalogCloudReady=true;
+    catalogUnsubscribe=itemsRef.onSnapshot(snapshot=>{catalogItems=snapshot.docs.map(d=>({id:d.id,...d.data()}));saveCatalogData();renderCatalog();catalogStatus('클라우드 동기화 연결됨 · 다른 기기와 실시간 공유 중');},err=>{console.error(err);catalogStatus('자료 동기화 오류: '+err.message,true);});
+    catalogDb.collection('catalogSettings').doc('main').onSnapshot(doc=>{const cats=doc.exists?doc.data().categories:null;if(Array.isArray(cats)&&cats.length){catalogCategories=[...new Set(cats.map(String))];saveCatalogCategories();refreshCatalogCategoryControls();renderCatalog();}},err=>console.error(err));
+  }catch(e){console.error(e);catalogStatus('클라우드 연결 실패: '+e.message+' (Firestore/Storage 규칙을 확인해 주세요.)',true);}
+}
 function resetCatalogForm(){catalogEditId=null;catalogPendingPhoto='';$('catalogFormTitle').textContent='새 자재 등록';$('catalogName').value='';$('catalogCategory').value=catalogCategories[0]||'기타';$('catalogSpec').value='';$('catalogPhoto').value='';$('catalogForm').classList.add('hidden');$('catalogAddToggle').textContent='+ 자재 등록';}
-function initCatalog(){if(!$('catalogGrid'))return;loadCatalogCategories();refreshCatalogCategoryControls();loadCatalog();$('catalogAddToggle').addEventListener('click',()=>{const open=$('catalogForm').classList.contains('hidden');if(open){resetCatalogForm();$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';}else resetCatalogForm();});$('catalogCancel').addEventListener('click',resetCatalogForm);$('catalogSearch').addEventListener('input',renderCatalog);$('catalogFilter').addEventListener('change',renderCatalog);
-  $('catalogCategoryAdd').addEventListener('click',()=>{const input=$('catalogNewCategory'),name=input.value.trim();if(!name){alert('추가할 분류명을 입력해 주세요.');input.focus();return;}if(catalogCategories.includes(name)){alert('이미 등록된 분류입니다.');return;}catalogCategories.push(name);saveCatalogCategories();refreshCatalogCategoryControls();$('catalogCategory').value=name;input.value='';renderCatalog();});
-$('catalogPhoto').addEventListener('change',()=>{const f=$('catalogPhoto').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){alert('이미지 파일을 선택해 주세요.');return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=700,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);catalogPendingPhoto=canvas.toDataURL('image/jpeg',.78);};img.src=reader.result;};reader.readAsDataURL(f);});$('catalogSave').addEventListener('click',()=>{const name=$('catalogName').value.trim();if(!name){alert('자재명을 입력해 주세요.');$('catalogName').focus();return;}const old=catalogItems.find(x=>x.id===catalogEditId);const item={id:catalogEditId||String(Date.now()),name,category:$('catalogCategory').value,spec:$('catalogSpec').value.trim(),photo:catalogPendingPhoto||old?.photo||''};if(old)catalogItems=catalogItems.map(x=>x.id===catalogEditId?item:x);else catalogItems.unshift(item);if(saveCatalogData()){resetCatalogForm();renderCatalog();}});$('catalogGrid').addEventListener('click',e=>{const catBtn=e.target.closest('[data-catalog-category]');if(catBtn){const name=catBtn.dataset.catalogCategory;catalogOpenCategory=catalogOpenCategory===name?'':name;renderCatalog();return;}const edit=e.target.closest('[data-catalog-edit]'),del=e.target.closest('[data-catalog-delete]');if(edit){const x=catalogItems.find(v=>v.id===edit.dataset.catalogEdit);if(!x)return;catalogEditId=x.id;catalogPendingPhoto='';$('catalogFormTitle').textContent='자재 정보 수정';$('catalogName').value=x.name;$('catalogCategory').value=x.category;$('catalogSpec').value=x.spec||x.memo||'';$('catalogPhoto').value='';$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';$('catalogForm').scrollIntoView({behavior:'smooth',block:'start'});}if(del){const x=catalogItems.find(v=>v.id===del.dataset.catalogDelete);if(x&&confirm(`'${x.name}' 자재를 삭제할까요?`)){catalogItems=catalogItems.filter(v=>v.id!==x.id);if(saveCatalogData())renderCatalog();}}});}
+function initCatalog(){if(!$('catalogGrid'))return;loadLocalCatalog();loadCatalogCategories();refreshCatalogCategoryControls();renderCatalog();startCatalogCloud();
+  $('catalogAddToggle').addEventListener('click',()=>{const open=$('catalogForm').classList.contains('hidden');if(open){resetCatalogForm();$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';}else resetCatalogForm();});$('catalogCancel').addEventListener('click',resetCatalogForm);$('catalogSearch').addEventListener('input',renderCatalog);$('catalogFilter').addEventListener('change',renderCatalog);
+  $('catalogCategoryAdd').addEventListener('click',async()=>{const input=$('catalogNewCategory'),name=input.value.trim();if(!name){alert('추가할 분류명을 입력해 주세요.');input.focus();return;}if(catalogCategories.includes(name)){alert('이미 등록된 분류입니다.');return;}catalogCategories.push(name);saveCatalogCategories();refreshCatalogCategoryControls();$('catalogCategory').value=name;input.value='';renderCatalog();try{await persistCatalogCategories();}catch(e){catalogStatus('분류 클라우드 저장 실패: '+e.message,true);alert('분류 저장에 실패했습니다. Firebase 규칙을 확인해 주세요.');}});
+  $('catalogPhoto').addEventListener('change',()=>{const f=$('catalogPhoto').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){alert('이미지 파일을 선택해 주세요.');return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=700,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);catalogPendingPhoto=canvas.toDataURL('image/jpeg',.78);};img.src=reader.result;};reader.readAsDataURL(f);});
+  $('catalogSave').addEventListener('click',async()=>{const name=$('catalogName').value.trim();if(!name){alert('자재명을 입력해 주세요.');$('catalogName').focus();return;}if(!catalogCloudReady){alert('클라우드 연결이 완료될 때까지 잠시 기다려 주세요.');return;}const old=catalogItems.find(x=>x.id===catalogEditId);const item={id:catalogEditId||String(Date.now()),name,category:$('catalogCategory').value,spec:$('catalogSpec').value.trim(),photo:catalogPendingPhoto||old?.photo||''};const btn=$('catalogSave');btn.disabled=true;btn.textContent='저장 중...';try{const saved=await persistCatalogItem(item);const idx=catalogItems.findIndex(x=>x.id===saved.id);if(idx>=0)catalogItems[idx]=saved;else catalogItems.unshift(saved);saveCatalogData();await persistCatalogCategories();resetCatalogForm();renderCatalog();}catch(e){console.error(e);alert('클라우드 저장에 실패했습니다: '+e.message+'\nFirebase Firestore 및 Storage 규칙을 확인해 주세요.');}finally{btn.disabled=false;btn.textContent='저장';}});
+  $('catalogGrid').addEventListener('click',async e=>{const catBtn=e.target.closest('[data-catalog-category]');if(catBtn){const name=catBtn.dataset.catalogCategory;catalogOpenCategory=catalogOpenCategory===name?'':name;renderCatalog();return;}const edit=e.target.closest('[data-catalog-edit]'),del=e.target.closest('[data-catalog-delete]');if(edit){const x=catalogItems.find(v=>v.id===edit.dataset.catalogEdit);if(!x)return;catalogEditId=x.id;catalogPendingPhoto='';$('catalogFormTitle').textContent='자재 정보 수정';$('catalogName').value=x.name;$('catalogCategory').value=x.category;$('catalogSpec').value=x.spec||'';$('catalogPhoto').value='';$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';$('catalogForm').scrollIntoView({behavior:'smooth',block:'start'});}if(del){const x=catalogItems.find(v=>v.id===del.dataset.catalogDelete);if(x&&confirm(`'${x.name}' 자재를 삭제할까요?`)){try{await catalogDb.collection('catalogItems').doc(String(x.id)).delete();}catch(err){alert('삭제 실패: '+err.message);}}}});
+}
 
 function init(){
   initTabs(); initCatalog(); initConverter(); initMaterial(); initIndividualMaterial(); initConduit(); initCable(); initTerminalBlock(); initCalculator(); initSaving(); initTariffAdmin();
