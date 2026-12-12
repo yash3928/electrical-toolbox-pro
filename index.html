@@ -10,15 +10,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="전기 실무 Toolbox" />
   <!-- Chrome / Edge desktop favicon: icon files are stored in the repository root -->
-  <link rel="icon" type="image/svg+xml" href="./icon-lightning.svg?v=10.20.3" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=10.20.3" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=10.20.3" />
-  <link rel="shortcut icon" type="image/png" href="./favicon-32.png?v=10.20.3" />
+  <link rel="icon" type="image/svg+xml" href="./icon-lightning.svg?v=10.22.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=10.22.0" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=10.22.0" />
+  <link rel="shortcut icon" type="image/png" href="./favicon-32.png?v=10.22.0" />
   <!-- iPhone home-screen icon -->
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=10.20.3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=10.22.0" />
   <!-- PWA manifest -->
-  <link rel="manifest" href="./manifest.json?v=10.20.3" />
-  <link rel="stylesheet" href="style.css?v=10.20.2" />
+  <link rel="manifest" href="./manifest.json?v=10.22.0" />
+  <link rel="stylesheet" href="style.css?v=10.22.0" />
 </head>
 <body>
   <main class="app">
@@ -32,6 +32,7 @@
       <button class="tab active" data-tab="converter">⚡ 전기변환기</button>
       <button class="tab" data-tab="material">🔧 통합 자재선정</button>
       <button class="tab" data-tab="materialIndividual">🧰 개별 자재선정</button>
+      <button class="tab" data-tab="materialCatalog">🗂️ 전기 자재 목록</button>
       <button class="tab" data-tab="calculator">🧮 전기계산</button>
       <button class="tab" data-tab="saving">💡 전력절감</button>
       <button class="tab" data-tab="tariffAdmin">📊 한전 요금표 관리</button>
@@ -247,6 +248,27 @@
       </div>
     </section>
 
+
+    <section id="materialCatalog" class="panel">
+      <div class="card">
+        <div class="catalog-heading"><div><h2>🗂️ 전기 자재 목록</h2><p class="help">전기공사·설비 유지보수 자재를 사진, 규격, 용도별로 찾아볼 수 있습니다.</p></div><button id="catalogAddToggle" class="primary" type="button">+ 자재 등록</button></div>
+        <div id="catalogForm" class="catalog-form hidden">
+          <h3 id="catalogFormTitle">새 자재 등록</h3>
+          <div class="grid">
+            <label>자재명 *<input id="catalogName" maxlength="80" placeholder="예: 전자접촉기 MC-18a"></label>
+            <label>분류<select id="catalogCategory"><option>차단·보호기기</option><option>제어기기</option><option>전선·케이블</option><option>단자·접속자재</option><option>배선·배관자재</option><option>공구·측정기기</option><option>계측·변성기기</option><option>센서·검출기기</option><option>동력·구동기기</option><option>기타</option></select></label>
+            <label class="full">규격 / 모델<input id="catalogSpec" maxlength="120" placeholder="예: 18A, AC 220V"></label>
+            <label class="full">사진<input id="catalogPhoto" type="file" accept="image/*"></label>
+            <label class="full">메모<textarea id="catalogMemo" rows="2" maxlength="500" placeholder="제조사, 적용 설비, 구매처 등"></textarea></label>
+          </div>
+          <div class="actions"><button id="catalogSave" class="primary" type="button">저장</button><button id="catalogCancel" class="secondary" type="button">취소</button></div>
+          <p class="small">사진은 자동으로 크기를 줄여 저장합니다. 현재 버전은 등록한 기기의 브라우저에 보관됩니다.</p>
+        </div>
+        <div class="catalog-tools"><input id="catalogSearch" type="search" placeholder="자재명·규격·분류 검색"><select id="catalogFilter"><option value="">전체 분류</option><option>차단·보호기기</option><option>제어기기</option><option>전선·케이블</option><option>단자·접속자재</option><option>배선·배관자재</option><option>공구·측정기기</option><option>계측·변성기기</option><option>센서·검출기기</option><option>동력·구동기기</option><option>기타</option></select></div>
+        <div id="catalogGrid" class="catalog-grid"></div>
+        <p id="catalogEmpty" class="catalog-empty">자재 목록을 불러오는 중이거나 검색 결과가 없습니다.</p>
+      </div>
+    </section>
 
     <section id="calculator" class="panel">
       <div class="card">

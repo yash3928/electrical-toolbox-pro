@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electric-toolbox-pwa-v10.20.3';
+const CACHE_NAME = 'electric-toolbox-pwa-v10.22.0';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,22 @@ const APP_ASSETS = [
   './script.js',
   './database.js',
   './tariff.json',
+  './assets/catalog/01-cable.jpg',
+  './assets/catalog/02-terminal-block.jpg',
+  './assets/catalog/03-crimping-tool.jpg',
+  './assets/catalog/04-multimeter.jpg',
+  './assets/catalog/05-strut-channel.jpg',
+  './assets/catalog/06-clamp.jpg',
+  './assets/catalog/07-conduit.jpg',
+  './assets/catalog/08-long-nose-pliers.jpg',
+  './assets/catalog/09-insulated-screwdriver.jpg',
+  './assets/catalog/10-ct.jpg',
+  './assets/catalog/11-pt.jpg',
+  './assets/catalog/12-push-button.jpg',
+  './assets/catalog/13-float-switch.jpg',
+  './assets/catalog/14-limit-switch.jpg',
+  './assets/catalog/15-contactor.jpg',
+  './assets/catalog/16-mccb.jpg',
   './manifest.json',
   './icon-lightning.svg',
   './icon-lightning-192.png',

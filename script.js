@@ -244,8 +244,37 @@ function calcImbalance(){
   $('imbResult').innerHTML=`<h4>불평형률 계산 결과</h4><div class="metric-grid"><div class="metric"><span>평균전류</span><strong>${num(avg,2)} A</strong></div><div class="metric"><span>전류 불평형률</span><strong>${num(rate,2)} %</strong></div></div><div class="table-wrap"><table class="report-table"><thead><tr><th>상</th><th>측정전류</th><th>평균 대비 편차</th></tr></thead><tbody>${rows}</tbody></table></div><p class="basis">최대전류 ${num(max,2)} A / 최소전류 ${num(min,2)} A. 판정 기준은 설비·제조사·적용 규정에 따라 달라질 수 있으므로 본 계산기는 수치 확인용이며 임의의 합격 기준을 적용하지 않습니다.</p>`;
   $('imbResult').classList.remove('hidden');
 }
+
+// ===== Electrical material catalog v10.22.0 =====
+const CATALOG_STORAGE_KEY='electricalToolboxMaterialCatalog_v1';
+const CATALOG_SEEDED_KEY='electricalToolboxMaterialCatalog_seeded_v1022';
+const CATALOG_SEED=[
+  ['전선·케이블','전력 케이블','assets/catalog/01-cable.jpg','전력·제어 회로 배선용 참고 이미지'],
+  ['단자·접속자재','터미널 단자대','assets/catalog/02-terminal-block.jpg','단자대 외형 참고 이미지'],
+  ['공구·측정기기','케이블 압착기','assets/catalog/03-crimping-tool.jpg','압착 공구 외형 참고 이미지'],
+  ['공구·측정기기','디지털 테스터기','assets/catalog/04-multimeter.jpg','전압·전류·저항 측정기 외형 참고 이미지'],
+  ['배선·배관자재','찬넬(스트럿 채널)','assets/catalog/05-strut-channel.jpg','전기설비 지지·고정용 참고 이미지'],
+  ['배선·배관자재','전선관 클램프','assets/catalog/06-clamp.jpg','전선관 고정용 클램프 참고 이미지'],
+  ['배선·배관자재','전선관 및 커넥터','assets/catalog/07-conduit.jpg','배선 보호용 전선관 참고 이미지'],
+  ['공구·측정기기','롱로즈 플라이어','assets/catalog/08-long-nose-pliers.jpg','전기 작업용 롱노즈 참고 이미지'],
+  ['공구·측정기기','계장용 절연 드라이버','assets/catalog/09-insulated-screwdriver.jpg','단자 체결용 절연 드라이버 참고 이미지'],
+  ['계측·변성기기','변류기(CT)','assets/catalog/10-ct.jpg','전류 검출용 CT 외형 참고 이미지'],
+  ['계측·변성기기','계기용 변압기(PT)','assets/catalog/11-pt.jpg','전압 검출용 PT 외형 참고 이미지'],
+  ['제어기기','푸쉬버튼 스위치','assets/catalog/12-push-button.jpg','현장 조작용 푸쉬버튼 참고 이미지'],
+  ['센서·검출기기','오뚜기 수위계(플로트 스위치)','assets/catalog/13-float-switch.jpg','수위 검출용 플로트 스위치 참고 이미지'],
+  ['센서·검출기기','리미트 스위치','assets/catalog/14-limit-switch.jpg','기계적 위치 검출용 참고 이미지'],
+  ['제어기기','전자접촉기(MC)','assets/catalog/15-contactor.jpg','전동기 회로 개폐용 MC 외형 참고 이미지'],
+  ['차단·보호기기','배선용 차단기(MCCB)','assets/catalog/16-mccb.jpg','저압 배전회로 보호용 MCCB 외형 참고 이미지']
+];
+let catalogItems=[]; let catalogEditId=null; let catalogPendingPhoto='';
+function loadCatalog(){try{const raw=localStorage.getItem(CATALOG_STORAGE_KEY);catalogItems=raw?JSON.parse(raw):[];if(!Array.isArray(catalogItems))catalogItems=[];if(!localStorage.getItem(CATALOG_SEEDED_KEY)){catalogItems=CATALOG_SEED.map((x,i)=>({id:'base-'+(i+1),category:x[0],name:x[1],photo:x[2],memo:x[3],spec:''})).concat(catalogItems);localStorage.setItem(CATALOG_SEEDED_KEY,'1');saveCatalogData();}}catch(e){catalogItems=[];}renderCatalog();}
+function saveCatalogData(){try{localStorage.setItem(CATALOG_STORAGE_KEY,JSON.stringify(catalogItems));return true;}catch(e){alert('저장 공간이 부족합니다. 사진 크기를 줄이거나 기존 자재를 정리해 주세요.');return false;}}
+function renderCatalog(){const grid=$('catalogGrid');if(!grid)return;const q=($('catalogSearch').value||'').trim().toLowerCase(),cat=$('catalogFilter').value;const list=catalogItems.filter(x=>(!cat||x.category===cat)&&(!q||[x.name,x.spec,x.memo,x.category].join(' ').toLowerCase().includes(q)));grid.innerHTML=list.map(x=>`<article class="catalog-card"><img class="catalog-photo ${x.photo?'':'hidden'}" src="${x.photo||''}" alt="${esc(x.name)}" loading="lazy">${x.photo?'':'<div class="catalog-photo-placeholder">⚡</div>'}<div class="catalog-card-body"><div class="catalog-category">${esc(x.category||'기타')}</div><div class="catalog-name">${esc(x.name)}</div>${x.spec?`<div class="catalog-spec">${esc(x.spec)}</div>`:''}${x.memo?`<details><summary>상세 메모</summary><div class="catalog-detail">${esc(x.memo)}</div></details>`:''}<div class="catalog-card-actions"><button type="button" data-catalog-edit="${x.id}">수정</button><button type="button" data-catalog-delete="${x.id}">삭제</button></div></div></article>`).join('');$('catalogEmpty').classList.toggle('hidden',list.length>0);}
+function resetCatalogForm(){catalogEditId=null;catalogPendingPhoto='';$('catalogFormTitle').textContent='새 자재 등록';$('catalogName').value='';$('catalogCategory').value='차단·보호기기';$('catalogSpec').value='';$('catalogMemo').value='';$('catalogPhoto').value='';$('catalogForm').classList.add('hidden');$('catalogAddToggle').textContent='+ 자재 등록';}
+function initCatalog(){if(!$('catalogGrid'))return;loadCatalog();$('catalogAddToggle').addEventListener('click',()=>{const open=$('catalogForm').classList.contains('hidden');if(open){resetCatalogForm();$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';}else resetCatalogForm();});$('catalogCancel').addEventListener('click',resetCatalogForm);$('catalogSearch').addEventListener('input',renderCatalog);$('catalogFilter').addEventListener('change',renderCatalog);$('catalogPhoto').addEventListener('change',()=>{const f=$('catalogPhoto').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){alert('이미지 파일을 선택해 주세요.');return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=700,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);catalogPendingPhoto=canvas.toDataURL('image/jpeg',.78);};img.src=reader.result;};reader.readAsDataURL(f);});$('catalogSave').addEventListener('click',()=>{const name=$('catalogName').value.trim();if(!name){alert('자재명을 입력해 주세요.');$('catalogName').focus();return;}const old=catalogItems.find(x=>x.id===catalogEditId);const item={id:catalogEditId||String(Date.now()),name,category:$('catalogCategory').value,spec:$('catalogSpec').value.trim(),memo:$('catalogMemo').value.trim(),photo:catalogPendingPhoto||old?.photo||''};if(old)catalogItems=catalogItems.map(x=>x.id===catalogEditId?item:x);else catalogItems.unshift(item);if(saveCatalogData()){resetCatalogForm();renderCatalog();}});$('catalogGrid').addEventListener('click',e=>{const edit=e.target.closest('[data-catalog-edit]'),del=e.target.closest('[data-catalog-delete]');if(edit){const x=catalogItems.find(v=>v.id===edit.dataset.catalogEdit);if(!x)return;catalogEditId=x.id;catalogPendingPhoto='';$('catalogFormTitle').textContent='자재 정보 수정';$('catalogName').value=x.name;$('catalogCategory').value=x.category;$('catalogSpec').value=x.spec||'';$('catalogMemo').value=x.memo||'';$('catalogPhoto').value='';$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';$('catalogForm').scrollIntoView({behavior:'smooth',block:'start'});}if(del){const x=catalogItems.find(v=>v.id===del.dataset.catalogDelete);if(x&&confirm(`'${x.name}' 자재를 삭제할까요?`)){catalogItems=catalogItems.filter(v=>v.id!==x.id);if(saveCatalogData())renderCatalog();}}});}
+
 function init(){
-  initTabs(); initConverter(); initMaterial(); initIndividualMaterial(); initConduit(); initCable(); initTerminalBlock(); initCalculator(); initSaving(); initTariffAdmin();
+  initTabs(); initCatalog(); initConverter(); initMaterial(); initIndividualMaterial(); initConduit(); initCable(); initTerminalBlock(); initCalculator(); initSaving(); initTariffAdmin();
 }
 document.addEventListener('DOMContentLoaded', async()=>{ await loadTariffJson(); init(); });
 
