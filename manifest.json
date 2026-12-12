@@ -1,8 +1,8 @@
 {
   "name": "전기 실무 Toolbox",
   "short_name": "전기 실무",
-  "description": "KEC 기반 전기 실무 계산 및 전력절감 검토 도구",
-  "start_url": "./index.html?v=10.20.3",
+  "description": "KEC 기반 전기 실무 계산 및 전기공사 자재·공구 카탈로그",
+  "start_url": "./index.html?v=10.23.0",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

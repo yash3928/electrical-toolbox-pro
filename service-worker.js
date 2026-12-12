@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electric-toolbox-pwa-v10.22.0';
+const CACHE_NAME = 'electric-toolbox-pwa-v10.24.0';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,22 @@ const APP_ASSETS = [
   './assets/catalog/14-limit-switch.jpg',
   './assets/catalog/15-contactor.jpg',
   './assets/catalog/16-mccb.jpg',
+  './assets/catalog/tool-long-nose-pliers.jpg',
+  './assets/catalog/tool-diagonal-cutter.jpg',
+  './assets/catalog/tool-combination-pliers.jpg',
+  './assets/catalog/tool-wire-stripper.jpg',
+  './assets/catalog/tool-manual-crimper.jpg',
+  './assets/catalog/tool-hydraulic-crimper.jpg',
+  './assets/catalog/tool-cable-cutter.jpg',
+  './assets/catalog/tool-insulated-screwdriver-set.jpg',
+  './assets/catalog/tool-precision-screwdriver-set.jpg',
+  './assets/catalog/tool-digital-multimeter.jpg',
+  './assets/catalog/tool-clamp-meter.jpg',
+  './assets/catalog/tool-voltage-tester.jpg',
+  './assets/catalog/tool-phase-sequence-tester.jpg',
+  './assets/catalog/tool-insulation-tester.jpg',
+  './assets/catalog/tool-loop-calibrator.jpg',
+  './assets/catalog/tool-signal-generator.jpg',
   './manifest.json',
   './icon-lightning.svg',
   './icon-lightning-192.png',

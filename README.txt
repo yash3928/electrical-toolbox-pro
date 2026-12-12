@@ -126,9 +126,12 @@ v1.4.7: 앱 아이콘 내부 문구와 홈 화면 표시 이름을 dzzhzz로 변
 - 데이터는 현재 브라우저의 localStorage에 저장되며 다른 기기/브라우저와 자동 동기화되지 않음.
 
 
-[v10.22.0 전기공사 자재 카탈로그 확장]
+[v10.24.0 전기공사 자재 카탈로그 확장]
 - 통일된 흰색 배경의 제품형 이미지 16종을 기본 자재 카드에 제공.
 - 전선·케이블, 단자대, 압착기, 테스터기, 찬넬, 클램프, 전선관, 롱로즈, 계장용 드라이버, CT, PT, 푸쉬버튼, 플로트 수위계, 리미트 스위치, MC, MCCB 기본 항목 등록.
 - 차단·보호기기, 제어기기, 전선·케이블, 단자·접속자재, 배선·배관자재, 공구·측정기기, 계측·변성기기, 센서·검출기기 등으로 분류 체계 확장.
 - 기존 자재 등록/수정/삭제/검색 기능 유지.
 - 기본 이미지는 제품 형태를 설명하는 일반 참고 이미지이며 제조사·모델별 실제 외형과 다를 수 있음.
+
+
+[v10.24.0] Catalog images are embedded directly in script.js as data URLs. This prevents broken image paths when deploying to GitHub Pages or hosting under a subdirectory. Existing catalog entries are automatically migrated from assets/catalog paths to embedded images on first load.
