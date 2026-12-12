@@ -273,8 +273,6 @@ function initConverter(){
   $('convKw').addEventListener('input', ()=>{ if(converterLock) return; converterLock=true; const kw=Number($('convKw').value); setVal('convHp', kw>0 ? kw/0.746 : '', 3); converterLock=false; });
   $('convMa').addEventListener('input', ()=>{ if(converterLock) return; converterLock=true; const ma=Number($('convMa').value); setVal('convPercent', Number.isFinite(ma) ? (ma-4)/16*100 : '', 2); converterLock=false; });
   $('convPercent').addEventListener('input', ()=>{ if(converterLock) return; converterLock=true; const pct=Number($('convPercent').value); setVal('convMa', Number.isFinite(pct) ? 4+(pct/100*16) : '', 3); converterLock=false; });
-  $('convHzPercent').addEventListener('input', ()=>{ if(converterLock) return; converterLock=true; const raw=$('convHzPercent').value; setVal('convHzPct', raw==='' ? '' : Number(raw)/60*100, 2); converterLock=false; });
-  $('convHzPct').addEventListener('input', ()=>{ if(converterLock) return; converterLock=true; const raw=$('convHzPct').value; setVal('convHzPercent', raw==='' ? '' : Number(raw)*60/100, 2); converterLock=false; });
   $('convHzPercentHz')?.addEventListener('input', calcPercentFromHz);
   $('convHzPercentPct')?.addEventListener('input', calcHzFromPercent);
   $('convHz').addEventListener('input', calcHzRpmFromHz);
@@ -282,7 +280,7 @@ function initConverter(){
   $('convPoles').addEventListener('change', ()=>{ if($('convHz').value) calcHzRpmFromHz(); else if($('convRpm').value) calcHzRpmFromRpm(); });
   $('convAwg').addEventListener('change', ()=>{ const r=AWG_SQ_TABLE.find(x=>x.awg===$('convAwg').value); $('convSq').value = r ? String(r.sq) : ''; });
   $('convSq').addEventListener('change', ()=>{ const r=AWG_SQ_TABLE.find(x=>String(x.sq)===$('convSq').value); $('convAwg').value = r ? r.awg : ''; });
-  $('convReset').addEventListener('click', ()=>['convHp','convKw','convMa','convPercent','convHz','convRpm','convHzPercent','convHzPct'].forEach(id=>$(id).value='') || (($('convAwg').value=''),($('convSq').value=''),($('convPoles').value='4')));
+  $('convReset').addEventListener('click', ()=>['convHp','convKw','convMa','convPercent','convHz','convRpm','convHzPercentHz','convHzPercentPct'].forEach(id=>$(id).value='') || (($('convAwg').value=''),($('convSq').value=''),($('convPoles').value='4')));
 }
 function calcPercentFromHz(){ if(converterLock) return; converterLock=true; const hz=Number($('convHzPercentHz').value); setVal('convHzPercentPct', $('convHzPercentHz').value!=='' ? hz/60*100 : '', 2); converterLock=false; }
 function calcHzFromPercent(){ if(converterLock) return; converterLock=true; const pct=Number($('convHzPercentPct').value); setVal('convHzPercentHz', $('convHzPercentPct').value!=='' ? pct/100*60 : '', 2); converterLock=false; }
