@@ -273,13 +273,19 @@ function initConverter(){
   $('convKw').addEventListener('input', ()=>{ if(converterLock) return; converterLock=true; const kw=Number($('convKw').value); setVal('convHp', kw>0 ? kw/0.746 : '', 3); converterLock=false; });
   $('convMa').addEventListener('input', ()=>{ if(converterLock) return; converterLock=true; const ma=Number($('convMa').value); setVal('convPercent', Number.isFinite(ma) ? (ma-4)/16*100 : '', 2); converterLock=false; });
   $('convPercent').addEventListener('input', ()=>{ if(converterLock) return; converterLock=true; const pct=Number($('convPercent').value); setVal('convMa', Number.isFinite(pct) ? 4+(pct/100*16) : '', 3); converterLock=false; });
+  $('convHzPercent').addEventListener('input', ()=>{ if(converterLock) return; converterLock=true; const raw=$('convHzPercent').value; setVal('convHzPct', raw==='' ? '' : Number(raw)/60*100, 2); converterLock=false; });
+  $('convHzPct').addEventListener('input', ()=>{ if(converterLock) return; converterLock=true; const raw=$('convHzPct').value; setVal('convHzPercent', raw==='' ? '' : Number(raw)*60/100, 2); converterLock=false; });
+  $('convHzPercentHz')?.addEventListener('input', calcPercentFromHz);
+  $('convHzPercentPct')?.addEventListener('input', calcHzFromPercent);
   $('convHz').addEventListener('input', calcHzRpmFromHz);
   $('convRpm').addEventListener('input', calcHzRpmFromRpm);
   $('convPoles').addEventListener('change', ()=>{ if($('convHz').value) calcHzRpmFromHz(); else if($('convRpm').value) calcHzRpmFromRpm(); });
   $('convAwg').addEventListener('change', ()=>{ const r=AWG_SQ_TABLE.find(x=>x.awg===$('convAwg').value); $('convSq').value = r ? String(r.sq) : ''; });
   $('convSq').addEventListener('change', ()=>{ const r=AWG_SQ_TABLE.find(x=>String(x.sq)===$('convSq').value); $('convAwg').value = r ? r.awg : ''; });
-  $('convReset').addEventListener('click', ()=>['convHp','convKw','convMa','convPercent','convHz','convRpm'].forEach(id=>$(id).value='') || (($('convAwg').value=''),($('convSq').value=''),($('convPoles').value='4')));
+  $('convReset').addEventListener('click', ()=>['convHp','convKw','convMa','convPercent','convHz','convRpm','convHzPercent','convHzPct'].forEach(id=>$(id).value='') || (($('convAwg').value=''),($('convSq').value=''),($('convPoles').value='4')));
 }
+function calcPercentFromHz(){ if(converterLock) return; converterLock=true; const hz=Number($('convHzPercentHz').value); setVal('convHzPercentPct', $('convHzPercentHz').value!=='' ? hz/60*100 : '', 2); converterLock=false; }
+function calcHzFromPercent(){ if(converterLock) return; converterLock=true; const pct=Number($('convHzPercentPct').value); setVal('convHzPercentHz', $('convHzPercentPct').value!=='' ? pct/100*60 : '', 2); converterLock=false; }
 function calcHzRpmFromHz(){ if(converterLock) return; converterLock=true; const hz=Number($('convHz').value), poles=Number($('convPoles').value)||4; setVal('convRpm', hz>0 ? 120*hz/poles : '', 0); converterLock=false; }
 function calcHzRpmFromRpm(){ if(converterLock) return; converterLock=true; const rpm=Number($('convRpm').value), poles=Number($('convPoles').value)||4; setVal('convHz', rpm>0 ? rpm*poles/120 : '', 2); converterLock=false; }
 
@@ -532,14 +538,13 @@ function renderTimeSelectors(){
     ['newWinter','변경 가동시간 (겨울철 / 11월~2월)',true]
   ];
   defs.forEach(([key])=>{ if(!timeRanges[key]) timeRanges[key]=[]; });
-  $('timeSelectors').innerHTML=defs.map(([key,title,isNew])=>timeCardHtml(key,title,isNew)).join('') + kepcoTimeGuideHtml();
+  $('timeSelectors').innerHTML=defs.map(([key,title,isNew])=>timeCardHtml(key,title,isNew)).join('');
   defs.forEach(([key])=>renderRangeList(key));
   ['sameTimeNonWinter','sameTimeWinter'].forEach(id=>$(id)?.addEventListener('change', syncSameTimes));
   syncSameTimes();
 }
 function hourOptions(selected){return Array.from({length:25},(_,h)=>`<option value="${h}" ${h===selected?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}
 function timeCardHtml(key,title,isNew){return `<div class="time-card"><h4>${title}${isNew?` <span class="same-inline"><input id="${key==='newNonWinter'?'sameTimeNonWinter':'sameTimeWinter'}" type="checkbox" checked /> 변경 없음</span>`:''}</h4><div id="body_${key}"><div class="range-row"><label>시작<select id="start_${key}">${hourOptions(0)}</select></label><label>종료<select id="end_${key}">${hourOptions(24)}</select></label><button type="button" class="mini" onclick="addTimeRange('${key}')">구간 추가</button></div><div class="time-tools"><button type="button" class="mini" onclick="selectAllHours('${key}')">24시간</button><button type="button" class="mini" onclick="clearHours('${key}')">선택 초기화</button></div><div id="ranges_${key}" class="range-list"></div><p class="small">예: 05:00~07:00</p></div></div>`}
-function kepcoTimeGuideHtml(){return `<div class="time-guide full"><h4>한전 계절별 부하 시간대 참고</h4><div class="table-wrap"><table class="report-table"><thead><tr><th>계절</th><th>적용기간</th><th>경부하</th><th>중간부하</th><th>최대부하</th></tr></thead><tbody><tr><td>봄·가을철</td><td>3월~5월, 9월~10월</td><td>22:00~08:00</td><td>08:00~15:00, 21:00~22:00</td><td>15:00~21:00</td></tr><tr><td>여름철</td><td>6월~8월</td><td>22:00~08:00</td><td>08:00~15:00, 21:00~22:00</td><td>15:00~21:00</td></tr><tr><td>겨울철</td><td>11월~2월</td><td>22:00~08:00</td><td>08:00~09:00, 12:00~16:00, 19:00~22:00</td><td>09:00~12:00, 16:00~19:00</td></tr></tbody></table></div></div>`}
 function selectedHoursRaw(key){return (timeRanges[key]||[]).flatMap(r=>Array.from({length:r.end-r.start},(_,i)=>r.start+i)).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b)}
 function selectedHours(key){const v=selectedHoursRaw(key); return v.length ? v : Array.from({length:24},(_,i)=>i)}
 function addTimeRange(key){const start=Number($('start_'+key).value), end=Number($('end_'+key).value); if(end<=start) return alert('종료시간은 시작시간보다 커야 합니다.'); if(start<0||end>24) return alert('시간 범위를 확인하세요.'); timeRanges[key].push({start,end}); mergeRanges(key); renderRangeList(key); syncSameTimes(false)}
@@ -754,14 +759,14 @@ function initTariffAdmin(){
   const touCount=getTariffs().filter(t=>t.type==='tou').length;
   const flatCount=getTariffs().filter(t=>t.type==='flat').length;
   const verifyNote=appTariffMeta.verificationNote || '공식 원문 대조 상태를 확인할 수 없습니다.';
-  box.innerHTML=`<div class="table-wrap"><table class="report-table"><tbody>
+  box.innerHTML=`<details class="tariff-info-details"><summary>요금표 기준 및 데이터 상태 확인</summary><div class="tariff-info-content"><div class="table-wrap"><table class="report-table"><tbody>
     <tr><th>탑재 요금표 기준일</th><td>${esc(tariffVersionText())} 시행</td></tr>
     <tr><th>계약종별</th><td>${getTariffs().length}개 (시간대별 ${touCount}개, 단일요금 ${flatCount}개)</td></tr>
     <tr><th>데이터 상태</th><td>${validationBadge(appTariffValidation)}</td></tr>
     <tr><th>계절 구분</th><td>${tariffSeasonBasisText()}</td></tr>
     <tr><th>데이터 확인일</th><td>${esc(appTariffMeta.reviewedOn || '-')}</td></tr>
     <tr><th>출처</th><td>${esc(appTariffMeta.source || '내장 데이터')} ${appTariffMeta.sourceUrl?`· <a href="${esc(appTariffMeta.sourceUrl)}" target="_blank" rel="noopener">한전 요금표 안내</a>`:''}</td></tr>
-  </tbody></table></div><div class="basis">${esc(verifyNote)}</div>${validationList(appTariffValidation)}${kepcoTimeGuideHtml()}`;
+  </tbody></table></div><div class="basis">${esc(verifyNote)}</div>${validationList(appTariffValidation)}</div></details>`;
   $('tariffBrowseSelect').addEventListener('change',renderTariffBrowse);
   $('tariffCategory').addEventListener('change',populateTariffBrowse);
   $('tariffSearch').addEventListener('input',populateTariffBrowse);

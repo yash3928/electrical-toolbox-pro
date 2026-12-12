@@ -60,6 +60,14 @@
             <p class="basis">동기속도 기준입니다. 실제 모터 회전수는 슬립 때문에 약간 낮을 수 있습니다.</p>
           </div>
           <div class="converter-box">
+            <h3>Hz ↔ %</h3>
+            <div class="grid">
+              <label>Hz<input id="convHzPercent" type="number" step="0.01" min="0" placeholder="Hz 입력" /></label>
+              <label>%<input id="convHzPct" type="number" step="0.01" min="0" placeholder="% 입력" /></label>
+            </div>
+            <p class="basis">60Hz = 100% 기준입니다. 한쪽 값을 입력하면 반대쪽 값이 자동 계산됩니다.</p>
+          </div>
+          <div class="converter-box">
             <h3>AWG ↔ SQ</h3>
             <div class="grid">
               <label>AWG<select id="convAwg"></select></label>
