@@ -135,3 +135,9 @@ v1.4.7: 앱 아이콘 내부 문구와 홈 화면 표시 이름을 dzzhzz로 변
 
 
 [v10.24.0] Catalog images are embedded directly in script.js as data URLs. This prevents broken image paths when deploying to GitHub Pages or hosting under a subdirectory. Existing catalog entries are automatically migrated from assets/catalog paths to embedded images on first load.
+
+
+[v10.25.0] Added 16 electrical installation materials and consumables in dedicated categories. Default entries are appended to existing browser catalogs without clearing user-added entries. Images are embedded as data URLs.
+
+
+[v10.26.0] Catalog narrowed to electrical construction materials and hand tools only: CD conduit, PF flexible conduit, metal conduit, flexible metal conduit, C-channel, channel clamps/joints, junction boxes, high boxes, conduit connectors/couplings/locknuts/bushings/saddles, and common hand tools. On first load, old built-in base entries are replaced by the focused set while user-created entries are retained.
