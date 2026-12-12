@@ -358,7 +358,35 @@ function init(){
 }
 document.addEventListener('DOMContentLoaded', async()=>{ await loadTariffJson(); init(); });
 
-function initTabs(){ qsa('.tab').forEach(btn=>btn.addEventListener('click',()=>{qsa('.tab').forEach(b=>b.classList.remove('active')); qsa('.panel').forEach(p=>p.classList.remove('active')); btn.classList.add('active'); $(btn.dataset.tab).classList.add('active');})); }
+function initTabs(){
+  const app=document.querySelector('.app');
+  const menu=document.querySelector('.menu-list');
+  const panels=qsa('.panel');
+  const menuButtons=qsa('.menu-item.tab');
+  panels.forEach(panel=>{
+    if(!panel.querySelector('.back-to-menu')){
+      const back=document.createElement('button');
+      back.type='button'; back.className='secondary back-to-menu';
+      back.textContent='← 기능 메뉴로 돌아가기';
+      back.addEventListener('click',showFunctionMenu);
+      panel.insertBefore(back,panel.firstChild);
+    }
+  });
+  function showFunctionMenu(){
+    app.classList.remove('feature-open');
+    menuButtons.forEach(b=>b.classList.remove('active'));
+    panels.forEach(p=>p.classList.remove('active'));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  menuButtons.forEach(btn=>btn.addEventListener('click',()=>{
+    menuButtons.forEach(b=>b.classList.toggle('active',b===btn));
+    panels.forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab));
+    app.classList.add('feature-open');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }));
+  // Always start at the menu, never show a feature until the user selects it.
+  showFunctionMenu();
+}
 function won(n){return Math.round(Number(n)||0).toLocaleString('ko-KR')+'원'}
 function num(n,d=1){return (Number(n)||0).toLocaleString('ko-KR',{maximumFractionDigits:d})}
 function esc(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}

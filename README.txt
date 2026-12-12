@@ -146,4 +146,9 @@ v1.4.7: 앱 아이콘 내부 문구와 홈 화면 표시 이름을 dzzhzz로 변
 [v10.27.0] Removed all default catalog product photos. Existing standard material names remain but show '사진 미등록' until the user uploads a photo. Added user-defined categories with local persistence and numbered accordion sections; tapping a category opens its item list. Existing user-uploaded photos and custom items are retained. Default catalog image assets are no longer required.
 
 
-[v10.31.0 Firebase 자재 카탈로그 동기화]\n- 전기 자재 목록은 Firebase Cloud Firestore에 저장되며 여러 기기에서 실시간 공유됩니다.\n- 자재 사진은 Firebase Storage에 업로드됩니다.\n- 최초 접속 시 기존 브라우저 localStorage의 자재/분류를 Firestore로 1회 이전합니다.\n- Firebase 프로젝트 설정은 script.js의 firebaseConfig에 반영되어 있습니다.\n- Firestore 및 Storage Rules가 공개 읽기/쓰기를 허용해야 하며, URL을 아는 누구나 수정/삭제할 수 있으므로 정기 백업이 필요합니다.\n
+[v10.32.0 메뉴 우선 단일 화면 및 Firebase 자재 카탈로그 동기화]\n- 전기 자재 목록은 Firebase Cloud Firestore에 저장되며 여러 기기에서 실시간 공유됩니다.\n- 자재 사진은 Firebase Storage에 업로드됩니다.\n- 최초 접속 시 기존 브라우저 localStorage의 자재/분류를 Firestore로 1회 이전합니다.\n- Firebase 프로젝트 설정은 script.js의 firebaseConfig에 반영되어 있습니다.\n- Firestore 및 Storage Rules가 공개 읽기/쓰기를 허용해야 하며, URL을 아는 누구나 수정/삭제할 수 있으므로 정기 백업이 필요합니다.\n
+[v10.32.0 메뉴 표시 개선]
+- 최초 접속 시 기능 메뉴만 표시합니다.
+- 메뉴를 선택하면 선택한 기능 화면만 표시합니다.
+- 각 기능 상단의 기능 메뉴로 돌아가기 버튼을 누르면 메뉴 화면으로 복귀합니다.
+- CSS/JS 버전 및 서비스워커 캐시 버전을 갱신해 이전 버전 캐시로 인한 화면 혼합을 방지합니다.
