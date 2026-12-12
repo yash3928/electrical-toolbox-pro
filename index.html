@@ -28,14 +28,15 @@
       <!--<p class="sub">Electrical Toolbox Pro · KEC 기반 실무 계산 · 전력절감 검토</p>-->
     </header>
 
-    <nav class="tabs" aria-label="메뉴">
-      <button class="tab active" data-tab="converter">⚡ 전기변환기</button>
-      <button class="tab" data-tab="material">🔧 통합 자재선정</button>
-      <button class="tab" data-tab="materialIndividual">🧰 개별 자재선정</button>
-      <button class="tab" data-tab="materialCatalog">🗂️ 전기 자재 목록</button>
-      <button class="tab" data-tab="calculator">🧮 전기계산</button>
-      <button class="tab" data-tab="saving">💡 전력절감</button>
-      <button class="tab" data-tab="tariffAdmin">📊 한전 요금표 관리</button>
+    <nav class="menu-list" aria-label="기능 메뉴">
+      <h2 class="menu-heading">기능 메뉴</h2>
+      <button class="menu-item tab active" data-tab="converter"><span class="menu-number">01</span><span class="menu-icon">⚡</span><span class="menu-name">전기변환기</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item tab" data-tab="material"><span class="menu-number">02</span><span class="menu-icon">🔧</span><span class="menu-name">통합 자재선정</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item tab" data-tab="materialIndividual"><span class="menu-number">03</span><span class="menu-icon">🧰</span><span class="menu-name">개별 자재선정</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item tab" data-tab="materialCatalog"><span class="menu-number">04</span><span class="menu-icon">🗂️</span><span class="menu-name">전기 자재 목록</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item tab" data-tab="calculator"><span class="menu-number">05</span><span class="menu-icon">🧮</span><span class="menu-name">전기계산</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item tab" data-tab="saving"><span class="menu-number">06</span><span class="menu-icon">💡</span><span class="menu-name">전력절감</span><span class="menu-arrow">›</span></button>
+      <button class="menu-item tab" data-tab="tariffAdmin"><span class="menu-number">07</span><span class="menu-icon">📊</span><span class="menu-name">한전 요금표 관리</span><span class="menu-arrow">›</span></button>
     </nav>
 
     <section id="converter" class="panel active">
@@ -257,14 +258,13 @@
           <div class="grid">
             <label>자재명 *<input id="catalogName" maxlength="80" placeholder="예: 전자접촉기 MC-18a"></label>
             <label>분류<select id="catalogCategory"></select></label>
-            <label class="full">규격 / 모델<input id="catalogSpec" maxlength="120" placeholder="예: 18A, AC 220V"></label>
+            <label class="full">메모<input id="catalogSpec" maxlength="500" placeholder="제조사, 규격, 적용 설비, 구매처 등"></label>
             <label class="full">사진<input id="catalogPhoto" type="file" accept="image/*"></label>
-            <label class="full">메모<textarea id="catalogMemo" rows="2" maxlength="500" placeholder="제조사, 적용 설비, 구매처 등"></textarea></label>
           </div>
           <div class="actions"><button id="catalogSave" class="primary" type="button">저장</button><button id="catalogCancel" class="secondary" type="button">취소</button></div>
           <p class="small">사진은 자동으로 크기를 줄여 저장합니다. 현재 버전은 등록한 기기의 브라우저에 보관됩니다.</p>
         </div>
-        <div class="catalog-category-manager"><input id="catalogNewCategory" type="text" maxlength="40" placeholder="새 분류명 입력"><button id="catalogCategoryAdd" class="secondary" type="button">+ 분류 추가</button></div><div class="catalog-tools"><input id="catalogSearch" type="search" placeholder="자재명·규격·분류 검색"><select id="catalogFilter"><option value="">전체 분류</option></select></div>
+        <div class="catalog-category-manager"><input id="catalogNewCategory" type="text" maxlength="40" placeholder="새 분류명 입력"><button id="catalogCategoryAdd" class="secondary" type="button">+ 분류 추가</button></div><div class="catalog-tools"><input id="catalogSearch" type="search" placeholder="자재명·메모·분류 검색"><select id="catalogFilter"><option value="">전체 분류</option></select></div>
         <div id="catalogGrid" class="catalog-grid"></div>
         <p id="catalogEmpty" class="catalog-empty">자재 목록을 불러오는 중이거나 검색 결과가 없습니다.</p>
       </div>
