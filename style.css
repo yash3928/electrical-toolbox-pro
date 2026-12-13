@@ -132,6 +132,7 @@ h4{margin:8px 0 6px;font-size:14px}
 .catalog-category-manager button{white-space:nowrap}
 .catalog-group{margin:9px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .catalog-group-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:13px 12px;border:0;background:#f8fafc;text-align:left;color:var(--text);font-weight:750}
+.catalog-group-header{display:flex;align-items:stretch;background:#f8fafc}.catalog-group-header .catalog-group-toggle{flex:1;min-width:0}.catalog-group-order{display:flex;align-items:center;gap:5px;padding:0 9px 0 2px;background:#f8fafc}.catalog-group-order button{width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font-size:17px;font-weight:800;line-height:1}.catalog-group-order button:disabled{opacity:.28;cursor:not-allowed}
 .catalog-group-number{width:27px;height:27px;border-radius:8px;background:#e8eef8;color:#2563eb;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:0 0 27px}
 .catalog-group-title{flex:1;font-size:14px}
 .catalog-group-count{font-size:11px;color:var(--muted);font-weight:600}
