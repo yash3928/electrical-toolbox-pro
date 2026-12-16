@@ -204,3 +204,9 @@ h4{margin:8px 0 6px;font-size:14px}
 #converter.converter-detail-open .converter-menu{display:none}
 #converter.converter-detail-open .converter-detail:not(.hidden){display:block}
 #converter.converter-detail-open .converter-detail.hidden{display:none}
+
+/* v10.38.0: fixed menu and category order; drag reordering disabled */
+.menu-item{touch-action:pan-y;user-select:auto;-webkit-user-select:auto;cursor:pointer}
+.catalog-group-header,.catalog-group-header .catalog-group-toggle{touch-action:manipulation;user-select:auto;-webkit-user-select:auto}
+.converter-menu-item{touch-action:manipulation;user-select:auto;-webkit-user-select:auto;cursor:pointer}
+.menu-drag-handle,.catalog-drag-handle{display:none!important}
