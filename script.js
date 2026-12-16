@@ -386,9 +386,38 @@ function initCatalog(){if(!$('catalogGrid'))return;loadLocalCatalog();loadCatalo
 }
 
 function init(){
+  initEquipmentGuide();
   initTabs(); initCatalog(); initConverter(); initMaterial(); initIndividualMaterial(); initConduit(); initCable(); initTerminalBlock(); initCalculator(); initSaving(); initTariffAdmin();
 }
 document.addEventListener('DOMContentLoaded', async()=>{ await loadTariffJson(); init(); });
+
+
+function initEquipmentGuide(){
+  const categoryButtons=qsa('[data-guide-category]');
+  const categoryPanels=qsa('[data-guide-panel]');
+  categoryButtons.forEach(btn=>btn.addEventListener('click',()=>{
+    categoryButtons.forEach(x=>x.classList.toggle('active',x===btn));
+    categoryPanels.forEach(x=>x.classList.toggle('active',x.dataset.guidePanel===btn.dataset.guideCategory));
+  }));
+  qsa('[data-guide-panel]').forEach(panel=>{
+    const modelButtons=Array.from(panel.querySelectorAll('[data-guide-model]'));
+    const details=Array.from(panel.querySelectorAll('[data-guide-detail]'));
+    modelButtons.forEach(btn=>btn.addEventListener('click',()=>{
+      modelButtons.forEach(x=>x.classList.toggle('active',x===btn));
+      details.forEach(x=>x.classList.toggle('active',x.dataset.guideDetail===btn.dataset.guideModel));
+    }));
+  });
+  const search=qs('#guideSearch');
+  if(search) search.addEventListener('input',()=>{
+    const q=search.value.trim().toLowerCase();
+    qsa('#equipmentGuide .guide-model').forEach(btn=>{
+      const key=btn.dataset.guideModel;
+      const detail=qs('[data-guide-detail="'+key+'"]');
+      const hay=(btn.textContent+' '+(detail?detail.textContent:'' )).toLowerCase();
+      btn.classList.toggle('hidden',!!q&&!hay.includes(q));
+    });
+  });
+}
 
 function initTabs(){
   const app=document.querySelector('.app');
@@ -445,7 +474,7 @@ function initConverter(){
   // v10.39.0: converter order is fixed by index.html; ignore legacy saved ordering.
   const updateConverterNumbers=()=>converterButtons.forEach((b,i)=>{let n=b.querySelector('.converter-number');if(!n){n=document.createElement('span');n.className='converter-number';b.prepend(n);}n.textContent=String(i+1).padStart(2,'0');});
   updateConverterNumbers();
-  // v10.40.0: enter converter with no item selected; show only the converter list.
+  // v10.41.0: enter converter with no item selected; show only the converter list.
   converterButtons.forEach(btn=>{btn.classList.remove('active');btn.setAttribute('aria-pressed','false');});
   qsa('#converter .converter-detail').forEach(box=>{box.classList.add('hidden');box.setAttribute('aria-hidden','true');});
   converterPanel.classList.remove('converter-detail-open');
