@@ -486,7 +486,7 @@ function initConverter(){
   // v10.39.0: converter order is fixed by index.html; ignore legacy saved ordering.
   const updateConverterNumbers=()=>converterButtons.forEach((b,i)=>{let n=b.querySelector('.converter-number');if(!n){n=document.createElement('span');n.className='converter-number';b.prepend(n);}n.textContent=String(i+1).padStart(2,'0');});
   updateConverterNumbers();
-  // v10.41.0: enter converter with no item selected; show only the converter list.
+  // v10.43.0: enter converter with no item selected; show only the converter list.
   converterButtons.forEach(btn=>{btn.classList.remove('active');btn.setAttribute('aria-pressed','false');});
   qsa('#converter .converter-detail').forEach(box=>{box.classList.add('hidden');box.setAttribute('aria-hidden','true');});
   converterPanel.classList.remove('converter-detail-open');

@@ -43,7 +43,7 @@
     <section id="converter" class="panel">
       <div class="card">
         <h2>⚡ 전기변환기</h2>
-        <p class="help">현장에서 자주 쓰는 변환만 간단하게 계산합니다.</p>
+        
         <button type="button" id="converterBack" class="secondary converter-back hidden">← 변환 기능 목록으로 돌아가기</button>
         <div id="converterMenu" class="converter-menu">
           <button type="button" class="converter-menu-item" data-converter="convHpBox">HP ↔ kW</button>
@@ -128,7 +128,7 @@
     <section id="material" class="panel">
       <div class="card">
         <h2>🔧 자재선정</h2>
-        <p class="help">부하용량을 기준으로 설계전류를 계산하고, KEC 검토와 국내 표준 자재 추천을 함께 표시합니다.</p>
+        
         <div class="grid">
           <label>전원 방식
             <select id="matPhase"><option value="three">삼상 380V</option><option value="single">단상 220V</option></select>
@@ -163,7 +163,7 @@
     <section id="saving" class="panel">
       <div class="card">
         <h2>💡 전력절감</h2>
-        <p class="help">기존값과 변경값을 비교합니다. 변경값이 기존과 같으면 <b>변경 없음</b>을 체크하세요. 프로그램이 전력량 절감, 운전시간 변경, 복합 절감을 자동 판별합니다.</p>
+        
         <div class="grid">
           <label class="full">계약종별
             <select id="saveTariff"></select>
@@ -217,7 +217,7 @@
 
       <div class="card">
         <h3>가동시간 선택</h3>
-        <p class="help">시작시간과 종료시간을 선택해 가동 구간을 추가합니다. 미선택 시 24시간 운전으로 계산되며, 명확히 입력하려면 <b>24시간 선택</b>을 눌러주세요.</p>
+        
         <div id="timeSelectors" class="time-selectors"></div>
         <div class="actions"><button id="addEquip" class="primary">설비 추가</button><button id="clearEquipInput" class="secondary">입력 초기화</button></div>
       </div>
@@ -233,7 +233,7 @@
     <section id="materialIndividual" class="panel">
       <div class="card">
         <h2>🧰 개별 자재선정</h2>
-        <p class="help">부하용량을 입력하지 않고 필요한 자재만 따로 선택할 수 있습니다. 선정 결과는 현장 확인용 참고이며, 차단기 차단용량과 케이블 허용전류 등은 실제 계통·포설조건·제조사 자료로 최종 확인하세요.</p>
+        
         <div class="calc-tabs material-tabs">
           <button type="button" class="calc-tab active" data-material-tool="breaker">차단기</button>
           <button type="button" class="calc-tab" data-material-tool="cable">전선·케이블</button>
@@ -271,11 +271,11 @@
       </div>
 
       <div class="material-tool-panel" id="material-tool-lug">
-        <div class="material-tool-inner"><div class="card"><h2>케이블 압착단자 선정</h2><p class="help">단자 구멍 규격은 현장 기기 치수 확인 후 최종 적용하세요.</p><div class="grid"><label>케이블 종류<select id="cableType"><option value="CV_4C">CV 4C</option><option value="CV_3C">CV 3C</option><option value="CV_2C">CV 2C</option><option value="HIV_SINGLE">HIV/IV 단심</option></select></label><label>케이블 굵기<select id="cableSq"></select></label></div><div class="actions"><button id="cableBtn" class="primary">자재 추천</button></div></div>
+        <div class="material-tool-inner"><div class="card"><h2>케이블 압착단자 선정</h2><div class="grid"><label>케이블 종류<select id="cableType"><option value="CV_4C">CV 4C</option><option value="CV_3C">CV 3C</option><option value="CV_2C">CV 2C</option><option value="HIV_SINGLE">HIV/IV 단심</option></select></label><label>케이블 굵기<select id="cableSq"></select></label></div><div class="actions"><button id="cableBtn" class="primary">자재 추천</button></div></div>
       <div id="cableResult" class="result hidden"></div></div>
       </div>
       <div class="material-tool-panel" id="material-tool-terminal">
-        <div class="material-tool-inner"><div class="card"><h2>단자대 규격별 자재 선정</h2><p class="help">단자대 정격과 극수를 선택하면 해당 단자대 범위에 들어오는 케이블 굵기와 압착단자 참고 규격을 자동 표시합니다.</p><div class="grid"><label>단자대 정격<select id="tbAmp"></select></label><label>극수<select id="tbPole"><option>2P</option><option>3P</option><option selected>4P</option></select></label></div><p id="tbRangeHint" class="basis"></p></div>
+        <div class="material-tool-inner"><div class="card"><h2>단자대 규격별 자재 선정</h2><div class="grid"><label>단자대 정격<select id="tbAmp"></select></label><label>극수<select id="tbPole"><option>2P</option><option>3P</option><option selected>4P</option></select></label></div><p id="tbRangeHint" class="basis"></p></div>
       <div id="tbResult" class="result hidden"></div></div>
       </div>
       <div class="material-tool-panel" id="material-tool-conduit">
@@ -287,7 +287,7 @@
 
     <section id="materialCatalog" class="panel">
       <div class="card">
-        <div class="catalog-heading"><div><h2>🗂️ 전기 자재 목록</h2><p class="help">전기공사 자재와 수공구를 분류별로 관리합니다. 분류를 누르면 해당 자재 목록이 펼쳐집니다.</p><p id="catalogSyncStatus" class="small" role="status">클라우드 연결 준비 중...</p></div><button id="catalogAddToggle" class="primary" type="button">+ 자재 등록</button></div>
+        <div class="catalog-heading"><div><h2>🗂️ 전기 자재 목록</h2><p id="catalogSyncStatus" class="small" role="status">클라우드 연결 준비 중...</p></div><button id="catalogAddToggle" class="primary" type="button">+ 자재 등록</button></div>
         <div id="catalogForm" class="catalog-form hidden">
           <h3 id="catalogFormTitle">새 자재 등록</h3>
           <div class="grid">
@@ -308,7 +308,7 @@
     <section id="calculator" class="panel">
       <div class="card">
         <h2>🧮 전기계산기</h2>
-        <p class="help">부하전류, 전압강하, 3상 전류 불평형률, 전력량을 계산합니다.</p>
+        
         <div class="calc-tabs">
           <button type="button" class="calc-tab active" data-calc="current">부하전류</button>
           <button type="button" class="calc-tab" data-calc="voltageDrop">전압강하</button>
@@ -421,17 +421,15 @@
     <section id="equipmentGuide" class="panel">
       <div class="card">
         <h2>📘 전기설비 사용 가이드</h2>
-        <p class="help">현장에서 자주 사용하는 LS ELECTRIC 인버터와 Schneider Electric EOCR의 조작·설정·고장 확인 방법을 간단히 찾아볼 수 있습니다. 모델별 원본 매뉴얼을 함께 확인하세요.</p>
         <div class="guide-category-grid">
           <button type="button" class="guide-category active" data-guide-category="inverter">⚡ LS 인버터 <small>iG5A · iS7 · S100 · H100 · G100</small></button>
           <button type="button" class="guide-category" data-guide-category="eocr">🛡️ EOCR <small>아날로그형 · 디지털형</small></button>
         </div>
-        <div class="guide-search-wrap"><input id="guideSearch" type="search" placeholder="모델명 또는 기능 검색 (예: iG5A, D-Time, 과전류)"></div>
+        <div class="guide-search-wrap"><input id="guideSearch" type="search" placeholder="모델명 또는 기능 검색 (예: iG5A, HMI, 과전류)"></div>
       </div>
       <div class="guide-category-panel active" data-guide-panel="inverter">
         <div class="card">
           <h3>⚡ LS ELECTRIC 인버터</h3>
-          <p class="help">모델을 선택하면 자주 사용하는 조작과 점검 항목을 확인할 수 있습니다.</p>
           <div class="guide-model-grid">
             <button class="guide-model active" data-guide-model="ig5a" type="button"><b>SV-iG5A</b><small>범용형 · 구형 설비 유지보수</small></button>
             <button class="guide-model" data-guide-model="is7" type="button"><b>iS7</b><small>고성능 표준형</small></button>
@@ -441,30 +439,50 @@
           </div>
         </div>
         <div class="card guide-detail active" data-guide-detail="ig5a">
-          <h3>SV-iG5A 빠른 사용법</h3><p class="guide-meta">LS ELECTRIC · STARVERT SV-iG5A</p>
-          <details open><summary>키패드 기본 조작</summary><ul><li>RUN: 키패드 운전 지령 시 운전 시작</li><li>STOP/RESET: 정지 또는 고장 복귀</li><li>▲ / ▼: 코드 및 설정값 변경</li><li>◀ / ▶: 그룹 이동 또는 숫자 자리 이동</li><li>ENT: 파라미터 진입 및 변경값 저장</li></ul><p class="small">표시창과 버튼 기능은 키패드 사양 및 제품 버전에 따라 원본 매뉴얼 그림을 확인하세요.</p></details>
-          <details><summary>자주 쓰는 설정</summary><div class="table-wrap"><table class="report-table"><tr><th>항목</th><th>용도</th><th>현장 확인</th></tr><tr><td>drv</td><td>운전 지령 선택</td><td>키패드·단자대·통신</td></tr><tr><td>Frq</td><td>주파수 지령 선택</td><td>키패드·아날로그 등</td></tr><tr><td>ACC</td><td>가속시간</td><td>기동시간 및 부하 고려</td></tr><tr><td>dEC</td><td>감속시간</td><td>정지·수격·과전압 고려</td></tr><tr><td>F21</td><td>최대 주파수</td><td>설비 허용속도 확인</td></tr><tr><td>H30 / H31 / H33</td><td>모터 용량·극수·정격전류</td><td>모터 명판 기준</td></tr></table></div></details>
-          <details><summary>고장 발생 시 먼저 확인할 내용</summary><ul><li>과전류: 모터 구속, 부하 과다, 출력 배선 단락·지락</li><li>과전압: 감속시간, 회생부하, 입력전압</li><li>저전압: 입력전원 및 순간 전압강하</li><li>과열: 냉각팬, 통풍구, 판넬 온도</li><li>전자써멀: 모터 정격전류와 부하 상태</li></ul><p class="small">표시 코드의 정확한 표기와 원인별 조치는 해당 제품의 매뉴얼 고장표를 우선합니다.</p></details>
-          <details><summary>현장 작업 주의사항</summary><ul><li>전원 차단 후 매뉴얼 지정 방전시간을 지키고 DC 링크 전압을 계측 확인합니다.</li><li>인버터 출력 U·V·W 측에 역률개선 콘덴서를 연결하지 않습니다.</li><li>운전 중 출력 측 접촉기를 임의 개폐하지 않습니다.</li><li>자동 재기동 설정 및 PLC 운전 지령 상태를 확인합니다.</li><li>절연저항 측정 시 인버터 전자회로를 측정회로에서 분리합니다.</li></ul></details>
-          <div class="actions"><a class="guide-link" href="https://sol.ls-electric.com/uploads/document/16411846892410/iG5A_User%20Manual%28Standard%29_Eng_210303.pdf" target="_blank" rel="noopener">iG5A 원본 사용자 매뉴얼 ↗</a><a class="guide-link" href="https://www.ls-electric.com/ko/customer/beginner-guide" target="_blank" rel="noopener">LS 초보자 가이드 ↗</a></div>
+          <h3>SV-iG5A 현장 사용 가이드</h3>
+          <details open><summary>키패드 조작</summary>
+            <ul><li>RUN: 키패드 운전 지령일 때 운전 시작</li><li>STOP/RST: 정지 또는 고장 리셋</li><li>▲ / ▼: 파라미터 코드 및 설정값 변경</li><li>◀ / ▶: 그룹·숫자 자리 이동</li><li>ENT: 파라미터 진입 및 변경값 저장</li></ul>
+            <p>설정 방법: 그룹 이동 → 코드 선택 → ENT → 값 변경 → ENT 저장. 운전 지령이 단자대나 통신으로 설정되어 있으면 키패드 RUN 버튼만으로 기동되지 않습니다.</p>
+          </details>
+          <details><summary>현장에서 자주 쓰는 설정</summary>
+            <div class="table-wrap"><table class="report-table"><tr><th>코드</th><th>기능</th><th>현장 사용</th></tr>
+              <tr><td>drv</td><td>운전 지령</td><td>0 키패드 / 1·2 단자대 / 3 RS-485 통신</td></tr>
+              <tr><td>Frq</td><td>주파수 지령</td><td>0·1 키패드 / 2 V1 ±10V / 3 V1 0~10V / 4 I 0~20mA / 7 RS-485</td></tr>
+              <tr><td>ACC</td><td>가속시간</td><td>정지 상태에서 목표 주파수까지 도달하는 시간</td></tr>
+              <tr><td>dEC</td><td>감속시간</td><td>정지까지 감속하는 시간</td></tr>
+              <tr><td>F21</td><td>최대 주파수</td><td>설비 허용 회전속도에 맞춰 제한</td></tr>
+              <tr><td>H30 / H31 / H33</td><td>모터 데이터</td><td>용량·극수·정격전류를 명판 기준으로 입력</td></tr>
+              <tr><td>I17 / I18</td><td>P1 / P2 입력 기능</td><td>FX / RX 운전 명령 등 다기능 입력 지정</td></tr>
+            </table></div>
+          </details>
+          <details><summary>현장 HMI 운전·정지 구성 (PLC 경유)</summary>
+            <ol><li>HMI 운전 화면에서 운전/정지 버튼과 주파수 설정 입력을 구성합니다.</li><li>HMI의 운전 명령은 PLC 내부 비트로 전달하고, PLC 출력 접점으로 인버터 P1(FX) 운전 입력을 제어합니다.</li><li>인버터 drv는 단자대 운전인 1로 설정하고, P1 기능 I17은 FX인지 확인합니다. P2/RX를 사용하지 않는 단방향 설비는 불필요한 역회전 명령이 들어가지 않도록 처리합니다.</li><li>속도 지령은 PLC 아날로그 출력에서 인버터 V1(0~10V) 또는 I(0~20mA) 입력으로 연결합니다. V1 사용 시 Frq=3, I 입력 사용 시 Frq=4를 선택합니다. 4~20mA를 사용할 때는 0~20mA 입력 모드와 구분해 입력 바이어스·게인 및 PLC 출력 스케일을 실제 신호 범위에 맞게 보정합니다.</li><li>HMI 주파수 설정값을 PLC 아날로그 출력으로 변환합니다. 예: 0~60Hz를 0~10V로 대응시키는 경우 PLC 출력 스케일을 0~60Hz 기준으로 설정합니다.</li><li>HMI 운전 명령, PLC 출력 상태, 인버터 운전 상태 및 실제 출력주파수를 각각 확인한 뒤 저주파수에서 시험합니다.</li></ol>
+            <p><b>운전 지령 경로:</b> HMI → PLC 내부 운전 비트 → PLC 출력 접점 → P1(FX).<br><b>속도 지령 경로:</b> HMI 주파수 설정 → PLC 아날로그 출력 → V1 또는 I 입력.</p>
+          </details>
+          <details><summary>HMI에서 RS-485 통신으로 직접 제어하는 PLC 구성</summary>
+            <ol><li>HMI는 PLC에 운전·정지 및 주파수 설정값을 전달합니다.</li><li>PLC가 RS-485 통신으로 인버터를 제어하는 구성이라면 drv=3, Frq=7을 사용합니다.</li><li>인버터 통신국번, 통신속도, 데이터 형식, 프로토콜, 종단저항 및 A/B 극성을 PLC 통신 설정과 일치시킵니다.</li><li>PLC 통신 프로그램에서 운전 명령과 주파수 지령을 기록하고, 상태·출력주파수·고장 코드를 읽도록 구성합니다.</li><li>통신 이상 시 안전한 정지 동작과 통신 복귀 후 재기동 조건을 확인합니다.</li></ol>
+            <p>RS-485 통신 주소와 데이터 스케일은 인버터 통신 사양 및 PLC 프로그램에 맞춰야 합니다. 통신 제어와 단자대 제어를 동시에 임의로 혼용하지 않습니다.</p>
+          </details>
+          <details><summary>현장 운전 전 확인 및 이상 발생 시</summary>
+            <ul><li>모터 명판과 H30/H31/H33 설정 일치 여부</li><li>운전 지령 출처(drv)와 주파수 지령 출처(Frq)</li><li>HMI 명령 → PLC 출력 → 인버터 입력 순서로 신호 추적</li><li>주파수 지령값과 실제 출력주파수 비교</li><li>과전류·과전압·저전압·과열 발생 시 고장 이력과 부하·전원·배선 상태 확인</li></ul>
+          </details>
         </div>
-        <div class="card guide-detail" data-guide-detail="is7"><h3>iS7 빠른 안내</h3><details open><summary>우선 확인할 항목</summary><ul><li>운전 지령 및 주파수 지령 출처 확인</li><li>가속·감속시간과 최대 주파수 확인</li><li>모터 명판 데이터 및 보호 설정 확인</li><li>입출력 단자 기능과 PLC 통신 상태 확인</li></ul></details><details><summary>고장 점검 순서</summary><p>고장 이력 확인 → 표시 코드 확인 → 입력전원·출력배선·부하 점검 → 원인 제거 후 복귀 → 저속 시험운전.</p></details><a class="guide-link" href="https://www.ls-electric.com/ko/download/" target="_blank" rel="noopener">LS 공식 자료실에서 iS7 매뉴얼 찾기 ↗</a></div>
-        <div class="card guide-detail" data-guide-detail="s100"><h3>S100 빠른 안내</h3><details open><summary>우선 확인할 항목</summary><ul><li>운전·주파수 지령 방식</li><li>가속·감속시간 및 주파수 상·하한</li><li>모터 정격전압·전류·주파수</li><li>다기능 입력과 출력 단자 설정</li></ul></details><details><summary>고장 점검 순서</summary><p>표시 코드와 고장 이력 확인 후 전원, 배선, 모터 절연, 부하 및 냉각 상태를 점검합니다.</p></details><a class="guide-link" href="https://www.ls-electric.com/ko/download/" target="_blank" rel="noopener">LS 공식 자료실에서 S100 매뉴얼 찾기 ↗</a></div>
-        <div class="card guide-detail" data-guide-detail="h100"><h3>H100 펌프·팬 전용 빠른 안내</h3><details open><summary>펌프 운전 시 확인</summary><ul><li>최소·최대 운전 주파수와 가속·감속시간</li><li>PID 기준값·피드백 및 센서 스케일</li><li>저수위·공회전·흡입 이상 보호 설정</li><li>다중 펌프 제어 및 교번 운전 구성</li></ul></details><p class="small">보호기능 및 파라미터 번호는 H100 세부 형식과 펌웨어 매뉴얼로 확인합니다.</p><a class="guide-link" href="https://www.ls-electric.com/ko/download/" target="_blank" rel="noopener">LS 공식 자료실에서 H100 매뉴얼 찾기 ↗</a></div>
-        <div class="card guide-detail" data-guide-detail="g100"><h3>G100 빠른 안내</h3><details open><summary>우선 확인할 항목</summary><ul><li>운전·주파수 지령 방식</li><li>가속·감속시간과 주파수 제한</li><li>모터 명판 데이터</li><li>입출력 단자 및 보호기능</li></ul></details><p class="small">G100과 G100C는 사양과 파라미터가 다를 수 있으므로 모델 전체 형식을 확인합니다.</p><a class="guide-link" href="https://www.ls-electric.com/ko/download/" target="_blank" rel="noopener">LS 공식 자료실에서 G100 매뉴얼 찾기 ↗</a></div>
+        <div class="card guide-detail" data-guide-detail="is7"><h3>iS7 현장 빠른 안내</h3><details open><summary>자주 확인하는 항목</summary><ul><li>운전 지령 및 주파수 지령 출처</li><li>가속·감속시간과 주파수 상·하한</li><li>모터 명판 데이터 및 보호 설정</li><li>PLC 입출력 및 통신 상태</li></ul></details><details><summary>현장 점검 순서</summary><p>고장 이력 확인 → 표시 코드 확인 → 입력전원·출력배선·부하 점검 → 원인 제거 후 복귀 → 저속 시험운전.</p></details></div>
+        <div class="card guide-detail" data-guide-detail="s100"><h3>S100 현장 빠른 안내</h3><details open><summary>자주 확인하는 항목</summary><ul><li>운전·주파수 지령 방식</li><li>가속·감속시간 및 주파수 상·하한</li><li>모터 정격전압·전류·주파수</li><li>다기능 입력과 출력 단자 설정</li><li>HMI 명령과 PLC 출력 상태 일치 여부</li></ul></details><details><summary>현장 점검 순서</summary><p>표시 코드와 고장 이력 확인 후 전원, 배선, 모터 절연, 부하 및 냉각 상태를 점검합니다.</p></details></div>
+        <div class="card guide-detail" data-guide-detail="h100"><h3>H100 펌프·팬 현장 안내</h3><details open><summary>펌프 운전 시 자주 확인하는 항목</summary><ul><li>최소·최대 운전 주파수와 가속·감속시간</li><li>PID 기준값·피드백 및 센서 스케일</li><li>저수위·공회전·흡입 이상 보호 설정</li><li>다중 펌프 제어 및 교번 운전 상태</li><li>HMI 설정값과 실제 피드백 값 비교</li></ul></details></div>
+        <div class="card guide-detail" data-guide-detail="g100"><h3>G100 현장 빠른 안내</h3><details open><summary>자주 확인하는 항목</summary><ul><li>운전·주파수 지령 방식</li><li>가속·감속시간과 주파수 제한</li><li>모터 명판 데이터</li><li>입출력 단자 및 PLC 신호 상태</li></ul></details></div>
       </div>
       <div class="guide-category-panel" data-guide-panel="eocr">
-        <div class="card"><h3>🛡️ Schneider Electric EOCR</h3><p class="help">조작 방식에 따라 아날로그형과 디지털형으로 나눴습니다. 제품 전면의 정확한 모델명을 확인한 뒤 선택하세요.</p><div class="guide-model-grid"><button class="guide-model active" data-guide-model="eocr-analog" type="button"><b>아날로그형</b><small>SS · SE2 · DS3 · SP</small></button><button class="guide-model" data-guide-model="eocr-digital" type="button"><b>디지털형</b><small>3DE · 3EZ · 3E420</small></button></div></div>
-        <div class="card guide-detail active" data-guide-detail="eocr-analog"><h3>아날로그형 EOCR 빠른 사용법</h3><p class="guide-meta">대표 모델: SS · SE2 · DS3 · SP</p><details open><summary>다이얼 설정 항목</summary><ul><li>LOAD: 모터 보호 전류 설정</li><li>D-TIME: 기동 지연시간 설정</li><li>O-TIME: 과전류 동작 지연시간 설정</li><li>RP: 역상 보호 기능 스위치(지원 모델에 한함)</li></ul><p class="small">다이얼 이름·범위·트립 표시 방식은 SS, SE2, DS3 등 모델마다 다릅니다.</p></details><details><summary>기본 설정 순서</summary><ol><li>모터 명판의 정격전류와 EOCR 측정범위를 확인합니다.</li><li>LOAD를 해당 모델 매뉴얼의 설정 기준에 맞춥니다.</li><li>D-TIME은 실제 기동시간과 기동방식에 맞춰 설정합니다.</li><li>O-TIME은 부하 특성과 보호 협조를 고려해 설정합니다.</li><li>시험운전 후 각 상 전류와 트립 동작을 확인합니다.</li></ol></details><details><summary>트립 발생 시 점검</summary><ul><li>과전류: 실제 부하전류, 모터 구속, 베어링·펌프 막힘</li><li>결상: 퓨즈, 접촉기 접점, 전원 및 모터 배선</li><li>역상: 상순서 및 배선 변경 이력</li><li>불평형: 각 상 전류와 단자 접촉상태</li></ul></details><a class="guide-link" href="https://www.se.com/kr/ko/work/campaign/local/eocr/" target="_blank" rel="noopener">Schneider EOCR 공식 사용 FAQ ↗</a> <a class="guide-link" href="https://www.se.com/kr/ko/faqs/FA237864/" target="_blank" rel="noopener">SS·SE2·DS3 매뉴얼 자료 ↗</a></div>
-        <div class="card guide-detail" data-guide-detail="eocr-digital"><h3>디지털형 EOCR 빠른 사용법</h3><p class="guide-meta">대표 모델: 3DE · 3EZ · 3E420</p><details open><summary>자주 사용하는 설정 항목</summary><ul><li>OC: 과전류 설정</li><li>dt: 기동 지연시간</li><li>ot: 과전류 동작시간</li><li>PL: 결상 보호</li><li>r-P: 역상 보호</li><li>Uc / ut: 저전류 설정 및 동작시간(지원 모델)</li></ul></details><details><summary>기본 설정 순서</summary><ol><li>제품 형식(예: 3DE 또는 3EZ)과 전류 범위를 확인합니다.</li><li>모터 명판 정격전류 및 외부 CT 사용 여부를 확인합니다.</li><li>설정 메뉴에서 OC, dt, ot 및 필요한 보호기능을 설정합니다.</li><li>저장 후 운전 전류와 고장 표시를 확인합니다.</li></ol><p class="small">버튼 조합, 메뉴 진입 및 저장 절차는 3DE·3EZ·3E420별 지침서를 따라야 합니다.</p></details><details><summary>고장 발생 시</summary><p>표시된 트립 원인을 확인하고 실제 전류, 결상·역상, 모터 부하 및 배선을 점검합니다. 원인을 제거하기 전 반복 리셋하지 않습니다.</p></details><a class="guide-link" href="https://www.se.com/kr/ko/download/document/Digital-E_version_Manual_R1/" target="_blank" rel="noopener">Digital-E 공식 매뉴얼 ↗</a> <a class="guide-link" href="https://www.se.com/kr/ko/download/document/EOCR_Instruction_Sheet/" target="_blank" rel="noopener">EOCR 모델별 공식 지침서 ↗</a></div>
+        <div class="card"><h3>🛡️ Schneider Electric EOCR</h3><div class="guide-model-grid"><button class="guide-model active" data-guide-model="eocr-analog" type="button"><b>아날로그형</b><small>SS · SE2 · DS3 · SP</small></button><button class="guide-model" data-guide-model="eocr-digital" type="button"><b>디지털형</b><small>3DE · 3EZ · 3E420</small></button></div></div>
+        <div class="card guide-detail active" data-guide-detail="eocr-analog"><h3>아날로그형 EOCR 현장 사용법</h3><details open><summary>다이얼 조작 및 설정</summary><ul><li>LOAD: 모터 보호 전류 설정 다이얼</li><li>D-TIME: 기동 지연시간 설정</li><li>O-TIME: 과전류 동작 지연시간 설정</li><li>RESET: 수동/자동 복귀 방식은 모델별 구성 확인</li></ul><p>SS·SE2·DS3·SP는 다이얼 명칭과 범위가 서로 다를 수 있으므로 제품 전면의 정확한 모델과 전류 범위를 먼저 확인합니다.</p></details><details><summary>현장 설정 순서</summary><ol><li>모터 명판 정격전류와 EOCR 전류 설정 범위를 확인합니다.</li><li>LOAD를 모터 정격전류 및 해당 모델의 설정 기준에 맞춥니다.</li><li>D-TIME은 실제 기동시간과 기동방식에 맞춰 설정합니다.</li><li>O-TIME은 부하 특성과 보호협조를 고려해 설정합니다.</li><li>시험운전 중 각 상 전류와 트립 상태를 확인합니다.</li></ol></details><details><summary>트립 발생 시 점검</summary><ul><li>과전류: 실제 부하전류, 모터 구속, 베어링·펌프 막힘</li><li>결상: 퓨즈, 접촉기 접점, 전원 및 모터 배선</li><li>역상: 상순서 및 배선 변경 이력</li><li>불평형: 각 상 전류와 단자 접촉상태</li></ul></details></div>
+        <div class="card guide-detail" data-guide-detail="eocr-digital"><h3>디지털형 EOCR 현장 사용법</h3><details open><summary>버튼 조작 및 자주 쓰는 설정</summary><ul><li>SET: 설정 메뉴 진입 또는 항목 선택(모델별 차이)</li><li>▲ / ▼: 설정 항목 및 값 변경</li><li>RESET: 트립 복귀</li><li>OC: 과전류 설정</li><li>dt: 기동 지연시간</li><li>ot: 과전류 동작시간</li><li>PL / r-P: 결상·역상 보호(지원 모델)</li><li>Uc / ut: 저전류 설정 및 동작시간(지원 모델)</li></ul><p>버튼 이름과 메뉴 진입·저장 순서는 3DE·3EZ·3E420 등 모델별로 다릅니다. 표시창에 나타나는 항목을 제품 모델과 대조해 조작합니다.</p></details><details><summary>현장 설정 순서</summary><ol><li>제품 모델명과 전류 범위를 확인합니다.</li><li>모터 명판 정격전류 및 외부 CT 사용 여부를 확인합니다.</li><li>과전류 설정, 기동 지연, 동작 지연을 부하와 기동 특성에 맞게 설정합니다.</li><li>필요한 결상·역상·저전류 보호 기능을 확인합니다.</li><li>설정 저장 후 운전전류와 트립 표시를 확인합니다.</li></ol></details><details><summary>트립 발생 시 점검</summary><p>표시된 트립 원인을 확인하고 실제 전류, 결상·역상, 모터 부하 및 배선을 점검합니다. 원인을 제거하기 전 반복 리셋하지 않습니다.</p></details></div>
       </div>
-      <div class="card"><h3>⚠️ 공통 안전 주의사항</h3><ul><li>설정 전 모터 명판, EOCR 전류 범위, 인버터 전체 형식과 전압 등급을 확인합니다.</li><li>EOCR 설정값은 단순히 운전전류에 임의 배수를 곱해 결정하지 말고 모터 정격전류, 기동특성, 보호협조 및 제조사 지침을 함께 검토합니다.</li><li>CT 2차 회로는 통전 중 개방하지 않습니다.</li><li>보호기능을 해제하거나 트립값을 높이기 전에 원인을 먼저 확인합니다.</li><li>이 가이드는 빠른 참고용이며, 정확한 파라미터 범위와 결선은 해당 모델 원본 매뉴얼이 우선입니다.</li></ul></div>
     </section>
 
     <section id="tariffAdmin" class="panel">
       <div class="card">
         <h2>📊 한전 요금표 관리</h2>
-        <p class="help">현재 앱에 탑재된 34개 계약종별 요금 데이터를 검색하고, 기본요금·계절별 전력량요금을 바로 확인할 수 있습니다. 공식 원문 전수 대조가 끝나지 않은 항목은 참고용으로 표시합니다.</p>
+        
         <div id="tariffInfo" class="result-in-card"></div>
       </div>
       <div class="card">
@@ -479,7 +497,7 @@
       </div>
       <div class="card">
         <h3>한전 요금표 PDF로 갱신하기</h3>
-        <p class="help">한전 요금표 PDF를 올리면 문서의 텍스트와 시행일을 읽고, 현재 요금표를 복사한 편집 화면을 만듭니다. 단가를 원문과 대조해 수정한 뒤 적용해야 합니다. 스캔 이미지 PDF는 OCR이 지원되지 않으므로 텍스트가 추출되지 않으면 원문을 보며 직접 입력해 주세요.</p>
+        
         <div class="grid">
           <label class="full">한전 요금표 PDF
             <input id="tariffPdfFile" type="file" accept="application/pdf" />
@@ -494,13 +512,12 @@
       </div>
     </section>
 
-    <section class="notice"><strong>주의</strong> 본 도구는 KEC, 한전 요금표, 국내 표준 자재 기준을 활용한 실무 보조용입니다. 최종 설계·시공 전 최신 규정, 포설조건, 제조사 치수, 사내 기준을 확인하세요.</section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="database.js?v=10.32.0"></script>
-  <script src="script.js?v=10.42.0"></script>
+  <script src="script.js?v=10.43.0"></script>
   <script>
     (function () {
       function showUpdateNotice(registration) {
