@@ -175,3 +175,6 @@ v1.4.7: 앱 아이콘 내부 문구와 홈 화면 표시 이름을 dzzhzz로 변
 - HMI 운전은 PLC 접점·아날로그·RS-485 경로별 설정만 제공.
 - EOCR 아날로그형/디지털형 설정 순서와 트립 확인을 간결하게 정리.
 - 긴 요약·공통 안전문구·하단 고지 및 매뉴얼 링크 제거.
+
+
+v10.52.2 hotfix: Added the missing qs(selector) DOM helper used by equipment-guide initialization. Updated HTML/CSS asset query versions and service-worker cache name to 10.52.2.

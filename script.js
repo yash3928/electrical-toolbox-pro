@@ -1,4 +1,5 @@
 const $ = id => document.getElementById(id);
+const qs = sel => document.querySelector(sel);
 const qsa = sel => Array.from(document.querySelectorAll(sel));
 const seasonsKo = {summer:'여름철(6월~8월)', springAutumn:'봄·가을철(3월~5월, 9월~10월)', springSummerAutumn:'봄·여름·가을철(3월~10월)', winter:'겨울철(11월~2월)'};
 const seasonsShortKo = {summer:'여름철', springAutumn:'봄·가을철', springSummerAutumn:'봄·여름·가을철', winter:'겨울철'};
