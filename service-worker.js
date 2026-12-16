@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electric-toolbox-pwa-v10.45.0';
+const CACHE_NAME = 'electric-toolbox-pwa-v10.46.0';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -38,6 +38,7 @@ const APP_ASSETS = [
   './assets/catalog/tool-insulation-tester.jpg',
   './assets/catalog/tool-loop-calibrator.jpg',
   './assets/catalog/tool-signal-generator.jpg',
+  './assets/equipment/ig5a.svg', './assets/equipment/is7.svg', './assets/equipment/s100.svg', './assets/equipment/h100.svg', './assets/equipment/g100.svg', './assets/equipment/eocr_analog.svg', './assets/equipment/eocr_digital.svg',
   './manifest.json',
   './icon-lightning.svg',
   './icon-lightning-192.png',
