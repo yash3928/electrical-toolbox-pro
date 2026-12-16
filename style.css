@@ -229,10 +229,7 @@ h4{margin:8px 0 6px;font-size:14px}
 #equipmentGuide .guide-detail p{font-size:14px;line-height:1.55;margin:10px 0;overflow-wrap:anywhere;word-break:keep-all}
 #equipmentGuide .guide-detail details{border:1px solid var(--line);border-radius:12px;padding:10px;margin:9px 0;background:#fff}
 #equipmentGuide .guide-detail summary{font-weight:800;font-size:15px;line-height:1.35;cursor:pointer;touch-action:manipulation}
-#equipmentGuide .guide-product{margin:10px 0 14px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:center}
-#equipmentGuide .guide-product img{display:block;width:100%;max-width:300px;height:190px;object-fit:contain;margin:0 auto}
-#equipmentGuide .guide-product figcaption{font-size:13px;font-weight:700;margin-top:6px;color:var(--text)}
-@media(max-width:520px){#equipmentGuide .guide-detail .report-table th,#equipmentGuide .guide-detail .report-table td{font-size:12px;padding:6px 3px}#equipmentGuide .guide-product img{height:165px}#equipmentGuide .guide-detail p{font-size:14px}}
+@media(max-width:520px){#equipmentGuide .guide-detail .report-table th,#equipmentGuide .guide-detail .report-table td{font-size:12px;padding:6px 3px}
 
 #equipmentGuide .guide-detail .report-table tr{width:100%}#equipmentGuide .guide-detail .report-table td,#equipmentGuide .guide-detail .report-table th{max-width:0}
 
@@ -242,6 +239,21 @@ h4{margin:8px 0 6px;font-size:14px}
 #equipmentGuide .guide-table-wrap th,#equipmentGuide .guide-table-wrap td{overflow-wrap:anywhere;word-break:keep-all;font-size:12px;padding:7px 5px}
 #equipmentGuide .guide-table-wrap th:first-child,#equipmentGuide .guide-table-wrap td:first-child{width:22%}
 #equipmentGuide .guide-table-wrap th:nth-child(2),#equipmentGuide .guide-table-wrap td:nth-child(2){width:25%}
-#equipmentGuide .guide-product img{max-width:100%;height:auto;max-height:230px;object-fit:contain}
 #equipmentGuide .guide-detail{overflow:hidden}
 @media(max-width:520px){#equipmentGuide .guide-table-wrap th,#equipmentGuide .guide-table-wrap td{font-size:11px;padding:6px 3px;line-height:1.35}#equipmentGuide .guide-detail p{font-size:13px;line-height:1.5}}
+
+/* v10.47.0: parameter table column sizing for narrow mobile screens */
+#equipmentGuide .guide-table-wrap{display:block;width:100%;max-width:100%;overflow-x:hidden;box-sizing:border-box}
+#equipmentGuide .guide-table-wrap .report-table{display:table!important;width:100%!important;min-width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;box-sizing:border-box}
+#equipmentGuide .guide-table-wrap .report-table th,
+#equipmentGuide .guide-table-wrap .report-table td{max-width:none!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;vertical-align:middle;line-height:1.4;padding:8px 7px;font-size:12px}
+#equipmentGuide .guide-table-wrap .report-table th:first-child,
+#equipmentGuide .guide-table-wrap .report-table td:first-child{width:21%!important}
+#equipmentGuide .guide-table-wrap .report-table th:nth-child(2),
+#equipmentGuide .guide-table-wrap .report-table td:nth-child(2){width:26%!important}
+#equipmentGuide .guide-table-wrap .report-table th:nth-child(3),
+#equipmentGuide .guide-table-wrap .report-table td:nth-child(3){width:53%!important}
+@media(max-width:520px){
+ #equipmentGuide .guide-table-wrap .report-table th,
+ #equipmentGuide .guide-table-wrap .report-table td{font-size:12px!important;padding:8px 6px!important;line-height:1.45!important}
+}
