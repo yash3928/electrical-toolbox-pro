@@ -405,9 +405,18 @@ document.addEventListener('DOMContentLoaded', async()=>{
 
 
 function initEquipmentGuide(){
+  const guideRoot=qs('#equipmentGuide');
+  const closeGuideAccordions=()=>{
+    if(guideRoot) guideRoot.querySelectorAll('details[open]').forEach(item=>item.removeAttribute('open'));
+  };
+  // Re-entering the guide always starts with every section collapsed.
+  const guideTab=qsa('[data-tab="equipmentGuide"]');
+  guideTab.forEach(tab=>tab.addEventListener('click',closeGuideAccordions));
+  closeGuideAccordions();
   const categoryButtons=qsa('[data-guide-category]');
   const categoryPanels=qsa('[data-guide-panel]');
   categoryButtons.forEach(btn=>btn.addEventListener('click',()=>{
+    closeGuideAccordions();
     categoryButtons.forEach(x=>x.classList.toggle('active',x===btn));
     categoryPanels.forEach(x=>x.classList.toggle('active',x.dataset.guidePanel===btn.dataset.guideCategory));
     const panel=qs('[data-guide-panel="'+btn.dataset.guideCategory+'"]');
@@ -423,6 +432,7 @@ function initEquipmentGuide(){
     const modelButtons=Array.from(panel.querySelectorAll('[data-guide-model]'));
     const details=Array.from(panel.querySelectorAll('[data-guide-detail]'));
     modelButtons.forEach(btn=>btn.addEventListener('click',()=>{
+      closeGuideAccordions();
       modelButtons.forEach(x=>x.classList.toggle('active',x===btn));
       details.forEach(x=>x.classList.toggle('active',x.dataset.guideDetail===btn.dataset.guideModel));
     }));
