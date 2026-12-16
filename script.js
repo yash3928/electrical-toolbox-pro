@@ -386,10 +386,22 @@ function initCatalog(){if(!$('catalogGrid'))return;loadLocalCatalog();loadCatalo
 }
 
 function init(){
-  initEquipmentGuide();
-  initTabs(); initCatalog(); initConverter(); initMaterial(); initIndividualMaterial(); initConduit(); initCable(); initTerminalBlock(); initCalculator(); initSaving(); initTariffAdmin();
+  // Navigation is initialized first so a failure in an optional feature cannot
+  // disable the main menu on mobile or desktop.
+  try { initTabs(); } catch(e) { console.error('Navigation initialization failed:', e); }
+  const initializers = [
+    ['equipment guide', initEquipmentGuide], ['catalog', initCatalog], ['converter', initConverter],
+    ['materials', initMaterial], ['individual materials', initIndividualMaterial], ['conduit', initConduit],
+    ['cable', initCable], ['terminal blocks', initTerminalBlock], ['calculator', initCalculator],
+    ['saving', initSaving], ['tariff admin', initTariffAdmin]
+  ];
+  initializers.forEach(([name, fn]) => { try { fn(); } catch(e) { console.error(name + ' initialization failed:', e); } });
 }
-document.addEventListener('DOMContentLoaded', async()=>{ await loadTariffJson(); init(); });
+document.addEventListener('DOMContentLoaded', async()=>{
+  // Do not hold up touch navigation while the optional tariff file is loading.
+  init();
+  try { await loadTariffJson(); } catch(e) { console.warn('Tariff data fallback:', e); }
+});
 
 
 function initEquipmentGuide(){

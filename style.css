@@ -213,3 +213,8 @@ h4{margin:8px 0 6px;font-size:14px}
 
 /* v10.41.0 equipment quick guides */
 .guide-category-grid,.guide-model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.guide-category,.guide-model{border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--text);padding:11px;text-align:left;cursor:pointer;min-height:58px}.guide-category.active,.guide-model.active{border-color:#2563eb;background:#eff6ff;box-shadow:inset 0 0 0 1px #2563eb}.guide-category small,.guide-model small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.guide-search-wrap{margin-top:8px}.guide-category-panel,.guide-detail{display:none}.guide-category-panel.active,.guide-detail.active{display:block}.guide-meta{font-size:12px;color:var(--muted);margin:2px 0 8px}.guide-link{display:inline-block;margin:6px 8px 2px 0;color:#175cd3;font-weight:800;font-size:13px;text-decoration:none}.guide-link:after{content:''}.guide-detail ul,.guide-detail ol{padding-left:21px;line-height:1.65;font-size:13px}.guide-detail li{margin:3px 0}.guide-detail details{margin-top:9px}.guide-detail .report-table{min-width:460px}@media(max-width:520px){.guide-category-grid,.guide-model-grid{grid-template-columns:1fr}.guide-category,.guide-model{min-height:48px}}
+
+/* v10.42.0: reliable touch targets for navigation and equipment guides */
+.menu-item,.guide-category,.guide-model,.back-to-menu{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(37,99,235,.16)}
+.menu-list,.guide-category-grid,.guide-model-grid{position:relative;z-index:2}
+.menu-item span,.guide-category small,.guide-model small{pointer-events:none}
