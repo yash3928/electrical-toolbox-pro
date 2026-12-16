@@ -218,3 +218,20 @@ h4{margin:8px 0 6px;font-size:14px}
 .menu-item,.guide-category,.guide-model,.back-to-menu{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:rgba(37,99,235,.16)}
 .menu-list,.guide-category-grid,.guide-model-grid{position:relative;z-index:2}
 .menu-item span,.guide-category small,.guide-model small{pointer-events:none}
+
+/* v10.45.0: responsive equipment guide layout */
+#equipmentGuide{min-width:0;overflow:hidden}
+#equipmentGuide .card,#equipmentGuide .guide-category-panel,#equipmentGuide .guide-detail{min-width:0;max-width:100%;box-sizing:border-box}
+#equipmentGuide .guide-detail .report-table{width:100%;min-width:0!important;max-width:100%;table-layout:fixed;border-collapse:collapse;display:table;box-sizing:border-box}
+#equipmentGuide .guide-detail .report-table th,#equipmentGuide .guide-detail .report-table td{white-space:normal;overflow-wrap:anywhere;word-break:keep-all;padding:7px 5px;font-size:13px;line-height:1.35}
+#equipmentGuide .guide-detail .report-table th:first-child,#equipmentGuide .guide-detail .report-table td:first-child{width:68%}
+#equipmentGuide .guide-detail{overflow:hidden}
+#equipmentGuide .guide-detail p{font-size:14px;line-height:1.55;margin:10px 0;overflow-wrap:anywhere;word-break:keep-all}
+#equipmentGuide .guide-detail details{border:1px solid var(--line);border-radius:12px;padding:10px;margin:9px 0;background:#fff}
+#equipmentGuide .guide-detail summary{font-weight:800;font-size:15px;line-height:1.35;cursor:pointer;touch-action:manipulation}
+#equipmentGuide .guide-product{margin:10px 0 14px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:center}
+#equipmentGuide .guide-product img{display:block;width:100%;max-width:300px;height:190px;object-fit:contain;margin:0 auto}
+#equipmentGuide .guide-product figcaption{font-size:13px;font-weight:700;margin-top:6px;color:var(--text)}
+@media(max-width:520px){#equipmentGuide .guide-detail .report-table th,#equipmentGuide .guide-detail .report-table td{font-size:12px;padding:6px 3px}#equipmentGuide .guide-product img{height:165px}#equipmentGuide .guide-detail p{font-size:14px}}
+
+#equipmentGuide .guide-detail .report-table tr{width:100%}#equipmentGuide .guide-detail .report-table td,#equipmentGuide .guide-detail .report-table th{max-width:0}

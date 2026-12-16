@@ -410,6 +410,14 @@ function initEquipmentGuide(){
   categoryButtons.forEach(btn=>btn.addEventListener('click',()=>{
     categoryButtons.forEach(x=>x.classList.toggle('active',x===btn));
     categoryPanels.forEach(x=>x.classList.toggle('active',x.dataset.guidePanel===btn.dataset.guideCategory));
+    const panel=qs('[data-guide-panel="'+btn.dataset.guideCategory+'"]');
+    if(panel){
+      const first=panel.querySelector('[data-guide-model]');
+      if(first){
+        panel.querySelectorAll('[data-guide-model]').forEach(x=>x.classList.toggle('active',x===first));
+        panel.querySelectorAll('[data-guide-detail]').forEach(x=>x.classList.toggle('active',x.dataset.guideDetail===first.dataset.guideModel));
+      }
+    }
   }));
   qsa('[data-guide-panel]').forEach(panel=>{
     const modelButtons=Array.from(panel.querySelectorAll('[data-guide-model]'));
