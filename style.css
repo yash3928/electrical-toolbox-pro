@@ -190,3 +190,17 @@ h4{margin:8px 0 6px;font-size:14px}
 .converter-menu-item{display:flex;align-items:center;width:100%;min-height:48px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(37,99,235,.15);pointer-events:auto;position:relative;z-index:1}
 .converter-grid{display:block}
 .converter-detail{width:100%;margin-bottom:10px}
+
+/* v10.37.0: direct row drag, numbered converter list, single-tool detail view */
+.menu-item{touch-action:none;user-select:none;-webkit-user-select:none}
+.menu-drag-handle,.catalog-drag-handle{display:none!important}
+.catalog-group-header{touch-action:none;user-select:none;-webkit-user-select:none}
+.catalog-group-header .catalog-group-toggle{touch-action:none}
+.converter-menu{grid-template-columns:1fr}
+.converter-menu-item{display:flex;align-items:center;gap:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.converter-number{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#e8eef8;color:#2563eb;font-size:14px;font-weight:800}
+.converter-menu-item.active{cursor:default}
+.converter-back{margin:0 0 12px}
+#converter.converter-detail-open .converter-menu{display:none}
+#converter.converter-detail-open .converter-detail:not(.hidden){display:block}
+#converter.converter-detail-open .converter-detail.hidden{display:none}
