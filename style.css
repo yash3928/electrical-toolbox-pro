@@ -324,3 +324,44 @@ h4{margin:8px 0 6px;font-size:14px}
  #equipmentGuide .terminal-priority-row{background:transparent}
  #equipmentGuide .terminal-photo-grid{grid-template-columns:1fr}
 }
+
+
+/* v10.51.2 — fix mobile terminal table cell widths and wrapping */
+@media(max-width:600px){
+  #equipmentGuide .terminal-table-wrap .terminal-table{
+    display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;
+  }
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody{display:block!important;width:100%!important}
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    width:100%!important;min-width:0!important;box-sizing:border-box!important;
+    border:1px solid var(--line)!important;border-radius:11px!important;
+    margin:0 0 10px!important;overflow:hidden!important;gap:0!important;
+  }
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td,
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:first-child,
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(2),
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(3),
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(4){
+    display:block!important;float:none!important;width:100%!important;min-width:0!important;max-width:none!important;
+    box-sizing:border-box!important;padding:9px 11px!important;margin:0!important;
+    border:0!important;border-bottom:1px solid var(--line)!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+    text-align:left!important;vertical-align:top!important;font-size:13px!important;line-height:1.45!important;
+  }
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(1),
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(2){
+    background:var(--soft,#f7f8fa)!important;font-weight:700!important;
+  }
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(3),
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(4){
+    grid-column:1/-1!important;
+  }
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(4){border-bottom:0!important}
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(1)::before{content:"구분";display:block;color:var(--muted);font-size:10px;font-weight:600;margin-bottom:3px}
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(2)::before{content:"단자";display:block;color:var(--muted);font-size:10px;font-weight:600;margin-bottom:3px}
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(3)::before{content:"명칭";display:block;color:var(--muted);font-size:10px;font-weight:600;margin-bottom:3px}
+  #equipmentGuide .terminal-table-wrap .terminal-table tbody tr td:nth-child(4)::before{content:"기능 및 사용 설명";display:block;color:var(--muted);font-size:10px;font-weight:600;margin-bottom:3px}
+  #equipmentGuide .terminal-table-wrap .terminal-table .terminal-priority{display:inline-block;white-space:nowrap}
+}
