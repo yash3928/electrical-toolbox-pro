@@ -10,15 +10,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="전기 실무 Toolbox" />
   <!-- Chrome / Edge desktop favicon: icon files are stored in the repository root -->
-  <link rel="icon" type="image/svg+xml" href="./icon-lightning.svg?v=10.39.0" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=10.39.0" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=10.39.0" />
-  <link rel="shortcut icon" type="image/png" href="./favicon-32.png?v=10.39.0" />
+  <link rel="icon" type="image/svg+xml" href="./icon-lightning.svg?v=10.40.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=10.40.0" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=10.40.0" />
+  <link rel="shortcut icon" type="image/png" href="./favicon-32.png?v=10.40.0" />
   <!-- iPhone home-screen icon -->
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=10.39.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=10.40.0" />
   <!-- PWA manifest -->
-  <link rel="manifest" href="./manifest.json?v=10.39.0" />
-  <link rel="stylesheet" href="style.css?v=10.39.0" />
+  <link rel="manifest" href="./manifest.json?v=10.40.0" />
+  <link rel="stylesheet" href="style.css?v=10.40.0" />
 </head>
 <body>
   <main class="app">
@@ -30,13 +30,13 @@
 
     <nav class="menu-list" aria-label="기능 메뉴">
       <h2 class="menu-heading">기능 메뉴</h2>
-      <button class="menu-item tab" data-tab="converter"><span class="menu-number">01</span><span class="menu-icon">⚡</span><span class="menu-name">전기변환기</span><span class="menu-arrow">›</span></button>
-      <button class="menu-item tab" data-tab="material"><span class="menu-number">02</span><span class="menu-icon">🔧</span><span class="menu-name">통합 자재선정</span><span class="menu-arrow">›</span></button>
-      <button class="menu-item tab" data-tab="materialIndividual"><span class="menu-number">03</span><span class="menu-icon">🧰</span><span class="menu-name">개별 자재선정</span><span class="menu-arrow">›</span></button>
-      <button class="menu-item tab" data-tab="materialCatalog"><span class="menu-number">04</span><span class="menu-icon">🗂️</span><span class="menu-name">전기 자재 목록</span><span class="menu-arrow">›</span></button>
-      <button class="menu-item tab" data-tab="calculator"><span class="menu-number">05</span><span class="menu-icon">🧮</span><span class="menu-name">전기계산</span><span class="menu-arrow">›</span></button>
-      <button class="menu-item tab" data-tab="saving"><span class="menu-number">06</span><span class="menu-icon">💡</span><span class="menu-name">전력절감</span><span class="menu-arrow">›</span></button>
-      <button class="menu-item tab" data-tab="tariffAdmin"><span class="menu-number">07</span><span class="menu-icon">📊</span><span class="menu-name">한전 요금표 관리</span><span class="menu-arrow">›</span></button>
+            <button class="menu-item tab" data-tab="material"><span class="menu-number">01</span><span class="menu-icon">🔧</span><span class="menu-name">통합 자재선정</span><span class="menu-arrow">›</span></button>
+            <button class="menu-item tab" data-tab="materialIndividual"><span class="menu-number">02</span><span class="menu-icon">🧰</span><span class="menu-name">개별 자재선정</span><span class="menu-arrow">›</span></button>
+            <button class="menu-item tab" data-tab="calculator"><span class="menu-number">03</span><span class="menu-icon">🧮</span><span class="menu-name">전기계산</span><span class="menu-arrow">›</span></button>
+            <button class="menu-item tab" data-tab="converter"><span class="menu-number">04</span><span class="menu-icon">⚡</span><span class="menu-name">전기변환기</span><span class="menu-arrow">›</span></button>
+            <button class="menu-item tab" data-tab="saving"><span class="menu-number">05</span><span class="menu-icon">💡</span><span class="menu-name">전력절감</span><span class="menu-arrow">›</span></button>
+            <button class="menu-item tab" data-tab="materialCatalog"><span class="menu-number">06</span><span class="menu-icon">🗂️</span><span class="menu-name">전기 자재 목록</span><span class="menu-arrow">›</span></button>
+            <button class="menu-item tab" data-tab="tariffAdmin"><span class="menu-number">07</span><span class="menu-icon">📊</span><span class="menu-name">한전 요금표 관리</span><span class="menu-arrow">›</span></button>
     </nav>
 
     <section id="converter" class="panel">
@@ -45,7 +45,7 @@
         <p class="help">현장에서 자주 쓰는 변환만 간단하게 계산합니다.</p>
         <button type="button" id="converterBack" class="secondary converter-back hidden">← 변환 기능 목록으로 돌아가기</button>
         <div id="converterMenu" class="converter-menu">
-          <button type="button" class="converter-menu-item active" data-converter="convHpBox">HP ↔ kW</button>
+          <button type="button" class="converter-menu-item" data-converter="convHpBox">HP ↔ kW</button>
           <button type="button" class="converter-menu-item" data-converter="convMaBox">4~20mA ↔ %</button>
           <button type="button" class="converter-menu-item" data-converter="convHzPercentBox">Hz ↔ %</button>
           <button type="button" class="converter-menu-item" data-converter="convHzRpmBox">Hz ↔ RPM</button>
@@ -54,7 +54,7 @@
           <button type="button" class="converter-menu-item" data-converter="convCtBox">CT비 전류 환산</button>
         </div>
         <div class="converter-grid">
-          <div id="convHpBox" class="converter-box converter-detail">
+          <div id="convHpBox" class="converter-box converter-detail hidden">
             <h3>HP ↔ kW</h3>
             <div class="grid">
               <label>HP<input id="convHp" type="number" step="0.01" min="0" placeholder="예: 5" /></label>
@@ -456,7 +456,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="database.js?v=10.32.0"></script>
-  <script src="script.js?v=10.39.0"></script>
+  <script src="script.js?v=10.40.0"></script>
   <script>
     (function () {
       function showUpdateNotice(registration) {

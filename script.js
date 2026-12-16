@@ -445,6 +445,12 @@ function initConverter(){
   // v10.39.0: converter order is fixed by index.html; ignore legacy saved ordering.
   const updateConverterNumbers=()=>converterButtons.forEach((b,i)=>{let n=b.querySelector('.converter-number');if(!n){n=document.createElement('span');n.className='converter-number';b.prepend(n);}n.textContent=String(i+1).padStart(2,'0');});
   updateConverterNumbers();
+  // v10.40.0: enter converter with no item selected; show only the converter list.
+  converterButtons.forEach(btn=>{btn.classList.remove('active');btn.setAttribute('aria-pressed','false');});
+  qsa('#converter .converter-detail').forEach(box=>{box.classList.add('hidden');box.setAttribute('aria-hidden','true');});
+  converterPanel.classList.remove('converter-detail-open');
+  converterMenu.classList.remove('hidden');
+  backButton?.classList.add('hidden');
   const showConverter=id=>{let found=false;converterButtons.forEach(x=>{const active=x.dataset.converter===id;x.classList.toggle('active',active);x.setAttribute('aria-pressed',active?'true':'false');if(active)found=true;});qsa('#converter .converter-detail').forEach(box=>{const visible=box.id===id;box.classList.toggle('hidden',!visible);box.setAttribute('aria-hidden',visible?'false':'true');});converterPanel.classList.toggle('converter-detail-open',found);converterMenu.classList.toggle('hidden',found);backButton?.classList.toggle('hidden',!found);return found;};
   converterButtons.forEach(btn=>{btn.setAttribute('aria-pressed','false');btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showConverter(btn.dataset.converter);});});
   backButton?.addEventListener('click',()=>{converterButtons.forEach(b=>b.classList.remove('active'));qsa('#converter .converter-detail').forEach(box=>{box.classList.add('hidden');box.setAttribute('aria-hidden','true');});converterPanel.classList.remove('converter-detail-open');converterMenu.classList.remove('hidden');backButton.classList.add('hidden');});
