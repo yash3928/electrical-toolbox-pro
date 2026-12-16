@@ -164,3 +164,16 @@ h4{margin:8px 0 6px;font-size:14px}
 .app.feature-open .menu-list{display:none!important}
 .app.feature-open .panel.active{display:block}
 .back-to-menu{display:inline-flex;align-items:center;margin:0 0 10px;padding:9px 13px}
+
+/* v10.35: touch category sorting and focused converter screens */
+.catalog-drag-handle{display:flex;align-items:center;justify-content:center;flex:0 0 42px;margin:0 12px 0 4px;color:#64748b;font-size:27px;font-weight:700;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;background:#eef2f7}
+.catalog-drag-handle:active{cursor:grabbing;background:#dbeafe;color:#2563eb}
+.catalog-group{transition:transform .12s ease,opacity .12s ease}
+.converter-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.converter-menu-item{min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#f8fafc;color:var(--text);font-weight:700;text-align:left;font-size:14px}
+.converter-menu-item.active{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;box-shadow:inset 0 0 0 1px #2563eb}
+.converter-detail{grid-column:1/-1}
+.converter-result{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:15px;border-radius:11px;background:#eff6ff;color:#1e3a8a}
+.converter-result span{font-size:14px;font-weight:600}
+.converter-result strong{font-size:21px;font-weight:800;overflow-wrap:anywhere;text-align:right}
+@media(max-width:420px){.converter-menu{grid-template-columns:1fr}.catalog-drag-handle{flex-basis:38px;margin-right:8px}}

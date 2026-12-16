@@ -43,8 +43,17 @@
       <div class="card">
         <h2>⚡ 전기변환기</h2>
         <p class="help">현장에서 자주 쓰는 변환만 간단하게 계산합니다.</p>
+        <div id="converterMenu" class="converter-menu">
+          <button type="button" class="converter-menu-item active" data-converter="convHpBox">HP ↔ kW</button>
+          <button type="button" class="converter-menu-item" data-converter="convMaBox">4~20mA ↔ %</button>
+          <button type="button" class="converter-menu-item" data-converter="convHzPercentBox">Hz ↔ %</button>
+          <button type="button" class="converter-menu-item" data-converter="convHzRpmBox">Hz ↔ RPM</button>
+          <button type="button" class="converter-menu-item" data-converter="convAwgBox">AWG ↔ SQ</button>
+          <button type="button" class="converter-menu-item" data-converter="convPlcBox">PLC 아날로그 스케일링</button>
+          <button type="button" class="converter-menu-item" data-converter="convCtBox">CT비 전류 환산</button>
+        </div>
         <div class="converter-grid">
-          <div class="converter-box">
+          <div id="convHpBox" class="converter-box converter-detail">
             <h3>HP ↔ kW</h3>
             <div class="grid">
               <label>HP<input id="convHp" type="number" step="0.01" min="0" placeholder="예: 5" /></label>
@@ -52,7 +61,7 @@
             </div>
             <p class="basis">1 HP = 0.746 kW 기준입니다.</p>
           </div>
-          <div class="converter-box">
+          <div id="convMaBox" class="converter-box converter-detail hidden">
             <h3>4~20mA ↔ %</h3>
             <div class="grid">
               <label>mA<input id="convMa" type="number" step="0.001" min="0" placeholder="예: 12" /></label>
@@ -60,7 +69,7 @@
             </div>
             <p class="basis">4mA = 0%, 20mA = 100% 기준입니다.</p>
           </div>
-          <div class="converter-box">
+          <div id="convHzPercentBox" class="converter-box converter-detail hidden">
             <h3>Hz ↔ %</h3>
             <div class="grid">
               <label>Hz<input id="convHzPercentHz" type="number" step="0.01" min="0" placeholder="예: 30" /></label>
@@ -68,7 +77,7 @@
             </div>
             <p class="basis">60Hz = 100% 기준입니다. 입력값에 따라 반대 값이 자동 계산됩니다.</p>
           </div>
-          <div class="converter-box">
+          <div id="convHzRpmBox" class="converter-box converter-detail hidden">
             <h3>Hz ↔ RPM</h3>
             <div class="grid">
               <label>극수<select id="convPoles"><option value="2">2극</option><option value="4" selected>4극</option><option value="6">6극</option><option value="8">8극</option></select></label>
@@ -77,13 +86,37 @@
             </div>
             <p class="basis">동기속도 기준입니다. 실제 모터 회전수는 슬립 때문에 약간 낮을 수 있습니다.</p>
           </div>
-          <div class="converter-box">
+          <div id="convAwgBox" class="converter-box converter-detail hidden">
             <h3>AWG ↔ SQ</h3>
             <div class="grid">
               <label>AWG<select id="convAwg"></select></label>
               <label>SQ<select id="convSq"></select></label>
             </div>
             <p class="basis">대표 환산값입니다. 최종 적용은 케이블 제조사 규격과 허용전류를 확인하세요.</p>
+          </div>
+          <div id="convPlcBox" class="converter-box converter-detail hidden">
+            <h3>PLC 아날로그 스케일링</h3>
+            <p class="basis">PLC Raw Data를 실제 계측 범위로 환산합니다. 모듈 설정에 맞는 Raw 최소·최대값을 입력하세요.</p>
+            <div class="grid">
+              <label>Raw 입력값<input id="plcRaw" type="number" step="any" placeholder="예: 8000"></label>
+              <label>Raw 최소값<input id="plcRawMin" type="number" step="any" value="0"></label>
+              <label>Raw 최대값<input id="plcRawMax" type="number" step="any" value="16000"></label>
+              <label>계측 최소값<input id="plcEngMin" type="number" step="any" value="0"></label>
+              <label>계측 최대값<input id="plcEngMax" type="number" step="any" value="100"></label>
+              <label>계측 단위<input id="plcUnit" type="text" placeholder="예: m³/h, mg/L"></label>
+            </div>
+            <div class="converter-result"><span>환산 계측값</span><strong id="plcResult">-</strong></div>
+          </div>
+          <div id="convCtBox" class="converter-box converter-detail hidden">
+            <h3>CT비 전류 환산</h3>
+            <p class="basis">CT 2차 측에서 측정한 전류를 1차 측 실제 전류로 환산합니다.</p>
+            <div class="grid">
+              <label>CT 1차 정격(A)<input id="ctPrimary" type="number" min="0" step="any" placeholder="예: 200"></label>
+              <label>CT 2차 정격(A)<select id="ctSecondary"><option value="5">5 A</option><option value="1">1 A</option></select></label>
+              <label class="full">2차 측 측정 전류(A)<input id="ctMeasured" type="number" min="0" step="any" placeholder="예: 3.2"></label>
+            </div>
+            <div class="converter-result"><span>1차 측 환산 전류</span><strong id="ctResult">-</strong></div>
+            <p class="basis">CT 명판의 1차/2차 정격비를 기준으로 계산합니다.</p>
           </div>
         </div>
         <div class="actions"><button id="convReset" class="secondary" type="button">초기화</button></div>
