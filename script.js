@@ -437,6 +437,41 @@ function initEquipmentGuide(){
       btn.classList.toggle('hidden',!!q&&!hay.includes(q));
     });
   });
+
+  // Model-specific user photos are stored locally in this browser.
+  const terminalPhotoKey='electricalToolboxTerminalPhotos_v1';
+  function readTerminalPhotos(){try{return JSON.parse(localStorage.getItem(terminalPhotoKey)||'{}');}catch(e){return {};}}
+  function renderTerminalPhotos(){
+    const saved=readTerminalPhotos();
+    qsa('[data-terminal-preview]').forEach(box=>{
+      const key=box.dataset.terminalPreview,src=saved[key];
+      box.innerHTML=src?'<img alt="사용자 등록 사진" src="'+src+'">':'<span>사진 미등록</span>';
+    });
+  }
+  qsa('[data-terminal-photo]').forEach(input=>input.addEventListener('change',async()=>{
+    const file=input.files&&input.files[0]; if(!file)return;
+    if(!file.type.startsWith('image/')){alert('이미지 파일만 등록할 수 있습니다.');input.value='';return;}
+    const status=qs('[data-terminal-status="'+input.dataset.terminalPhoto.split('-')[0]+'"]');
+    if(status)status.textContent='사진을 압축하고 저장하고 있습니다...';
+    try{
+      const data=await compressCatalogFile(file);
+      const saved=readTerminalPhotos();saved[input.dataset.terminalPhoto]=data;
+      localStorage.setItem(terminalPhotoKey,JSON.stringify(saved));
+      renderTerminalPhotos();
+      if(status)status.textContent='사진 저장 완료 · 현재 브라우저/기기에 보관됩니다.';
+    }catch(err){
+      console.error(err);
+      if(status)status.textContent='저장 실패: 브라우저 저장공간이 부족할 수 있습니다. 더 작은 사진으로 다시 시도해 주세요.';
+      alert('사진 저장에 실패했습니다. 사진 크기를 줄여 다시 시도해 주세요.');
+    }
+    input.value='';
+  }));
+  qsa('[data-terminal-clear]').forEach(btn=>btn.addEventListener('click',()=>{
+    const saved=readTerminalPhotos();delete saved[btn.dataset.terminalClear];
+    try{localStorage.setItem(terminalPhotoKey,JSON.stringify(saved));renderTerminalPhotos();}
+    catch(e){alert('사진 삭제 상태를 저장하지 못했습니다.');}
+  }));
+  renderTerminalPhotos();
 }
 
 function initTabs(){

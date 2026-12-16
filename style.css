@@ -257,3 +257,37 @@ h4{margin:8px 0 6px;font-size:14px}
  #equipmentGuide .guide-table-wrap .report-table th,
  #equipmentGuide .guide-table-wrap .report-table td{font-size:12px!important;padding:8px 6px!important;line-height:1.45!important}
 }
+
+
+/* v10.50.0 — inverter terminal guide readability and local photo slots */
+#equipmentGuide .terminal-guide{margin-top:14px;border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--surface,#fff)}
+#equipmentGuide .terminal-guide>summary{font-size:16px;font-weight:800;cursor:pointer;line-height:1.45}
+#equipmentGuide .terminal-scope{font-size:12px;line-height:1.55;color:var(--muted);margin:8px 0}
+#equipmentGuide .terminal-legend{font-size:12px;color:var(--muted);margin:8px 0}
+#equipmentGuide .terminal-priority{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:6px;background:#fff1d6;color:#8a4b08;font-size:10px;font-weight:800;white-space:nowrap}
+#equipmentGuide .terminal-priority-row{background:rgba(245,158,11,.07)}
+#equipmentGuide .terminal-table-wrap{overflow-x:auto!important}
+#equipmentGuide .terminal-table{min-width:650px!important;table-layout:auto!important}
+#equipmentGuide .terminal-table th,#equipmentGuide .terminal-table td{font-size:12px!important;line-height:1.45;padding:8px 7px!important;vertical-align:top}
+#equipmentGuide .terminal-table td:nth-child(2){white-space:nowrap;font-weight:700}
+#equipmentGuide .terminal-note{font-size:12px;line-height:1.55;padding:9px;background:var(--soft,#f5f7fa);border-radius:9px;margin-top:9px}
+#equipmentGuide .terminal-use-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+#equipmentGuide .terminal-use-grid>div{border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+#equipmentGuide .terminal-use-grid b{font-size:13px}
+#equipmentGuide .terminal-use-grid p{font-size:12px;line-height:1.5;margin:5px 0 0;color:var(--muted)}
+#equipmentGuide .terminal-photo-card{border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:12px;background:var(--surface,#fff)}
+#equipmentGuide .terminal-photo-card h4{margin:0 0 5px;font-size:15px}
+#equipmentGuide .terminal-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#equipmentGuide .terminal-photo-slot{min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px}
+#equipmentGuide .terminal-photo-slot label{display:block;font-size:12px;font-weight:800;line-height:1.4}
+#equipmentGuide .terminal-photo-slot input{display:block;width:100%;font-size:11px;margin-top:7px}
+#equipmentGuide .terminal-photo-preview{height:130px;margin-top:8px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--soft,#f7f8fa);color:var(--muted);font-size:11px}
+#equipmentGuide .terminal-photo-preview img{width:100%;height:100%;object-fit:contain}
+#equipmentGuide .terminal-photo-clear{width:100%;margin-top:7px;padding:6px;border:1px solid var(--line);border-radius:7px;background:transparent;font-size:11px}
+#equipmentGuide .terminal-photo-status{font-size:11px;color:var(--muted);line-height:1.45;margin:8px 0 0}
+@media(max-width:600px){
+ #equipmentGuide .terminal-use-grid{grid-template-columns:1fr}
+ #equipmentGuide .terminal-photo-grid{grid-template-columns:1fr}
+ #equipmentGuide .terminal-photo-preview{height:180px}
+ #equipmentGuide .terminal-table{min-width:620px!important}
+}
