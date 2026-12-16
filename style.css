@@ -291,3 +291,36 @@ h4{margin:8px 0 6px;font-size:14px}
  #equipmentGuide .terminal-photo-preview{height:180px}
  #equipmentGuide .terminal-table{min-width:620px!important}
 }
+
+
+/* v10.51.0 — compact mobile equipment-guide layout */
+#equipmentGuide .guide-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:start;gap:8px}
+#equipmentGuide .guide-model-grid{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+#equipmentGuide .guide-category,#equipmentGuide .guide-model{width:auto;min-width:0;min-height:42px;padding:9px 14px;font-size:14px;line-height:1.25;white-space:nowrap;text-align:center}
+#equipmentGuide .guide-model-grid .guide-model{flex:0 0 auto}
+#equipmentGuide .terminal-photo-accordion{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);padding:11px}
+#equipmentGuide .terminal-photo-accordion>summary{font-size:15px;font-weight:800;cursor:pointer;padding:5px 2px}
+#equipmentGuide .terminal-photo-accordion .terminal-photo-card{margin-top:10px}
+#equipmentGuide .terminal-table-wrap{overflow:visible!important}
+#equipmentGuide .terminal-table{min-width:0!important;width:100%!important;table-layout:fixed!important}
+#equipmentGuide .terminal-table th,#equipmentGuide .terminal-table td{overflow-wrap:anywhere;word-break:normal}
+@media(max-width:600px){
+ #equipmentGuide .guide-category-grid{grid-template-columns:repeat(2,max-content)}
+ #equipmentGuide .guide-category,#equipmentGuide .guide-model{font-size:13px;padding:8px 11px;min-height:40px}
+ #equipmentGuide .guide-model-grid{gap:7px}
+ #equipmentGuide .terminal-table thead{display:none}
+ #equipmentGuide .terminal-table,#equipmentGuide .terminal-table tbody{display:block;width:100%!important}
+ #equipmentGuide .terminal-table tr{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:10px;margin:0 0 9px;overflow:hidden;background:var(--surface,#fff)}
+ #equipmentGuide .terminal-table td{display:block;width:auto!important;padding:9px 10px!important;border:0;border-bottom:1px solid var(--line);font-size:12px!important;line-height:1.45;text-align:left}
+ #equipmentGuide .terminal-table td:nth-child(1){background:var(--soft,#f7f8fa);font-weight:700}
+ #equipmentGuide .terminal-table td:nth-child(2){background:var(--soft,#f7f8fa)}
+ #equipmentGuide .terminal-table td:nth-child(3){font-weight:700}
+ #equipmentGuide .terminal-table td:nth-child(4){grid-column:1/-1;border-bottom:0}
+ #equipmentGuide .terminal-table td:nth-child(1)::before{content:"구분";display:block;color:var(--muted);font-size:10px;font-weight:600;margin-bottom:3px}
+ #equipmentGuide .terminal-table td:nth-child(2)::before{content:"단자";display:block;color:var(--muted);font-size:10px;font-weight:600;margin-bottom:3px}
+ #equipmentGuide .terminal-table td:nth-child(3)::before{content:"명칭";display:block;color:var(--muted);font-size:10px;font-weight:600;margin-bottom:3px}
+ #equipmentGuide .terminal-table td:nth-child(4)::before{content:"기능 및 사용 설명";display:block;color:var(--muted);font-size:10px;font-weight:600;margin-bottom:3px}
+ #equipmentGuide .terminal-priority{font-size:9px;padding:2px 5px}
+ #equipmentGuide .terminal-priority-row{background:transparent}
+ #equipmentGuide .terminal-photo-grid{grid-template-columns:1fr}
+}
