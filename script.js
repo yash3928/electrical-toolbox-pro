@@ -416,9 +416,9 @@ function initTabs(){
     app.classList.add('feature-open');
     window.scrollTo({top:0,behavior:'smooth'});
   }));
-  // Restore saved feature order (local to this browser/device).
-  const orderKey='electricalToolboxFeatureMenuOrder_v1';
-  try{const saved=JSON.parse(localStorage.getItem(orderKey)||'[]');if(Array.isArray(saved)&&saved.length){const byId=new Map(menuButtons.map(b=>[b.dataset.tab,b]));saved.forEach(id=>{const b=byId.get(id);if(b){menu.appendChild(b);byId.delete(id);}});byId.forEach(b=>menu.appendChild(b));}}catch(e){console.warn('Feature menu order restore failed',e);}menu.querySelectorAll('.menu-item.tab').forEach((b,i)=>{const n=b.querySelector('.menu-number');if(n)n.textContent=String(i+1).padStart(2,'0');});
+  // v10.39.0: keep the HTML-defined feature menu order fixed.
+  // Ignore any legacy localStorage ordering left by earlier reorder versions.
+  menuButtons.forEach((b,i)=>{const n=b.querySelector('.menu-number');if(n)n.textContent=String(i+1).padStart(2,'0');});
   // Always start at the menu, never show a feature until the user selects it.
   showFunctionMenu();
 }
@@ -442,10 +442,9 @@ function initConverter(){
   if(!$('convHp')) return;
   const converterPanel=$('converter'),converterMenu=$('converterMenu'),backButton=$('converterBack');
   let converterButtons=qsa('#converterMenu [data-converter]');
-  const converterOrderKey='electricalToolboxConverterOrder_v1';
+  // v10.39.0: converter order is fixed by index.html; ignore legacy saved ordering.
   const updateConverterNumbers=()=>converterButtons.forEach((b,i)=>{let n=b.querySelector('.converter-number');if(!n){n=document.createElement('span');n.className='converter-number';b.prepend(n);}n.textContent=String(i+1).padStart(2,'0');});
-  try{const saved=JSON.parse(localStorage.getItem(converterOrderKey)||'[]');if(Array.isArray(saved)&&saved.length){const byId=new Map(converterButtons.map(b=>[b.dataset.converter,b]));saved.forEach(id=>{const b=byId.get(id);if(b){converterMenu.appendChild(b);byId.delete(id);}});byId.forEach(b=>converterMenu.appendChild(b));}}catch(e){console.warn('Converter order restore failed',e);}
-  converterButtons=qsa('#converterMenu [data-converter]');updateConverterNumbers();
+  updateConverterNumbers();
   const showConverter=id=>{let found=false;converterButtons.forEach(x=>{const active=x.dataset.converter===id;x.classList.toggle('active',active);x.setAttribute('aria-pressed',active?'true':'false');if(active)found=true;});qsa('#converter .converter-detail').forEach(box=>{const visible=box.id===id;box.classList.toggle('hidden',!visible);box.setAttribute('aria-hidden',visible?'false':'true');});converterPanel.classList.toggle('converter-detail-open',found);converterMenu.classList.toggle('hidden',found);backButton?.classList.toggle('hidden',!found);return found;};
   converterButtons.forEach(btn=>{btn.setAttribute('aria-pressed','false');btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showConverter(btn.dataset.converter);});});
   backButton?.addEventListener('click',()=>{converterButtons.forEach(b=>b.classList.remove('active'));qsa('#converter .converter-detail').forEach(box=>{box.classList.add('hidden');box.setAttribute('aria-hidden','true');});converterPanel.classList.remove('converter-detail-open');converterMenu.classList.remove('hidden');backButton.classList.add('hidden');});
