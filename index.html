@@ -19,7 +19,7 @@
 <link href="./apple-touch-icon.png?v=10.40.0" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
 <link href="./manifest.json?v=10.40.0" rel="manifest"/>
-<link href="style.css?v=10.54.0" rel="stylesheet"/>
+<link href="style.css?v=10.54.1" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -260,7 +260,7 @@
 </section>
 <section class="panel" id="materialCatalog">
 <div class="card">
-<div class="catalog-heading"><div><h2>🗂️ 전기 자재 목록</h2><p class="small" id="catalogSyncStatus" role="status">클라우드 연결 준비 중...</p></div><div class="catalog-heading-actions"><button class="primary" id="catalogAddToggle" type="button">+ 자재 등록</button><button class="catalog-close-btn" id="catalogClose" type="button" aria-label="전기 자재 목록 닫기">닫기 ×</button></div></div>
+<div class="catalog-heading"><div><h2>🗂️ 전기 자재 목록</h2><p class="small" id="catalogSyncStatus" role="status">클라우드 연결 준비 중...</p></div><div class="catalog-heading-actions"><button class="primary" id="catalogAddToggle" type="button">+ 자재 등록</button></div></div>
 <div class="catalog-form hidden" id="catalogForm">
 <h3 id="catalogFormTitle">새 자재 등록</h3>
 <div class="grid">
@@ -275,6 +275,7 @@
 <div class="catalog-category-manager"><input id="catalogNewCategory" maxlength="40" placeholder="새 분류명 입력" type="text"/><button class="secondary" id="catalogCategoryAdd" type="button">+ 분류 추가</button></div><div class="catalog-tools"><input id="catalogSearch" placeholder="자재명·메모·분류 검색" type="search"/><select id="catalogFilter"><option value="">전체 분류</option></select></div>
 <div class="catalog-grid" id="catalogGrid"></div>
 <p class="catalog-empty" id="catalogEmpty">자재 목록을 불러오는 중이거나 검색 결과가 없습니다.</p>
+<div class="catalog-bottom-actions"><button class="secondary catalog-close-btn" id="catalogClose" type="button" aria-label="전기 자재 목록 닫기">닫기</button></div>
 </div>
 </section>
 <section class="panel" id="calculator">
@@ -397,6 +398,14 @@
 <button class="guide-model" data-guide-model="h100" type="button">H100</button>
 <button class="guide-model" data-guide-model="g100" type="button">G100</button>
 </div></div>
+<div class="card guide-model-photo-display" id="guideModelPhotoDisplay">
+<h3 id="guideModelPhotoTitle">SV-iG5A 사진</h3>
+<div class="guide-model-photo-grid">
+<div class="guide-model-photo-item"><span>인버터 본체</span><div class="guide-model-photo" data-model-photo="ig5a-body"><span>등록된 사진 없음</span></div></div>
+<div class="guide-model-photo-item"><span>키패드</span><div class="guide-model-photo" data-model-photo="ig5a-keypad"><span>등록된 사진 없음</span></div></div>
+<div class="guide-model-photo-item"><span>단자대</span><div class="guide-model-photo" data-model-photo="ig5a-terminal"><span>등록된 사진 없음</span></div></div>
+</div>
+</div>
 <div class="card guide-detail active" data-guide-detail="ig5a">
 <h3>SV-iG5A</h3>
 <details class="terminal-guide">
@@ -604,7 +613,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="database.js?v=10.53.4"></script>
-<script src="script.js?v=10.54.0"></script>
+<script src="script.js?v=10.54.1"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {

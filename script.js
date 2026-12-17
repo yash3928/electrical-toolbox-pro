@@ -423,12 +423,10 @@ function initEquipmentGuide(){
         const closeButton=document.createElement('button');
         closeButton.type='button';
         closeButton.className='guide-close-btn';
-        closeButton.textContent='← 기능 목록으로';
-        closeButton.setAttribute('aria-label','기능 목록으로 돌아가기');
+        closeButton.textContent='닫기';
+        closeButton.setAttribute('aria-label','이 기능 닫기');
         closeButton.addEventListener('click',()=>{detail.open=false;});
-        const summary=detail.querySelector(':scope > summary');
-        if(summary) summary.insertAdjacentElement('afterend',closeButton);
-        else detail.prepend(closeButton);
+        detail.appendChild(closeButton);
       }
       detail.addEventListener('toggle',()=>{
         if(detail.open){
@@ -491,6 +489,29 @@ function initEquipmentGuide(){
       btn.classList.toggle('hidden',!!q&&!hay.includes(q));
     });
   });
+
+  // Display previously saved model photos on the model-selection screen only.
+  // Upload controls remain removed; existing browser-local images are preserved.
+  const modelPhotoKey='electricalToolboxTerminalPhotos_v1';
+  function renderModelPhotoDisplay(model){
+    let saved={};
+    try{saved=JSON.parse(localStorage.getItem(modelPhotoKey)||'{}')||{};}catch(e){}
+    const title=qs('#guideModelPhotoTitle');
+    if(title){
+      const button=qs('[data-guide-model="'+model+'"]');
+      title.textContent=(button?button.textContent.trim():model)+' 사진';
+    }
+    qsa('[data-model-photo]').forEach(box=>{
+      const key=box.dataset.modelPhoto;
+      const modelKey=key.replace(/^ig5a/,model);
+      const src=saved[modelKey];
+      box.innerHTML=src?'<img alt="인버터 사진" src="'+src+'">':'<span>등록된 사진 없음</span>';
+    });
+  }
+  renderModelPhotoDisplay('ig5a');
+  qsa('[data-guide-model]').forEach(btn=>btn.addEventListener('click',()=>{
+    renderModelPhotoDisplay(btn.dataset.guideModel);
+  }));
 
   // 사용자 사진 등록 기능은 모델별 가이드에서 제거했습니다.
 }
