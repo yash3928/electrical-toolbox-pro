@@ -581,3 +581,54 @@ h4{margin:8px 0 6px;font-size:14px}
   #equipmentGuide .control-terminal-photo-frame{height:50vh;min-height:230px;max-height:460px}
   #equipmentGuide .control-terminal-photo-title{font-size:16px}
 }
+
+/* v10.57.1: ensure the terminal-board photo remains sticky during document scrolling */
+#equipmentGuide{
+  overflow:visible!important;
+}
+#equipmentGuide .guide-category-panel,
+#equipmentGuide .guide-category-panel.active,
+#equipmentGuide .guide-detail,
+#equipmentGuide .guide-detail.active,
+#equipmentGuide .guide-detail details,
+#equipmentGuide .guide-detail details.terminal-guide{
+  overflow:visible!important;
+}
+#equipmentGuide .control-terminal-photo-panel{
+  position:-webkit-sticky!important;
+  position:sticky!important;
+  top:8px!important;
+  z-index:50!important;
+  align-self:flex-start;
+  width:100%;
+  max-height:56vh!important;
+  margin:8px 0 18px!important;
+  overflow:hidden!important;
+  background:#fff!important;
+  box-shadow:0 6px 18px rgba(15,23,42,.16)!important;
+}
+#equipmentGuide .control-terminal-photo-frame{
+  height:46vh!important;
+  min-height:210px!important;
+  max-height:480px!important;
+  overflow:hidden!important;
+}
+#equipmentGuide .control-terminal-photo{
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+@media(max-width:600px){
+  #equipmentGuide .control-terminal-photo-panel{
+    top:6px!important;
+    max-height:54vh!important;
+    padding:8px!important;
+  }
+  #equipmentGuide .control-terminal-photo-frame{
+    height:43vh!important;
+    min-height:190px!important;
+    max-height:390px!important;
+  }
+}
