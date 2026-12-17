@@ -403,3 +403,32 @@ h4{margin:8px 0 6px;font-size:14px}
  #equipmentGuide .guide-table-wrap .report-table th,#equipmentGuide .guide-table-wrap .report-table td{font-size:11px!important;padding:7px 5px!important;line-height:1.4!important}
  #equipmentGuide .terminal-table-wrap .terminal-table th,#equipmentGuide .terminal-table-wrap .terminal-table td{overflow-wrap:anywhere!important;word-break:break-word!important}
 }
+
+
+/* v10.52.4 — inverter trip guide and robust mobile table layout */
+#equipmentGuide .guide-detail details.fault-guide{overflow:visible}
+#equipmentGuide .fault-guide-intro,#equipmentGuide .fault-source{font-size:13px;line-height:1.55;color:var(--muted);margin:10px 12px}
+#equipmentGuide .fault-table-wrap{width:100%;max-width:100%;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#equipmentGuide .fault-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}
+#equipmentGuide .fault-table th,#equipmentGuide .fault-table td{white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top;line-height:1.5}
+#equipmentGuide .fault-table th:nth-child(1){width:28%}
+#equipmentGuide .fault-table th:nth-child(2){width:18%}
+#equipmentGuide .fault-table th:nth-child(3){width:54%}
+#equipmentGuide .fault-safety{margin:12px!important;padding:12px;border:1px solid #f2d4a4;border-radius:10px;background:#fffaf0;font-size:13px;line-height:1.55}
+#equipmentGuide .fault-safety ol{padding-left:20px;margin:8px 0 0}
+#equipmentGuide .fault-safety li{margin:5px 0;overflow-wrap:anywhere}
+@media(max-width:600px){
+ #equipmentGuide .guide-table-wrap{width:100%;max-width:100%;overflow-x:auto!important}
+ #equipmentGuide .guide-table-wrap>.report-table{width:100%!important;max-width:100%!important;min-width:0!important;table-layout:fixed!important}
+ #equipmentGuide .guide-table-wrap>.report-table th,#equipmentGuide .guide-table-wrap>.report-table td{white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+ #equipmentGuide .fault-table thead{display:none}
+ #equipmentGuide .fault-table,#equipmentGuide .fault-table tbody{display:block;width:100%}
+ #equipmentGuide .fault-table tbody tr{display:block;width:100%;margin:0 0 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+ #equipmentGuide .fault-table tbody td{display:block;width:100%;max-width:100%;padding:9px 11px!important;border:0;border-bottom:1px solid var(--line);font-size:12px!important;box-sizing:border-box}
+ #equipmentGuide .fault-table tbody td:last-child{border-bottom:0}
+ #equipmentGuide .fault-table tbody td:nth-child(1){background:#f7f9fc;font-size:13px!important;font-weight:800}
+ #equipmentGuide .fault-table tbody td:nth-child(1)::before{content:'키패드 고장 표시';display:block;font-size:10px;color:var(--muted);font-weight:600;margin-bottom:3px}
+ #equipmentGuide .fault-table tbody td:nth-child(2)::before{content:'의미';display:block;font-size:10px;color:var(--muted);font-weight:600;margin-bottom:3px}
+ #equipmentGuide .fault-table tbody td:nth-child(3)::before{content:'주요 원인 및 현장 조치';display:block;font-size:10px;color:var(--muted);font-weight:600;margin-bottom:3px}
+ #equipmentGuide .fault-safety{margin:8px!important;padding:10px;font-size:12px}
+}
