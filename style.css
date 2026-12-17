@@ -378,3 +378,28 @@ h4{margin:8px 0 6px;font-size:14px}
 #equipmentGuide .guide-detail details>.guide-table-wrap{margin-top:10px;margin-bottom:12px;overflow-x:auto}
 #equipmentGuide .guide-detail details>p{margin:10px 12px}
 #equipmentGuide .guide-detail details .terminal-photo-card{padding:10px 0}
+
+
+/* v10.52.3 — mobile overflow guard, exclusive guide accordions and close controls */
+#equipmentGuide, #equipmentGuide *{box-sizing:border-box;min-width:0}
+#equipmentGuide .guide-detail{width:100%;max-width:100%;overflow:hidden}
+#equipmentGuide .guide-detail details{width:100%;max-width:100%;overflow:hidden}
+#equipmentGuide .guide-detail details>summary{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+#equipmentGuide .guide-detail details>*:not(summary){max-width:calc(100% - 24px)}
+#equipmentGuide .guide-table-wrap,
+#equipmentGuide .terminal-table-wrap{display:block;width:100%;max-width:100%;overflow-x:auto!important;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#equipmentGuide .guide-table-wrap .report-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+#equipmentGuide .guide-table-wrap .report-table th,
+#equipmentGuide .guide-table-wrap .report-table td{white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;min-width:0!important;max-width:100%;}
+#equipmentGuide .terminal-table-wrap .terminal-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+#equipmentGuide .terminal-table td:nth-child(2){white-space:normal!important;overflow-wrap:anywhere!important}
+#equipmentGuide .guide-close-btn{display:block;width:auto;min-width:76px;margin:12px 12px 12px auto;padding:8px 16px;border:1px solid var(--line);border-radius:9px;background:#f3f6fb;color:var(--text,#1f2937);font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}
+#equipmentGuide .guide-close-btn:active{transform:scale(.98)}
+#equipmentGuide .hmi-checklist{padding-left:22px;line-height:1.6}
+#equipmentGuide .hmi-checklist li{margin:5px 0;overflow-wrap:anywhere}
+@media(max-width:600px){
+ #equipmentGuide .guide-detail details>*:not(summary){margin-left:8px;margin-right:8px;max-width:calc(100% - 16px)}
+ #equipmentGuide .guide-detail details>summary{padding:12px 11px;font-size:14px}
+ #equipmentGuide .guide-table-wrap .report-table th,#equipmentGuide .guide-table-wrap .report-table td{font-size:11px!important;padding:7px 5px!important;line-height:1.4!important}
+ #equipmentGuide .terminal-table-wrap .terminal-table th,#equipmentGuide .terminal-table-wrap .terminal-table td{overflow-wrap:anywhere!important;word-break:break-word!important}
+}

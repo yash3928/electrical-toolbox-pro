@@ -414,6 +414,28 @@ function initEquipmentGuide(){
   const guideTab=qsa('[data-tab="equipmentGuide"]');
   guideTab.forEach(tab=>tab.addEventListener('click',closeGuideAccordions));
   closeGuideAccordions();
+
+  // Keep the guide compact: only one section may be open in the current model.
+  // Each section also receives an explicit close control at its bottom.
+  if(guideRoot){
+    guideRoot.querySelectorAll('.guide-detail details, [data-guide-panel="eocr"] .guide-detail details, [data-guide-panel="eocr"] details').forEach(detail=>{
+      if(!detail.querySelector(':scope > .guide-close-btn')){
+        const closeButton=document.createElement('button');
+        closeButton.type='button';
+        closeButton.className='guide-close-btn';
+        closeButton.textContent='닫기';
+        closeButton.setAttribute('aria-label','이 기능 메뉴 닫기');
+        closeButton.addEventListener('click',()=>{detail.open=false;});
+        detail.appendChild(closeButton);
+      }
+      detail.addEventListener('toggle',()=>{
+        if(!detail.open) return;
+        const model=detail.closest('.guide-detail') || detail.closest('[data-guide-panel]') || guideRoot;
+        model.querySelectorAll('details[open]').forEach(other=>{if(other!==detail) other.open=false;});
+      });
+    });
+  }
+
   const categoryButtons=qsa('[data-guide-category]');
   const categoryPanels=qsa('[data-guide-panel]');
   categoryButtons.forEach(btn=>btn.addEventListener('click',()=>{
