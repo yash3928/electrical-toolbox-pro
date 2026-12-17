@@ -533,6 +533,12 @@ function initTabs(){
     app.classList.add('feature-open');
     window.scrollTo({top:0,behavior:'smooth'});
   }));
+  const catalogClose=$('catalogClose');
+  if(catalogClose) catalogClose.addEventListener('click',()=>{
+    const catalogPanel=$('materialCatalog');
+    const back=catalogPanel?.querySelector('.back-to-menu');
+    if(back) back.click(); else showFunctionMenu();
+  });
   // v10.39.0: keep the HTML-defined feature menu order fixed.
   // Ignore any legacy localStorage ordering left by earlier reorder versions.
   menuButtons.forEach((b,i)=>{const n=b.querySelector('.menu-number');if(n)n.textContent=String(i+1).padStart(2,'0');});
@@ -1106,7 +1112,16 @@ function renderTariffBrowse(){
     return `<tr><th>${seasonsShortKo[s]}</th><td>${seasonPeriod(s)}</td>${vals}</tr>`;
   }).join('');
   const kindHeader=t.type==='tou'?'<th>경부하</th><th>중간부하</th><th>최대부하</th>':'<th colspan="3">단일 전력량요금</th>';
-  $('tariffBrowseResult').innerHTML=`<div class="tariff-detail-head"><div><h4>${esc(t.label)}</h4><p class="help">${esc(t.note||'계약 조건 별도 확인')}</p></div><span class="badge warn">탑재 데이터 기준</span></div><div class="metric-grid"><div class="metric"><span>기본요금</span><strong>${won(t.basic)}<small> / kW</small></strong></div><div class="metric"><span>전력량요금 유형</span><strong>${t.type==='tou'?'시간대별':'계절별 단일'}</strong></div></div><h4>계절별 전력량요금 <span class="small">(원/kWh)</span></h4><div class="table-wrap"><table class="report-table"><thead><tr><th>계절</th><th>적용기간</th>${kindHeader}</tr></thead><tbody>${seasonRows}</tbody></table></div><p class="basis">기본요금 단가: ${won(t.basic)}/kW · 전력량요금 단위: 원/kWh · 요금표 시행일: ${esc(tariffVersionText())}. 시간대별 요금은 계절별 경부하·중간부하·최대부하 단가를 구분해 표시합니다.</p>`;
+  $('tariffBrowseResult').innerHTML=`<div class="tariff-detail-head"><div><h4>${esc(t.label)}</h4><p class="help">${esc(t.note||'계약 조건 별도 확인')}</p></div><span class="badge warn">탑재 데이터 기준</span></div><div class="metric-grid"><div class="metric"><span>기본요금</span><strong>${won(t.basic)}<small> / kW</small></strong></div><div class="metric"><span>전력량요금 유형</span><strong>${t.type==='tou'?'시간대별':'계절별 단일'}</strong></div></div><h4>계절별 전력량요금 <span class="small">(원/kWh)</span></h4><div class="table-wrap"><table class="report-table"><thead><tr><th>계절</th><th>적용기간</th>${kindHeader}</tr></thead><tbody>${seasonRows}</tbody></table></div><h4>계절별 부하 시간대 <span class="small">(일반용(을)·산업용(을) 등 시간대별 요금 적용 계약 기준)</span></h4>
+    <div class="table-wrap"><table class="report-table tariff-timeband-table">
+      <thead><tr><th>구분</th><th>여름·봄·가을철<br>(3월~10월)</th><th>겨울철<br>(11월~2월)</th></tr></thead>
+      <tbody>
+        <tr><th>경부하</th><td>22:00~09:00</td><td>22:00~08:00</td></tr>
+        <tr><th>중간부하</th><td>09:00~18:00<br>21:00~22:00</td><td>08:00~09:00<br>12:00~16:00<br>19:00~22:00</td></tr>
+        <tr><th>최대부하</th><td>18:00~21:00</td><td>09:00~12:00<br>16:00~19:00</td></tr>
+      </tbody>
+    </table></div>
+    <p class="basis">※ 2026년 6월 1일부터 봄·여름·가을철 평일 시간대가 조정된 대상 계약종별 기준입니다. 공휴일·토요일 계량 기준과 계약종별별 적용 여부는 한전 약관 및 요금표를 확인하세요.</p>`;
 }
 
 

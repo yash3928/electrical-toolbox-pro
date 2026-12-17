@@ -471,3 +471,10 @@ h4{margin:8px 0 6px;font-size:14px}
  #equipmentGuide .fault-action-value{font-size:12.5px!important;line-height:1.55!important}
  #equipmentGuide .fault-safety{font-size:11.5px!important;padding:9px 11px!important}
 }
+
+/* v10.53.4: Electrical Materials List close control */
+.catalog-heading-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.catalog-close-btn{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line,#d7dce5);border-radius:10px;background:#f3f5f8;color:#273244;font-size:25px;line-height:1;cursor:pointer}
+.catalog-close-btn:active{transform:scale(.96)}
+.tariff-timeband-table th,.tariff-timeband-table td{text-align:center;vertical-align:middle}
+@media(max-width:520px){.catalog-heading-actions{gap:6px}.catalog-close-btn{width:36px;height:36px}}

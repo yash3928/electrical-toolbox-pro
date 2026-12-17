@@ -260,7 +260,7 @@
 </section>
 <section class="panel" id="materialCatalog">
 <div class="card">
-<div class="catalog-heading"><div><h2>🗂️ 전기 자재 목록</h2><p class="small" id="catalogSyncStatus" role="status">클라우드 연결 준비 중...</p></div><button class="primary" id="catalogAddToggle" type="button">+ 자재 등록</button></div>
+<div class="catalog-heading"><div><h2>🗂️ 전기 자재 목록</h2><p class="small" id="catalogSyncStatus" role="status">클라우드 연결 준비 중...</p></div><div class="catalog-heading-actions"><button class="primary" id="catalogAddToggle" type="button">+ 자재 등록</button><button class="catalog-close-btn" id="catalogClose" type="button" aria-label="전기 자재 목록 닫기">×</button></div></div>
 <div class="catalog-form hidden" id="catalogForm">
 <h3 id="catalogFormTitle">새 자재 등록</h3>
 <div class="grid">
@@ -409,19 +409,7 @@
 </div>
 <p class="terminal-photo-status" data-terminal-status="ig5a">사진은 이 기기의 브라우저에 보관됩니다. 다른 기기와 자동 동기화되지는 않습니다.</p>
 </div></details>
-<details class="terminal-guide">
-<summary>2. 주회로 단자 기본 기능</summary>
-<div class="guide-table-wrap terminal-table-wrap"><table class="report-table terminal-table">
-<thead><tr><th>단자 구분</th><th>표기 예</th><th>기능</th><th>현장 확인</th></tr></thead>
-<tbody>
-<tr class="terminal-priority-row"><td>전원 입력</td><td><b>R/S/T 또는 L1/L2/L3</b><span class="terminal-priority">중점 사용</span></td><td>상용 전원을 인버터에 공급하는 입력 단자</td><td>단상/삼상 전원 및 정격전압에 따라 단자 구성이 다르므로 해당 모델 결선도 확인</td></tr>
-<tr class="terminal-priority-row"><td>모터 출력</td><td><b>U/V/W</b><span class="terminal-priority">중점 사용</span></td><td>인버터에서 모터로 가는 가변 주파수 출력</td><td>모터 단자에 연결. 상순서에 따라 회전방향이 달라질 수 있음</td></tr>
-<tr class="terminal-priority-row"><td>보호접지</td><td><b>PE 또는 접지 기호</b><span class="terminal-priority">중점 사용</span></td><td>인버터 및 모터 외함의 보호접지 연결</td><td>전원/모터 접지 지침과 접지선 규격 준수</td></tr>
-<tr><td>직류 링크/제동</td><td>P(+), N(-), P1, PB 등</td><td>직류 링크 또는 제동저항 관련 단자</td><td>기종·용량별 구성이 크게 다르므로 본체 결선도 확인 전 임의 결선 금지</td></tr>
-</tbody>
-</table></div>
-<p class="terminal-note">전원 입력과 모터 출력 단자를 바꾸어 연결하지 마십시오. 단자 명칭·배치·허용 전압은 제품 형명과 단상/삼상 사양에 따라 다릅니다.</p>
-</details>
+
 <details class="terminal-guide">
 <summary>3. 제어 단자별 기능</summary>
 <p class="terminal-scope">SV-iG5A 제어단자 기준. 옵션 보드·제품 용량에 따라 단자 배치/구성이 달라질 수 있습니다.</p>
@@ -457,19 +445,7 @@
 </div>
 <p class="terminal-photo-status" data-terminal-status="is7">사진은 이 기기의 브라우저에 보관됩니다. 다른 기기와 자동 동기화되지는 않습니다.</p>
 </div></details>
-<details class="terminal-guide">
-<summary>2. 주회로 단자 기본 기능</summary>
-<div class="guide-table-wrap terminal-table-wrap"><table class="report-table terminal-table">
-<thead><tr><th>단자 구분</th><th>표기 예</th><th>기능</th><th>현장 확인</th></tr></thead>
-<tbody>
-<tr class="terminal-priority-row"><td>전원 입력</td><td><b>R/S/T 또는 L1/L2/L3</b><span class="terminal-priority">중점 사용</span></td><td>상용 전원을 인버터에 공급하는 입력 단자</td><td>단상/삼상 전원 및 정격전압에 따라 단자 구성이 다르므로 해당 모델 결선도 확인</td></tr>
-<tr class="terminal-priority-row"><td>모터 출력</td><td><b>U/V/W</b><span class="terminal-priority">중점 사용</span></td><td>인버터에서 모터로 가는 가변 주파수 출력</td><td>모터 단자에 연결. 상순서에 따라 회전방향이 달라질 수 있음</td></tr>
-<tr class="terminal-priority-row"><td>보호접지</td><td><b>PE 또는 접지 기호</b><span class="terminal-priority">중점 사용</span></td><td>인버터 및 모터 외함의 보호접지 연결</td><td>전원/모터 접지 지침과 접지선 규격 준수</td></tr>
-<tr><td>직류 링크/제동</td><td>P(+), N(-), P1, PB 등</td><td>직류 링크 또는 제동저항 관련 단자</td><td>기종·용량별 구성이 크게 다르므로 본체 결선도 확인 전 임의 결선 금지</td></tr>
-</tbody>
-</table></div>
-<p class="terminal-note">전원 입력과 모터 출력 단자를 바꾸어 연결하지 마십시오. 단자 명칭·배치·허용 전압은 제품 형명과 단상/삼상 사양에 따라 다릅니다.</p>
-</details>
+
 <details class="terminal-guide">
 <summary>3. 제어 단자별 기능</summary>
 <p class="terminal-scope">iS7 0.75~22kW Basic I/O 기준. 30kW 이상 및 옵션/다중 I/O는 단자 배열과 공통단자 표기가 달라질 수 있습니다.</p>
@@ -502,19 +478,7 @@
 </div>
 <p class="terminal-photo-status" data-terminal-status="s100">사진은 이 기기의 브라우저에 보관됩니다. 다른 기기와 자동 동기화되지는 않습니다.</p>
 </div></details>
-<details class="terminal-guide">
-<summary>2. 주회로 단자 기본 기능</summary>
-<div class="guide-table-wrap terminal-table-wrap"><table class="report-table terminal-table">
-<thead><tr><th>단자 구분</th><th>표기 예</th><th>기능</th><th>현장 확인</th></tr></thead>
-<tbody>
-<tr class="terminal-priority-row"><td>전원 입력</td><td><b>R/S/T 또는 L1/L2/L3</b><span class="terminal-priority">중점 사용</span></td><td>상용 전원을 인버터에 공급하는 입력 단자</td><td>단상/삼상 전원 및 정격전압에 따라 단자 구성이 다르므로 해당 모델 결선도 확인</td></tr>
-<tr class="terminal-priority-row"><td>모터 출력</td><td><b>U/V/W</b><span class="terminal-priority">중점 사용</span></td><td>인버터에서 모터로 가는 가변 주파수 출력</td><td>모터 단자에 연결. 상순서에 따라 회전방향이 달라질 수 있음</td></tr>
-<tr class="terminal-priority-row"><td>보호접지</td><td><b>PE 또는 접지 기호</b><span class="terminal-priority">중점 사용</span></td><td>인버터 및 모터 외함의 보호접지 연결</td><td>전원/모터 접지 지침과 접지선 규격 준수</td></tr>
-<tr><td>직류 링크/제동</td><td>P(+), N(-), P1, PB 등</td><td>직류 링크 또는 제동저항 관련 단자</td><td>기종·용량별 구성이 크게 다르므로 본체 결선도 확인 전 임의 결선 금지</td></tr>
-</tbody>
-</table></div>
-<p class="terminal-note">전원 입력과 모터 출력 단자를 바꾸어 연결하지 마십시오. 단자 명칭·배치·허용 전압은 제품 형명과 단상/삼상 사양에 따라 다릅니다.</p>
-</details>
+
 <details class="terminal-guide">
 <summary>3. 제어 단자별 기능</summary>
 <p class="terminal-scope">S100 Standard I/O 0.4~22kW 기준. 30~75kW I/O 및 Multiple I/O는 단자 수와 명칭이 다를 수 있습니다.</p>
@@ -547,19 +511,7 @@
 </div>
 <p class="terminal-photo-status" data-terminal-status="h100">사진은 이 기기의 브라우저에 보관됩니다. 다른 기기와 자동 동기화되지는 않습니다.</p>
 </div></details>
-<details class="terminal-guide">
-<summary>2. 주회로 단자 기본 기능</summary>
-<div class="guide-table-wrap terminal-table-wrap"><table class="report-table terminal-table">
-<thead><tr><th>단자 구분</th><th>표기 예</th><th>기능</th><th>현장 확인</th></tr></thead>
-<tbody>
-<tr class="terminal-priority-row"><td>전원 입력</td><td><b>R/S/T 또는 L1/L2/L3</b><span class="terminal-priority">중점 사용</span></td><td>상용 전원을 인버터에 공급하는 입력 단자</td><td>단상/삼상 전원 및 정격전압에 따라 단자 구성이 다르므로 해당 모델 결선도 확인</td></tr>
-<tr class="terminal-priority-row"><td>모터 출력</td><td><b>U/V/W</b><span class="terminal-priority">중점 사용</span></td><td>인버터에서 모터로 가는 가변 주파수 출력</td><td>모터 단자에 연결. 상순서에 따라 회전방향이 달라질 수 있음</td></tr>
-<tr class="terminal-priority-row"><td>보호접지</td><td><b>PE 또는 접지 기호</b><span class="terminal-priority">중점 사용</span></td><td>인버터 및 모터 외함의 보호접지 연결</td><td>전원/모터 접지 지침과 접지선 규격 준수</td></tr>
-<tr><td>직류 링크/제동</td><td>P(+), N(-), P1, PB 등</td><td>직류 링크 또는 제동저항 관련 단자</td><td>기종·용량별 구성이 크게 다르므로 본체 결선도 확인 전 임의 결선 금지</td></tr>
-</tbody>
-</table></div>
-<p class="terminal-note">전원 입력과 모터 출력 단자를 바꾸어 연결하지 마십시오. 단자 명칭·배치·허용 전압은 제품 형명과 단상/삼상 사양에 따라 다릅니다.</p>
-</details>
+
 <details class="terminal-guide">
 <summary>3. 제어 단자별 기능</summary>
 <p class="terminal-scope">H100 제어단자 기준. Standard/Advanced I/O, 생산시기(특히 2020-10-12 전후), 용량에 따라 단자 배열과 릴레이 출력이 다릅니다.</p>
@@ -603,19 +555,7 @@
 </div>
 <p class="terminal-photo-status" data-terminal-status="g100">사진은 이 기기의 브라우저에 보관됩니다. 다른 기기와 자동 동기화되지는 않습니다.</p>
 </div></details>
-<details class="terminal-guide">
-<summary>2. 주회로 단자 기본 기능</summary>
-<div class="guide-table-wrap terminal-table-wrap"><table class="report-table terminal-table">
-<thead><tr><th>단자 구분</th><th>표기 예</th><th>기능</th><th>현장 확인</th></tr></thead>
-<tbody>
-<tr class="terminal-priority-row"><td>전원 입력</td><td><b>R/S/T 또는 L1/L2/L3</b><span class="terminal-priority">중점 사용</span></td><td>상용 전원을 인버터에 공급하는 입력 단자</td><td>단상/삼상 전원 및 정격전압에 따라 단자 구성이 다르므로 해당 모델 결선도 확인</td></tr>
-<tr class="terminal-priority-row"><td>모터 출력</td><td><b>U/V/W</b><span class="terminal-priority">중점 사용</span></td><td>인버터에서 모터로 가는 가변 주파수 출력</td><td>모터 단자에 연결. 상순서에 따라 회전방향이 달라질 수 있음</td></tr>
-<tr class="terminal-priority-row"><td>보호접지</td><td><b>PE 또는 접지 기호</b><span class="terminal-priority">중점 사용</span></td><td>인버터 및 모터 외함의 보호접지 연결</td><td>전원/모터 접지 지침과 접지선 규격 준수</td></tr>
-<tr><td>직류 링크/제동</td><td>P(+), N(-), P1, PB 등</td><td>직류 링크 또는 제동저항 관련 단자</td><td>기종·용량별 구성이 크게 다르므로 본체 결선도 확인 전 임의 결선 금지</td></tr>
-</tbody>
-</table></div>
-<p class="terminal-note">전원 입력과 모터 출력 단자를 바꾸어 연결하지 마십시오. 단자 명칭·배치·허용 전압은 제품 형명과 단상/삼상 사양에 따라 다릅니다.</p>
-</details>
+
 <details class="terminal-guide">
 <summary>3. 제어 단자별 기능</summary>
 <p class="terminal-scope">G100 기본형 기준. G100C는 A2/C2 대신 Q1/EG를 제공하는 형식이 있어 구분해야 합니다.</p>
@@ -697,7 +637,7 @@
 <label class="full">요금표 선택<select id="tariffBrowseSelect"></select></label>
 </div>
 <div class="result-in-card" id="tariffBrowseResult"></div>
-<p class="basis">단위: 기본요금 원/kW, 전력량요금 원/kWh. 부가가치세·전력산업기반기금·기후환경요금 등 최종 청구금액 구성요소와는 구분해서 확인하세요.</p>
+
 </div>
 <div class="card">
 <h3>한전 요금표 PDF로 갱신하기</h3>
@@ -718,8 +658,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="database.js?v=10.32.0"></script>
-<script src="script.js?v=10.52.6"></script>
+<script src="database.js?v=10.53.4"></script>
+<script src="script.js?v=10.53.4"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {
