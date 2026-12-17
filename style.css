@@ -448,3 +448,26 @@ h4{margin:8px 0 6px;font-size:14px}
 #equipmentGuide .fault-table tbody td:nth-child(3)::before{content:'주요 원인 및 현장 조치';display:block;color:var(--muted);font-size:10px;font-weight:600;margin-bottom:3px}
 #equipmentGuide .fault-table tbody td:nth-child(3) b{font-weight:800}
 #equipmentGuide .fault-safety{max-width:100%!important;margin:10px 0!important}
+
+
+/* v10.52.6 — fault guide div cards and concise safety summary */
+#equipmentGuide .fault-cards{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:10px 0 12px!important;box-sizing:border-box!important}
+#equipmentGuide .fault-item{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;border:1px solid var(--line)!important;border-radius:12px!important;overflow:hidden!important;background:var(--surface,#fff)!important;box-sizing:border-box!important}
+#equipmentGuide .fault-item-head{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;width:100%!important;min-width:0!important;background:var(--soft,#f7f9fc)!important;border-bottom:1px solid var(--line)!important}
+#equipmentGuide .fault-field{display:block!important;min-width:0!important;padding:10px 12px!important;box-sizing:border-box!important}
+#equipmentGuide .fault-code{border-right:1px solid var(--line)!important}
+#equipmentGuide .fault-field-label{display:block!important;margin:0 0 5px!important;color:var(--muted)!important;font-size:11px!important;font-weight:650!important;line-height:1.35!important}
+#equipmentGuide .fault-field-value{display:block!important;min-width:0!important;color:var(--text,#172033)!important;font-size:15px!important;font-weight:750!important;line-height:1.45!important;overflow-wrap:anywhere!important;word-break:normal!important}
+#equipmentGuide .fault-meaning .fault-field-value{font-weight:650!important}
+#equipmentGuide .fault-action{display:block!important;width:100%!important;min-width:0!important;padding:11px 12px!important;box-sizing:border-box!important}
+#equipmentGuide .fault-action-value{font-size:13px!important;line-height:1.6!important;overflow-wrap:anywhere!important;word-break:keep-all!important}
+#equipmentGuide .fault-action-value b{font-weight:800!important}
+#equipmentGuide .fault-safety{margin:10px 0!important;padding:11px 13px!important;border:1px solid #ead7b4!important;border-radius:11px!important;background:#fffaf0!important;font-size:12px!important;line-height:1.5!important;box-sizing:border-box!important}
+#equipmentGuide .fault-safety ul{margin:7px 0 0!important;padding-left:18px!important}
+#equipmentGuide .fault-safety li{margin:4px 0!important;padding-left:1px!important;overflow-wrap:anywhere!important}
+@media(max-width:600px){
+ #equipmentGuide .fault-field{padding:9px 10px!important}
+ #equipmentGuide .fault-field-value{font-size:14px!important}
+ #equipmentGuide .fault-action-value{font-size:12.5px!important;line-height:1.55!important}
+ #equipmentGuide .fault-safety{font-size:11.5px!important;padding:9px 11px!important}
+}
