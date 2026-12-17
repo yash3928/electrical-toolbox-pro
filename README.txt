@@ -180,6 +180,17 @@ v1.4.7: 앱 아이콘 내부 문구와 홈 화면 표시 이름을 dzzhzz로 변
 v10.52.2 hotfix: Added the missing qs(selector) DOM helper used by equipment-guide initialization. Updated HTML/CSS asset query versions and service-worker cache name to 10.52.2.
 
 
-[v10.53.0]
+[v10.53.2]
 - LS 인버터 주요 사용 가이드 항목에 모델별 순번 적용.
 - LS DMPi EOCR 트립/알람 표시를 인버터 고장 카드와 같은 형식(표시·의미·고장 조건·원인·조치)으로 추가.
+
+
+[v10.53.2]
+- EOCR 중복된 '트립 발생 시 점검 및 복귀' 항목 제거, 트립 코드별 원인·조치 안내로 일원화.
+- SV-iG5A, iS7, S100, H100, G100 각 모델에 LS ELECTRIC 공식 사용설명서/카탈로그/자료실 링크 추가.
+
+
+[v10.53.2]
+- EOCR 1번(적용 모델 및 형식 확인), 6번(트립 발생 시 점검 및 복귀) 메뉴 제거.
+- EOCR 트립 항목명을 '트립 표시 및 조치 방법'으로 변경하고 순번 재정렬.
+- DMPi 과전류 보호 설정에 정격전류(5.r-C) 설정 순서 및 모델별 설정범위 추가, 동작특성·동작시간·기동지연 설정 절차 정정.
