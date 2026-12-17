@@ -536,3 +536,48 @@ h4{margin:8px 0 6px;font-size:14px}
 #equipmentGuide .control-terminal-photo-empty{padding:34px 12px;text-align:center;color:#64748b;font-size:14px}
 #equipmentGuide .control-terminal-photo-empty[hidden],
 #equipmentGuide .control-terminal-photo[hidden]{display:none!important}
+
+/* v10.57.0: larger terminal-board image, no caption, sticky while scrolling */
+#equipmentGuide .guide-detail:has(.control-terminal-photo-panel){overflow:visible!important}
+#equipmentGuide .guide-detail details:has(.control-terminal-photo-panel){overflow:visible!important}
+#equipmentGuide .control-terminal-photo-panel{
+  position:sticky;
+  top:8px;
+  z-index:24;
+  margin:10px 0 16px;
+  padding:10px;
+  max-height:64vh;
+  overflow:auto;
+  border:1px solid #cbd5e1;
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 5px 18px rgba(15,23,42,.12);
+}
+#equipmentGuide .control-terminal-photo-title{font-size:17px;margin:0 0 8px}
+#equipmentGuide .control-terminal-photo-frame{
+  width:100%;
+  height:54vh;
+  min-height:260px;
+  max-height:560px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  border:1px solid #d6deea;
+  border-radius:12px;
+  background:#f8fafc;
+}
+#equipmentGuide .control-terminal-photo{
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:none;
+  object-fit:contain;
+  object-position:center;
+}
+#equipmentGuide .control-terminal-photo-empty{padding:24px 12px;text-align:center}
+@media(max-width:600px){
+  #equipmentGuide .control-terminal-photo-panel{top:6px;padding:8px;max-height:62vh}
+  #equipmentGuide .control-terminal-photo-frame{height:50vh;min-height:230px;max-height:460px}
+  #equipmentGuide .control-terminal-photo-title{font-size:16px}
+}
