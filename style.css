@@ -632,3 +632,31 @@ h4{margin:8px 0 6px;font-size:14px}
     max-height:390px!important;
   }
 }
+
+/* v10.58.1: remove terminal photo note and correct horizontal alignment */
+#equipmentGuide .control-terminal-photo-panel{
+  box-sizing:border-box!important;
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  left:auto!important;
+  right:auto!important;
+  transform:none!important;
+}
+#equipmentGuide .control-terminal-photo-frame{
+  box-sizing:border-box!important;
+  display:flex!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+#equipmentGuide .control-terminal-photo,
+#equipmentGuide .control-terminal-photo-empty{
+  box-sizing:border-box!important;
+  max-width:100%!important;
+}
