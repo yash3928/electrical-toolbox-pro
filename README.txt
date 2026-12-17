@@ -178,3 +178,8 @@ v1.4.7: 앱 아이콘 내부 문구와 홈 화면 표시 이름을 dzzhzz로 변
 
 
 v10.52.2 hotfix: Added the missing qs(selector) DOM helper used by equipment-guide initialization. Updated HTML/CSS asset query versions and service-worker cache name to 10.52.2.
+
+
+[v10.53.0]
+- LS 인버터 주요 사용 가이드 항목에 모델별 순번 적용.
+- LS DMPi EOCR 트립/알람 표시를 인버터 고장 카드와 같은 형식(표시·의미·고장 조건·원인·조치)으로 추가.
