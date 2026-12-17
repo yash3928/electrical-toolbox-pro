@@ -655,16 +655,81 @@
 </div>
 <div class="guide-category-panel" data-guide-panel="eocr">
 <div class="card"><div class="guide-model-grid">
-<button class="guide-model active" data-guide-model="eocr-analog" type="button">아날로그형 EOCR</button>
-<button class="guide-model" data-guide-model="eocr-digital" type="button">디지털형 EOCR</button>
+<button class="guide-model active" data-guide-model="eocr-dmpi" type="button">LS ELECTRIC DMPi 디지털형</button>
 </div></div>
-<div class="card guide-detail active" data-guide-detail="eocr-analog"><h3>아날로그형 EOCR · SS / SE2 / DS3 / SP</h3>
-<details><summary>모델 확인 및 설정 원칙</summary><p>아날로그형은 모델별로 전면 조정 다이얼, 보호기능 스위치, 전류 범위와 눈금이 다릅니다. SS·SE2·DS3·SP를 하나의 공통 조작법으로 설정하면 안 됩니다. 반드시 본체의 정확한 모델명과 해당 Instruction Sheet를 먼저 확인하십시오.</p><div class="guide-table-wrap"><table class="report-table"><tr><th>모델</th><th>확인할 항목</th><th>설정 시 주의</th></tr><tr><td>SS</td><td>전류 조정, 동작시간, 복귀 방식 및 전면 표시</td><td>SS/SSD 전용 설명서의 다이얼·단자 설명 적용</td></tr><tr><td>SE2</td><td>LOAD, D-TIME, O-TIME 및 보호기능 구성</td><td>SE2 전용 눈금·전류범위 확인</td></tr><tr><td>DS3</td><td>LOAD, D-TIME, O-TIME 및 DIP 스위치</td><td>결상·역상 기능은 실제 스위치 표기와 매뉴얼 확인</td></tr><tr><td>SP</td><td>SP 전용 전류·시간 조정 및 보호기능</td><td>SP 전용 Instruction Sheet 적용. SS/SE2/DS3 눈금 대입 금지</td></tr></table></div><p><b>현장 설정 절차:</b> ① 모델명/정격전압/전류범위 확인 ② 모터 명판전류와 CT 결선·배율 확인 ③ 해당 모델 설명서의 LOAD 또는 CURRENT 설정법 적용 ④ 기동시간을 측정해 D-TIME 검토 ⑤ O-TIME과 결상·역상 기능을 보호협조 기준으로 확인 ⑥ 시험 후 실제 운전전류와 트립 동작 확인.</p><p>LOAD·D-TIME·O-TIME·RESET·RP·PL이 모든 모델에 같은 형태로 존재한다고 가정하지 마십시오. 제품 전면에 실제로 표시된 조정항목만 사용합니다.</p></details>
-<details><summary>트립 후 확인</summary><p>과전류: 각 상 부하전류·펌프 막힘·모터 구속 / 결상: 퓨즈·MC 접점·전원 / 역상: 상순서 / 불평형: 상별 전류 및 단자 체결 상태를 확인한 뒤 원인을 제거합니다.</p></details>
-</div>
-<div class="card guide-detail" data-guide-detail="eocr-digital"><h3>디지털형 EOCR · 3DE / 3EZ / 3E420</h3>
-<details><summary>설정 전 확인</summary><p>Schneider 공식 자료는 3DE/FDE, 3EZ/FEZ, 3E420/FE420을 하나의 New-E Instruction Sheet 계열로 제공하지만, 제품별 사양과 지원 기능은 모델 코드에 따라 다릅니다. 정확한 전체 형식(예: 3DE-…, 3EZ-…)을 확인한 뒤 해당 설명서의 메뉴와 설정범위를 적용하십시오.</p><div class="guide-table-wrap"><table class="report-table"><tr><th>표시 예</th><th>기능</th><th>설정 원칙</th></tr><tr><td>oc</td><td>과전류 설정</td><td>명판전류, EOCR 전류범위 및 CT비에 맞춰 설정</td></tr><tr><td>dt</td><td>기동 지연</td><td>실제 기동시간과 기동전류를 확인해 설정</td></tr><tr><td>ot</td><td>과전류 동작시간</td><td>모터 열적 한계와 보호협조 기준으로 설정</td></tr><tr><td>tcc</td><td>과부하 검출 특성</td><td>표시되는 선택지만 사용하고 해당 모델 설명서의 정의 확인</td></tr><tr><td>ct</td><td>외부 CT비 관련 설정</td><td>CT 사용 모델에서만 해당 설명서에 따라 설정</td></tr></table></div><p><b>버튼 조작:</b> 버튼 명칭과 메뉴 이동 방식은 전면 키패드 및 형식에 따라 확인해야 하므로, ▲/▼·SET·ESC가 모든 3DE/3EZ/3E420에 동일하다고 단정하지 않습니다. 제품에 인쇄된 키와 해당 Instruction Sheet의 설정 순서를 따르십시오.</p><p><b>CT비 변경 제한(공식 FAQ):</b> 적용 모델은 최대 800:5까지( PMZ/PFZ는 3000:5). 전류가 흐르는 중에는 변경할 수 없고 조작전원만 인가해야 합니다. oc 설정값이 6.0A 이상이면 변경되지 않으므로 CT비 변경 전 oc를 6.0A 이하로 조정해야 합니다.</p><p>메뉴 항목 전체, 선택값, 전류 설정범위는 모델별 설명서에서 확인되지 않은 값은 이 가이드에서 공통값으로 제시하지 않습니다.</p></details>
-<details><summary>트립 후 확인</summary><p>표시된 트립 코드 확인 → 각 상 전류 측정 → 전원·배선·부하 점검 → 원인 제거 후 해당 모델 절차에 따라 RESET. 자동복귀 사용 시 설비의 예기치 않은 재기동 위험을 먼저 검토합니다.</p></details>
+<div class="card guide-detail active" data-guide-detail="eocr-dmpi">
+<h3>LS ELECTRIC 디지털 EOCR · DMPi 시리즈</h3>
+<details><summary>1. 적용 모델 및 형식 확인</summary>
+<p>본 가이드는 LS ELECTRIC의 인텔리전트 디지털 모터보호계전기 <b>DMPi 시리즈</b> 기준입니다. 아날로그형 EOCR(SS·SE2·DS3·SP)은 이 메뉴에서 제외했습니다.</p>
+<div class="guide-table-wrap"><table class="report-table">
+<tr><th>구분</th><th>형식 / 내용</th></tr>
+<tr><td>정격전류</td><td>DMP06i: 0.5~6A / DMP65i: 5~65A</td></tr>
+<tr><td>접속방식</td><td>S: 단자형 / T: 관통형</td></tr>
+<tr><td>지락보호</td><td>Z: 외장 ZCT / B: 내장 ZCT (형식별 지원 확인)</td></tr>
+<tr><td>부가기능</td><td>I: 순시보호 추가 (세부 형식별 지원기능 확인)</td></tr>
+<tr><td>통신·출력</td><td>M: RS-485 통신 / A: 4~20mA 출력 (해당 형식에 한함)</td></tr>
+</table></div>
+<p><b>주의:</b> 형식 코드에 따라 지락·순시단락·통신·아날로그 출력 기능이 달라집니다. 본체 명판의 전체 형식(DMP06i/DMP65i, S/T, Z/B, I, M/A 등)을 먼저 확인하고, 해당 형식에 없는 메뉴를 찾거나 임의로 설정하지 마십시오.</p>
+</details>
+<details><summary>2. 전면 조작부 및 설정 진입</summary>
+<ul>
+<li><b>표시부:</b> 4자리 7-Segment 표시창에서 상전류, 설정값, 상태 및 고장정보를 확인합니다.</li>
+<li><b>ENTER:</b> 그룹·항목 진입 및 설정값 저장에 사용합니다.</li>
+<li><b>UP / DOWN:</b> 설정 항목 이동 또는 설정값 변경에 사용합니다.</li>
+<li><b>TEST/RESET:</b> 시험·복귀 및 설정 화면에서 표시 화면으로 복귀할 때 사용합니다.</li>
+</ul>
+<p><b>기본 설정 진입 순서:</b> 초기 계측 화면 → ENTER → A-gr → ENTER → 설정 그룹/항목 선택 → ENTER → 설정값 변경(UP/DOWN) → ENTER로 저장 → TEST/RESET으로 계측 화면 복귀.</p>
+<p><b>최초 설정 암호:</b> 설정값 변경 화면에서 P-99가 표시되면 UP/DOWN으로 P-00으로 변경한 뒤 ENTER를 누릅니다. 제조사 매뉴얼의 해당 절차를 따르며, 임의의 비밀번호를 가정하지 마십시오.</p>
+</details>
+<details><summary>3. 과전류 보호 설정</summary>
+<div class="guide-table-wrap"><table class="report-table">
+<tr><th>메뉴 표시</th><th>기능</th><th>설정 시 확인사항</th></tr>
+<tr><td>1.PHR</td><td>과전류 보호 관련 그룹</td><td>모터 명판전류, EOCR 정격전류 범위 및 CT 구성 확인</td></tr>
+<tr><td>2.CHA</td><td>과전류 동작특성</td><td>dEF: 정한시 / n-th: 비열축적 반한시 / th: 열축적 반한시</td></tr>
+<tr><td>3.O-t</td><td>과전류 동작시간</td><td>제조사 절차상 초기 예시 60초, 설정 예시 30초. 실제 값은 보호협조·모터 열적 한계에 따라 결정</td></tr>
+<tr><td>4.d-t</td><td>과전류 기동 지연시간</td><td>dEF 선택 시 표시되는 항목. n-th 또는 th 선택 시 메뉴에서 제외</td></tr>
+</table></div>
+<p>과전류 동작특성 설정은 초기화면에서 ENTER → A-gr → ENTER → 1.PHR → UP 1회로 2.CHA → ENTER → UP/DOWN으로 dEF, n-th, th 선택 → ENTER 저장 순서입니다.</p>
+<p>과전류 동작시간은 1.PHR에서 UP 2회로 3.O-t에 진입하여 ENTER → UP/DOWN으로 값 선택 → ENTER 저장합니다. 기동지연 4.d-t는 과전류 동작특성을 dEF로 설정한 경우에만 메뉴에 표시됩니다.</p>
+<p><b>설정값 주의:</b> 위의 30초·60초는 제조사 설명서의 조작 예시이지 현장 권장 설정값이 아닙니다. 모터 명판전류, 실제 기동시간, 부하 특성, 전선·접촉기·차단기와의 보호협조를 검토해 설정하십시오.</p>
+</details>
+<details><summary>4. 상수 및 CT비 설정</summary>
+<p><b>상수 설정(1.PHR):</b> 초기화면 → ENTER → A-gr → ENTER → 1.PHR → ENTER → P-99가 표시되면 P-00으로 변경 후 ENTER → UP/DOWN으로 단상(1P) 또는 삼상(3P) 선택 → ENTER 저장. 실제 전원 결선과 일치시켜야 합니다.</p>
+<p><b>외부 CT비:</b> 외부 CT를 사용하는 형식에서만 CT비 설정을 적용합니다. CT 1차/2차 정격과 제조사 메뉴의 입력 기준을 확인하고, CT비를 잘못 입력하면 표시전류와 보호 동작값이 달라질 수 있습니다. 외부 CT가 없는 형식에는 임의로 CT비를 입력하지 마십시오.</p>
+<p><b>중요:</b> CT비 변경 및 설정 가능 조건은 제품 형식과 설정 상태에 따라 달라질 수 있습니다. 부하 정지 및 무전류 상태 등 제조사 지침을 확인한 후 조작하십시오.</p>
+</details>
+<details><summary>5. 보호기능 및 옵션 확인</summary>
+<div class="guide-table-wrap"><table class="report-table">
+<tr><th>보호기능</th><th>확인 내용</th></tr>
+<tr><td>과전류</td><td>운전전류, 설정전류, 동작특성 및 동작시간</td></tr>
+<tr><td>구속·기동구속</td><td>기동 중 또는 운전 중 모터 구속 여부 및 해당 기능 설정</td></tr>
+<tr><td>결상·불평형</td><td>3상 전원, 퓨즈, MC 주접점, 단자 접촉 및 상별 전류 편차</td></tr>
+<tr><td>역상</td><td>상순서와 실제 회전방향, 해당 기능 활성화 여부</td></tr>
+<tr><td>부족전류</td><td>펌프 공회전·벨트 이탈 등 부하 상실 감시 필요 여부</td></tr>
+<tr><td>지락</td><td>Z/B 형식 및 ZCT 구성 확인. 해당 옵션 모델에서만 설정</td></tr>
+<tr><td>순시단락</td><td>I 옵션 형식에서 지원 여부와 제조사 설정범위 확인</td></tr>
+</table></div>
+<p>모든 보호기능이 모든 DMPi 형식에 기본 탑재되는 것은 아닙니다. 명판 형식과 제조사 기능표를 먼저 대조하고, 메뉴에 표시되지 않는 기능은 설정 대상에서 제외합니다.</p>
+</details>
+<details><summary>6. 트립 발생 시 점검 및 복귀</summary>
+<ol>
+<li>표시창의 고장 원인·고장값을 확인하고 작업 전 기록합니다.</li>
+<li>전원을 차단하고 안전조치 후 각 상 전류, 전원전압, 퓨즈, MC 접점 및 단자 체결 상태를 점검합니다.</li>
+<li>과전류는 펌프·송풍기 막힘, 부하 과다, 모터 구속 및 기계적 이상을 확인합니다.</li>
+<li>결상·불평형은 상별 전압·전류와 주회로 접속 상태를 확인하고, 역상은 상순서와 회전방향을 확인합니다.</li>
+<li>지락은 케이블·모터 절연 및 ZCT 배선·설치 상태를 점검합니다.</li>
+<li>원인을 제거한 뒤 해당 모델의 TEST/RESET 절차에 따라 복귀하고, 무부하 또는 안전한 조건에서 재기동 상태를 확인합니다.</li>
+</ol>
+<p><b>안전:</b> 원인 확인 없이 반복 리셋하지 마십시오. 자동복귀 설정 시 펌프·송풍기 등이 예고 없이 재기동할 수 있으므로 설비 인터록과 현장 안전상태를 먼저 확인하십시오.</p>
+</details>
+<details><summary>7. 제조사 공식 자료</summary>
+<ul>
+<li><a href="https://www.ls-electric.com/ko/product/view/P01054" target="_blank" rel="noopener">LS ELECTRIC DMPi 제품 페이지 및 형식별 기능표</a></li>
+<li><a href="https://www.ls-electric.com/ko/cat/HOMEPAGE/SUMMARY/%EC%A0%84%EB%A0%A5%EA%B8%B0%EA%B8%B0%20%EC%A0%9C%ED%92%88%EC%B4%9D%EB%9E%8C/A.%20%EC%A0%80%EC%95%95%EA%B8%B0%EA%B8%B0%28LV%29/A7.%20%EC%A0%84%EC%9E%90%EC%8B%9D%20%EB%AA%A8%ED%84%B0%EB%B3%B4%ED%98%B8%20%EA%B3%84%EC%A0%84%EA%B8%B0%20%28EMPR%29/A7-2.%20%EC%9D%B8%ED%85%94%EB%A6%AC%EC%A0%84%ED%8A%B8%20%EC%A0%84%EC%9E%90%EC%8B%9D%EB%AA%A8%ED%84%B0%EB%B3%B4%ED%98%B8%EA%B3%84%EC%A0%84%EA%B8%B0%20%28DMPi%29/A7-2.%20%EC%9D%B8%ED%85%94%EB%A6%AC%EC%A0%84%ED%8A%B8%20%EC%A0%84%EC%9E%90%EC%8B%9D%EB%AA%A8%ED%84%B0%EB%B3%B4%ED%98%B8%EA%B3%84%EC%A0%84%EA%B8%B0%20%28DMPi%29.pdf" target="_blank" rel="noopener">DMPi 제조사 카탈로그·사용설명서</a></li>
+<li><a href="https://www.ls-electric.com/ko/download/" target="_blank" rel="noopener">LS ELECTRIC 다운로드 자료실 – 최신 개정본 확인</a></li>
+</ul>
+<p>본 메뉴는 제조사 DMPi 자료를 바탕으로 핵심 현장 조작을 요약한 것입니다. 세부 기능·설정 범위·접점 동작은 정확한 전체 형식과 최신 사용설명서를 우선 적용하십시오.</p>
+</details>
 </div>
 </div>
 </section>
