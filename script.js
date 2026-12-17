@@ -315,7 +315,7 @@ function renderCatalog(){
   const groups=catalogCategories.map(category=>({category,items:list.filter(x=>(x.category||'기타')===category)})).filter(g=>g.items.length);
   const showOrderControls=!q&&!cat;
   const card=x=>`<article class="catalog-card">${x.photo?`<img class="catalog-photo" src="${x.photo}" alt="${esc(x.name)}" loading="lazy">`:`<div class="catalog-photo-placeholder"><span>사진 미등록</span></div>`}<div class="catalog-card-body"><div class="catalog-name">${esc(x.name)}</div>${x.spec?`<div class="catalog-spec">${esc(x.spec)}</div>`:''}<div class="catalog-card-actions"><button type="button" data-catalog-edit="${x.id}">수정</button><button type="button" data-catalog-delete="${x.id}">삭제</button></div></div></article>`;
-  grid.innerHTML=groups.map((g,i)=>`<section class="catalog-group ${catalogOpenCategory===g.category||q||cat?'open':''}" data-catalog-group="${esc(g.category)}"><div class="catalog-group-header"><button type="button" class="catalog-group-toggle" data-catalog-category="${esc(g.category)}"><span class="catalog-group-number">${i+1}</span><span class="catalog-group-title">${esc(g.category)}</span><span class="catalog-group-count">${g.items.length}개</span><span class="catalog-group-chevron">⌄</span></button></div><div class="catalog-group-content"><div class="catalog-group-grid">${g.items.map(card).join('')}</div></div></section>`).join('');
+  grid.innerHTML=groups.map((g,i)=>`<section class="catalog-group ${catalogOpenCategory===g.category||q||cat?'open':''}" data-catalog-group="${esc(g.category)}"><div class="catalog-group-header"><button type="button" class="catalog-group-toggle" data-catalog-category="${esc(g.category)}"><span class="catalog-group-number">${i+1}</span><span class="catalog-group-title">${esc(g.category)}</span><span class="catalog-group-count">${g.items.length}개</span><span class="catalog-group-chevron">⌄</span></button></div><div class="catalog-group-content"><div class="catalog-group-grid">${g.items.map(card).join('')}</div><div class="catalog-group-close-wrap"><button type="button" class="secondary catalog-group-close" data-catalog-close-category="${esc(g.category)}">닫기</button></div></div></section>`).join('');
   $('catalogEmpty').classList.toggle('hidden',list.length>0);
 }
 // Firestore-only photo storage: compress images to stay safely below the 1 MiB document limit.
@@ -381,7 +381,7 @@ function initCatalog(){if(!$('catalogGrid'))return;loadLocalCatalog();loadCatalo
   $('catalogCategoryAdd').addEventListener('click',async()=>{const input=$('catalogNewCategory'),name=input.value.trim();if(!name){alert('추가할 분류명을 입력해 주세요.');input.focus();return;}if(catalogCategories.includes(name)){alert('이미 등록된 분류입니다.');return;}catalogCategories.push(name);saveCatalogCategories();refreshCatalogCategoryControls();$('catalogCategory').value=name;input.value='';renderCatalog();try{await persistCatalogCategories();}catch(e){catalogStatus('분류 클라우드 저장 실패: '+e.message,true);alert('분류 저장에 실패했습니다. Firebase 규칙을 확인해 주세요.');}});
   $('catalogPhoto').addEventListener('change',async()=>{const f=$('catalogPhoto').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){alert('이미지 파일을 선택해 주세요.');return;}try{catalogPendingPhoto=await compressCatalogFile(f);catalogStatus('사진 압축 완료 · Firestore에 저장할 준비가 되었습니다.');}catch(err){catalogPendingPhoto='';alert('사진 처리 실패: '+err.message);}});
   $('catalogSave').addEventListener('click',async()=>{const name=$('catalogName').value.trim();if(!name){alert('자재명을 입력해 주세요.');$('catalogName').focus();return;}if(!catalogCloudReady){alert('클라우드 연결이 완료될 때까지 잠시 기다려 주세요.');return;}const old=catalogItems.find(x=>x.id===catalogEditId);const item={id:catalogEditId||String(Date.now()),name,category:$('catalogCategory').value,spec:$('catalogSpec').value.trim(),photo:catalogPendingPhoto||old?.photo||''};const btn=$('catalogSave');btn.disabled=true;btn.textContent='저장 중...';try{const saved=await persistCatalogItem(item);const idx=catalogItems.findIndex(x=>x.id===saved.id);if(idx>=0)catalogItems[idx]=saved;else catalogItems.unshift(saved);saveCatalogData();await persistCatalogCategories();resetCatalogForm();renderCatalog();}catch(e){console.error(e);alert('클라우드 저장에 실패했습니다: '+e.message+'\nFirestore 규칙과 사진 용량을 확인해 주세요.');}finally{btn.disabled=false;btn.textContent='저장';}});
-  $('catalogGrid').addEventListener('click',async e=>{const catBtn=e.target.closest('[data-catalog-category]');if(catBtn){const name=catBtn.dataset.catalogCategory;catalogOpenCategory=catalogOpenCategory===name?'':name;renderCatalog();return;}const edit=e.target.closest('[data-catalog-edit]'),del=e.target.closest('[data-catalog-delete]');if(edit){const x=catalogItems.find(v=>v.id===edit.dataset.catalogEdit);if(!x)return;catalogEditId=x.id;catalogPendingPhoto='';$('catalogFormTitle').textContent='자재 정보 수정';$('catalogName').value=x.name;$('catalogCategory').value=x.category;$('catalogSpec').value=x.spec||'';$('catalogPhoto').value='';$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';$('catalogForm').scrollIntoView({behavior:'smooth',block:'start'});}if(del){const x=catalogItems.find(v=>v.id===del.dataset.catalogDelete);if(x&&confirm(`'${x.name}' 자재를 삭제할까요?`)){try{await catalogDb.collection('catalogItems').doc(String(x.id)).delete();}catch(err){alert('삭제 실패: '+err.message);}}}});
+  $('catalogGrid').addEventListener('click',async e=>{const closeCategory=e.target.closest('[data-catalog-close-category]');if(closeCategory){catalogOpenCategory='';renderCatalog();return;}const catBtn=e.target.closest('[data-catalog-category]');if(catBtn){const name=catBtn.dataset.catalogCategory;catalogOpenCategory=catalogOpenCategory===name?'':name;renderCatalog();return;}const edit=e.target.closest('[data-catalog-edit]'),del=e.target.closest('[data-catalog-delete]');if(edit){const x=catalogItems.find(v=>v.id===edit.dataset.catalogEdit);if(!x)return;catalogEditId=x.id;catalogPendingPhoto='';$('catalogFormTitle').textContent='자재 정보 수정';$('catalogName').value=x.name;$('catalogCategory').value=x.category;$('catalogSpec').value=x.spec||'';$('catalogPhoto').value='';$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';$('catalogForm').scrollIntoView({behavior:'smooth',block:'start'});}if(del){const x=catalogItems.find(v=>v.id===del.dataset.catalogDelete);if(x&&confirm(`'${x.name}' 자재를 삭제할까요?`)){try{await catalogDb.collection('catalogItems').doc(String(x.id)).delete();}catch(err){alert('삭제 실패: '+err.message);}}}});
 
 
 }
@@ -507,6 +507,21 @@ function initEquipmentGuide(){
       const src=saved[modelKey];
       box.innerHTML=src?'<img alt="인버터 사진" src="'+src+'">':'<span>등록된 사진 없음</span>';
     });
+    qsa('[data-control-terminal-photo]').forEach(photo=>{
+      // Reuse the exact photo already registered for this model in the existing app photo store.
+      const savedTerminal=saved[model+'-terminal'];
+      const empty=photo.parentElement ? photo.parentElement.querySelector('[data-control-terminal-empty]') : null;
+      if(savedTerminal){
+        photo.src=savedTerminal;
+        photo.hidden=false;
+        if(empty) empty.hidden=true;
+      }else{
+        photo.removeAttribute('src');
+        photo.hidden=true;
+        photo.alt=model.toUpperCase()+' 모델의 기존 단자대 사진 미등록';
+        if(empty) empty.hidden=false;
+      }
+    });
   }
   renderModelPhotoDisplay('ig5a');
   qsa('[data-guide-model]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -542,8 +557,6 @@ function initTabs(){
     app.classList.add('feature-open');
     window.scrollTo({top:0,behavior:'smooth'});
   }));
-  const catalogClose=$('catalogClose');
-  if(catalogClose) catalogClose.addEventListener('click',showFunctionMenu);
   // v10.39.0: keep the HTML-defined feature menu order fixed.
   // Ignore any legacy localStorage ordering left by earlier reorder versions.
   menuButtons.forEach((b,i)=>{const n=b.querySelector('.menu-number');if(n)n.textContent=String(i+1).padStart(2,'0');});

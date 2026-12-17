@@ -509,3 +509,30 @@ h4{margin:8px 0 6px;font-size:14px}
 #equipmentGuide .guide-close-btn{display:flex;width:max-content;min-width:100px;min-height:44px;align-items:center;justify-content:center;margin:18px 0 4px;padding:10px 18px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#1d4ed8;font-size:15px;font-weight:700;cursor:pointer}
 #equipmentGuide .guide-detail details[open]>.guide-close-btn{position:static}
 @media(max-width:520px){#equipmentGuide .guide-model-photo{height:112px}#equipmentGuide .guide-model-photo-grid{gap:7px}}
+
+/* v10.55.0: per-category close control, matching inverter guide behavior */
+#materialCatalog .catalog-bottom-actions{display:none!important}
+#materialCatalog .catalog-group-close-wrap{display:flex;justify-content:flex-start;margin:18px 0 4px;padding-top:14px;border-top:1px solid #e2e8f0}
+#materialCatalog .catalog-group-close{display:inline-flex;min-width:110px;min-height:46px;align-items:center;justify-content:center;padding:10px 20px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#1d4ed8;font-size:16px;font-weight:700;cursor:pointer}
+#materialCatalog .catalog-group-close:active{transform:scale(.98)}
+
+/* v10.56.0: show only body/keypad on model screen; enlarge terminal photo in control-terminal guide */
+#equipmentGuide .guide-model-photo-grid-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#equipmentGuide .guide-model-photo-grid-two .guide-model-photo{height:190px}
+#equipmentGuide .control-terminal-photo-panel{margin:14px 0 18px;padding:14px;border:1px solid #d6deea;border-radius:16px;background:#fff}
+#equipmentGuide .control-terminal-photo-title{margin:0 0 10px;font-size:17px;font-weight:800}
+#equipmentGuide .control-terminal-photo-frame{width:100%;min-height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #d6deea;border-radius:12px;background:#f8fafc}
+#equipmentGuide .control-terminal-photo{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
+#equipmentGuide .control-terminal-photo-caption{margin:10px 2px 0;color:#64748b;font-size:13px;line-height:1.55}
+#equipmentGuide .control-terminal-photo:not([src]){display:none}
+@media(max-width:600px){
+ #equipmentGuide .guide-model-photo-grid-two .guide-model-photo{height:160px}
+ #equipmentGuide .control-terminal-photo-panel{padding:10px}
+ #equipmentGuide .control-terminal-photo-frame{min-height:200px}
+ #equipmentGuide .control-terminal-photo{max-height:380px}
+}
+
+/* v10.56.1: reuse only the model's existing registered terminal photo */
+#equipmentGuide .control-terminal-photo-empty{padding:34px 12px;text-align:center;color:#64748b;font-size:14px}
+#equipmentGuide .control-terminal-photo-empty[hidden],
+#equipmentGuide .control-terminal-photo[hidden]{display:none!important}
