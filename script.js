@@ -423,15 +423,32 @@ function initEquipmentGuide(){
         const closeButton=document.createElement('button');
         closeButton.type='button';
         closeButton.className='guide-close-btn';
-        closeButton.textContent='닫기';
-        closeButton.setAttribute('aria-label','이 기능 메뉴 닫기');
+        closeButton.textContent='← 기능 목록으로';
+        closeButton.setAttribute('aria-label','기능 목록으로 돌아가기');
         closeButton.addEventListener('click',()=>{detail.open=false;});
-        detail.appendChild(closeButton);
+        const summary=detail.querySelector(':scope > summary');
+        if(summary) summary.insertAdjacentElement('afterend',closeButton);
+        else detail.prepend(closeButton);
       }
       detail.addEventListener('toggle',()=>{
-        if(!detail.open) return;
-        const model=detail.closest('.guide-detail') || detail.closest('[data-guide-panel]') || guideRoot;
-        model.querySelectorAll('details[open]').forEach(other=>{if(other!==detail) other.open=false;});
+        if(detail.open){
+          const model=detail.closest('.guide-detail') || detail.closest('[data-guide-panel]') || guideRoot;
+          model.querySelectorAll('details[open]').forEach(other=>{if(other!==detail) other.open=false;});
+          if(detail.closest('.guide-detail')){
+            guideRoot.classList.add('guide-function-focus');
+            guideRoot.querySelectorAll('.guide-detail').forEach(card=>{
+              card.classList.toggle('guide-focus-selected',card===detail.closest('.guide-detail'));
+            });
+            guideRoot.querySelectorAll('.guide-detail details').forEach(item=>{
+              item.classList.toggle('guide-focus-open',item===detail);
+            });
+          }
+        }else if(!guideRoot.querySelector('.guide-detail details[open]')){
+          guideRoot.classList.remove('guide-function-focus');
+          guideRoot.querySelectorAll('.guide-focus-selected,.guide-focus-open').forEach(el=>{
+            el.classList.remove('guide-focus-selected','guide-focus-open');
+          });
+        }
       });
     });
   }
@@ -439,6 +456,8 @@ function initEquipmentGuide(){
   const categoryButtons=qsa('[data-guide-category]');
   const categoryPanels=qsa('[data-guide-panel]');
   categoryButtons.forEach(btn=>btn.addEventListener('click',()=>{
+    guideRoot.classList.remove('guide-function-focus');
+    guideRoot.querySelectorAll('.guide-focus-selected,.guide-focus-open').forEach(el=>el.classList.remove('guide-focus-selected','guide-focus-open'));
     closeGuideAccordions();
     categoryButtons.forEach(x=>x.classList.toggle('active',x===btn));
     categoryPanels.forEach(x=>x.classList.toggle('active',x.dataset.guidePanel===btn.dataset.guideCategory));
@@ -455,6 +474,8 @@ function initEquipmentGuide(){
     const modelButtons=Array.from(panel.querySelectorAll('[data-guide-model]'));
     const details=Array.from(panel.querySelectorAll('[data-guide-detail]'));
     modelButtons.forEach(btn=>btn.addEventListener('click',()=>{
+      guideRoot.classList.remove('guide-function-focus');
+      guideRoot.querySelectorAll('.guide-focus-selected,.guide-focus-open').forEach(el=>el.classList.remove('guide-focus-selected','guide-focus-open'));
       closeGuideAccordions();
       modelButtons.forEach(x=>x.classList.toggle('active',x===btn));
       details.forEach(x=>x.classList.toggle('active',x.dataset.guideDetail===btn.dataset.guideModel));
@@ -471,40 +492,7 @@ function initEquipmentGuide(){
     });
   });
 
-  // Model-specific user photos are stored locally in this browser.
-  const terminalPhotoKey='electricalToolboxTerminalPhotos_v1';
-  function readTerminalPhotos(){try{return JSON.parse(localStorage.getItem(terminalPhotoKey)||'{}');}catch(e){return {};}}
-  function renderTerminalPhotos(){
-    const saved=readTerminalPhotos();
-    qsa('[data-terminal-preview]').forEach(box=>{
-      const key=box.dataset.terminalPreview,src=saved[key];
-      box.innerHTML=src?'<img alt="사용자 등록 사진" src="'+src+'">':'<span>사진 미등록</span>';
-    });
-  }
-  qsa('[data-terminal-photo]').forEach(input=>input.addEventListener('change',async()=>{
-    const file=input.files&&input.files[0]; if(!file)return;
-    if(!file.type.startsWith('image/')){alert('이미지 파일만 등록할 수 있습니다.');input.value='';return;}
-    const status=qs('[data-terminal-status="'+input.dataset.terminalPhoto.split('-')[0]+'"]');
-    if(status)status.textContent='사진을 압축하고 저장하고 있습니다...';
-    try{
-      const data=await compressCatalogFile(file);
-      const saved=readTerminalPhotos();saved[input.dataset.terminalPhoto]=data;
-      localStorage.setItem(terminalPhotoKey,JSON.stringify(saved));
-      renderTerminalPhotos();
-      if(status)status.textContent='사진 저장 완료 · 현재 브라우저/기기에 보관됩니다.';
-    }catch(err){
-      console.error(err);
-      if(status)status.textContent='저장 실패: 브라우저 저장공간이 부족할 수 있습니다. 더 작은 사진으로 다시 시도해 주세요.';
-      alert('사진 저장에 실패했습니다. 사진 크기를 줄여 다시 시도해 주세요.');
-    }
-    input.value='';
-  }));
-  qsa('[data-terminal-clear]').forEach(btn=>btn.addEventListener('click',()=>{
-    const saved=readTerminalPhotos();delete saved[btn.dataset.terminalClear];
-    try{localStorage.setItem(terminalPhotoKey,JSON.stringify(saved));renderTerminalPhotos();}
-    catch(e){alert('사진 삭제 상태를 저장하지 못했습니다.');}
-  }));
-  renderTerminalPhotos();
+  // 사용자 사진 등록 기능은 모델별 가이드에서 제거했습니다.
 }
 
 function initTabs(){
@@ -534,11 +522,7 @@ function initTabs(){
     window.scrollTo({top:0,behavior:'smooth'});
   }));
   const catalogClose=$('catalogClose');
-  if(catalogClose) catalogClose.addEventListener('click',()=>{
-    const catalogPanel=$('materialCatalog');
-    const back=catalogPanel?.querySelector('.back-to-menu');
-    if(back) back.click(); else showFunctionMenu();
-  });
+  if(catalogClose) catalogClose.addEventListener('click',showFunctionMenu);
   // v10.39.0: keep the HTML-defined feature menu order fixed.
   // Ignore any legacy localStorage ordering left by earlier reorder versions.
   menuButtons.forEach((b,i)=>{const n=b.querySelector('.menu-number');if(n)n.textContent=String(i+1).padStart(2,'0');});

@@ -478,3 +478,20 @@ h4{margin:8px 0 6px;font-size:14px}
 .catalog-close-btn:active{transform:scale(.96)}
 .tariff-timeband-table th,.tariff-timeband-table td{text-align:center;vertical-align:middle}
 @media(max-width:520px){.catalog-heading-actions{gap:6px}.catalog-close-btn{width:36px;height:36px}}
+
+/* v10.54.0: sticky catalog close control and focused inverter guide view */
+#materialCatalog .catalog-heading{position:sticky;top:6px;z-index:30;background:#fff;padding:10px 0;box-shadow:0 4px 10px rgba(20,35,60,.06)}
+#materialCatalog .catalog-heading-actions{gap:8px}
+#materialCatalog .catalog-close-btn{min-width:76px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap}
+#equipmentGuide.guide-function-focus .guide-category-grid,
+#equipmentGuide.guide-function-focus #guideSearch,
+#equipmentGuide.guide-function-focus .guide-model-grid{display:none!important}
+#equipmentGuide.guide-function-focus .guide-detail:not(.guide-focus-selected){display:none!important}
+#equipmentGuide.guide-function-focus .guide-detail.guide-focus-selected{display:block!important}
+#equipmentGuide.guide-function-focus .guide-detail details:not(.guide-focus-open){display:none!important}
+#equipmentGuide .guide-close-btn{display:inline-flex;align-items:center;justify-content:center;margin:12px 0;padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#1d4ed8;font-weight:700;cursor:pointer}
+#equipmentGuide .guide-detail details[open]>.guide-close-btn{position:sticky;top:8px;z-index:15}
+@media(max-width:600px){#materialCatalog .catalog-heading{top:4px}}
+
+#equipmentGuide [data-guide-panel="inverter"] .guide-model-selector{position:sticky;top:8px;z-index:22;background:#fff}
+#equipmentGuide.guide-function-focus [data-guide-panel="inverter"] .guide-model-selector{display:none!important}
