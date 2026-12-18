@@ -721,3 +721,23 @@ h4{margin:8px 0 6px;font-size:14px}
 .guide-category,.guide-model{min-height:46px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.25}
 .converter-number{font-size:12px!important}
 @media(max-width:600px){.converter-menu-item,.guide-category,.guide-model{min-height:46px;height:auto;font-size:14px}.converter-number,.catalog-group-number,.guide-menu-number,.guide-category-grid .guide-category:before,.guide-model-grid .guide-model:before{font-size:12px}}
+
+/* v10.59.6: guided step-by-step power-saving input */
+.saving-progress-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 7px;font-size:13px}
+.saving-progress-meta span{color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+.saving-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 8px}
+.saving-progress span{height:6px;border-radius:999px;background:#e5e7eb}
+.saving-progress span.active{background:#93c5fd}
+.saving-progress span.current{background:var(--accent)}
+.saving-step{display:none}
+.saving-step.active{display:block}
+.saving-step-actions{display:flex;justify-content:space-between;gap:8px;margin:10px 0 16px}
+.saving-step-actions button{min-width:108px}
+.saving-input-review{border:1px solid var(--line);border-radius:11px;overflow:hidden;margin:10px 0}
+.saving-review-row{display:grid;grid-template-columns:minmax(90px,30%) 1fr;gap:10px;padding:9px 10px;border-bottom:1px solid var(--line);font-size:13px;align-items:start}
+.saving-review-row:last-child{border-bottom:0}
+.saving-review-row span{color:var(--muted)}
+.saving-review-row strong{font-weight:700;overflow-wrap:anywhere}
+#saving .saving-wizard-head{position:relative}
+#saving .saving-step .card{margin-bottom:9px}
+@media(max-width:600px){.saving-review-row{grid-template-columns:1fr;gap:3px}.saving-step-actions button{flex:1}}

@@ -11,15 +11,15 @@
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="전기 실무 Toolbox" name="apple-mobile-web-app-title"/>
 <!-- Chrome / Edge desktop favicon: icon files are stored in the repository root -->
-<link href="./icon-lightning.svg?v=10.59.5" rel="icon" type="image/svg+xml"/>
-<link href="./favicon-32.png?v=10.59.5" rel="icon" sizes="32x32" type="image/png"/>
-<link href="./favicon-16.png?v=10.59.5" rel="icon" sizes="16x16" type="image/png"/>
-<link href="./favicon-32.png?v=10.59.5" rel="shortcut icon" type="image/png"/>
+<link href="./icon-lightning.svg?v=10.59.6" rel="icon" type="image/svg+xml"/>
+<link href="./favicon-32.png?v=10.59.6" rel="icon" sizes="32x32" type="image/png"/>
+<link href="./favicon-16.png?v=10.59.6" rel="icon" sizes="16x16" type="image/png"/>
+<link href="./favicon-32.png?v=10.59.6" rel="shortcut icon" type="image/png"/>
 <!-- iPhone home-screen icon -->
-<link href="./apple-touch-icon.png?v=10.59.5" rel="apple-touch-icon" sizes="180x180"/>
+<link href="./apple-touch-icon.png?v=10.59.6" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
-<link href="./manifest.json?v=10.59.5" rel="manifest"/>
-<link href="style.css?v=10.59.5" rel="stylesheet"/>
+<link href="./manifest.json?v=10.59.6" rel="manifest"/>
+<link href="style.css?v=10.59.6" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -153,61 +153,58 @@
 <div class="result hidden" id="matResult"></div>
 </section>
 <section class="panel" id="saving">
-<div class="card">
-<h2>💡 전력절감</h2>
-<div class="grid">
-<label class="full">계약종별
-            <select id="saveTariff"></select>
-</label>
-<p class="help full">설비별 산정일수와 계절 기준을 개별로 입력합니다.</p>
+<div class="card saving-wizard-head">
+  <h2>💡 전력절감</h2>
+  <div class="saving-progress-meta"><strong id="savingStepTitle">01. 설비 기본정보</strong><span id="savingStepCount">1 / 5 단계</span></div>
+  <div class="saving-progress" id="savingProgress" aria-label="입력 진행 단계"><span class="active"></span><span></span><span></span><span></span><span></span></div>
+  <p class="help" id="savingStepHelp">분석할 설비와 적용할 계약종별을 입력해 주세요.</p>
 </div>
+<div class="saving-step active" data-saving-step="1">
+ <div class="card">
+  <h3>설비 기본정보</h3>
+  <label class="full">계약종별<select id="saveTariff"></select></label>
+  <p class="help">설비별 산정일수와 계절 기준을 개별로 입력합니다.</p>
+  <label class="full eq-name-label">설비명<input id="eqName" placeholder="예: 유량조정조 교반기" type="text"/></label>
+ </div>
 </div>
-<div class="card">
-<h3>설비 입력</h3>
-<label class="full eq-name-label">설비명<input id="eqName" placeholder="예: 유량조정조 교반기" type="text"/></label>
-<div class="compare-grid input-compare">
-<div class="compare-col">
-<h4>기존 조건</h4>
-<label>기존 부하(kW)<input id="oldKw" min="0" placeholder="예: 5.5" step="0.01" type="number"/></label>
-<label>기존 대수<input id="oldCount" min="0" step="1" type="number" value="1"/></label>
-<label>기존 가동시간(분/시간)<input id="oldRunMin" max="60" min="0" step="1" type="number" value="60"/></label>
+<div class="saving-step" data-saving-step="2">
+ <div class="card">
+  <h3>기존 조건 및 변경 조건</h3>
+  <p class="help">현재 운전 조건과 개선 후 변경할 조건을 비교해 입력합니다. 변경하지 않는 항목은 ‘변경 없음’을 유지하세요.</p>
+  <div class="compare-grid input-compare">
+   <div class="compare-col"><h4>기존 조건</h4>
+    <label>기존 부하(kW)<input id="oldKw" min="0" placeholder="예: 5.5" step="0.01" type="number"/></label>
+    <label>기존 대수<input id="oldCount" min="0" step="1" type="number" value="1"/></label>
+    <label>기존 가동시간(분/시간)<input id="oldRunMin" max="60" min="0" step="1" type="number" value="60"/></label>
+   </div>
+   <div class="compare-col"><h4>변경 조건</h4>
+    <label class="field-title">변경 부하(kW) <span class="same-inline"><input checked id="sameKw" type="checkbox"/> 변경 없음</span></label><label id="newKwWrap"><input id="newKw" min="0" placeholder="예: 5.5" step="0.01" type="number"/></label>
+    <label class="field-title">변경 대수 <span class="same-inline"><input checked id="sameCount" type="checkbox"/> 변경 없음</span></label><label id="newCountWrap"><input id="newCount" min="0" step="1" type="number" value="1"/></label>
+    <label class="field-title">변경 가동시간(분/시간) <span class="same-inline"><input checked id="sameRunMin" type="checkbox"/> 변경 없음</span></label><label id="newRunMinWrap"><input id="newRunMin" max="60" min="0" step="1" type="number" value="60"/></label>
+   </div>
+  </div>
+ </div>
 </div>
-<div class="compare-col">
-<h4>변경 조건</h4>
-<label class="field-title">변경 부하(kW) <span class="same-inline"><input checked="" id="sameKw" type="checkbox"/> 변경 없음</span></label>
-<label id="newKwWrap"><input id="newKw" min="0" placeholder="예: 5.5" step="0.01" type="number"/></label>
-<label class="field-title">변경 대수 <span class="same-inline"><input checked="" id="sameCount" type="checkbox"/> 변경 없음</span></label>
-<label id="newCountWrap"><input id="newCount" min="0" step="1" type="number" value="1"/></label>
-<label class="field-title">변경 가동시간(분/시간) <span class="same-inline"><input checked="" id="sameRunMin" type="checkbox"/> 변경 없음</span></label>
-<label id="newRunMinWrap"><input id="newRunMin" max="60" min="0" step="1" type="number" value="60"/></label>
+<div class="saving-step" data-saving-step="3">
+ <div class="card"><h3>가동시간 선택</h3><p class="help">계절별로 실제 가동하는 시간대를 선택하세요. 선택하지 않은 경우 기존 계산 방식에 따라 24시간 운전으로 산정됩니다.</p><div class="time-selectors" id="timeSelectors"></div></div>
 </div>
+<div class="saving-step" data-saving-step="4">
+ <div class="card"><h3>산정기간 및 개선 내용</h3>
+  <div class="period-box"><label class="checkline"><input checked id="eqAllYear" type="checkbox"/> 연중운전(365일)</label>
+   <div class="grid hidden" id="eqPeriodCustom"><label>산정일수<input id="eqCalcDays" min="1" step="1" type="number" value="90"/></label><label>계절 기준<select id="eqSeason"><option selected value="springAutumn">봄·가을철 (150일)</option><option value="summer">여름철 (90일)</option><option value="springSummerAutumn">봄·여름·가을철 (245일)</option><option value="winter">겨울철 (120일)</option></select></label></div>
+  </div>
+  <label class="full note-label">개선 내용 및 비고<input id="eqNote" placeholder="예: 인버터 제어(60Hz→45Hz), LED 교체, 대수 조정(4→3대)" type="text"/></label>
+ </div>
 </div>
-<div class="period-box">
-<label class="checkline"><input checked="" id="eqAllYear" type="checkbox"/> 연중운전(365일)</label>
-<div class="grid hidden" id="eqPeriodCustom">
-<label>산정일수<input id="eqCalcDays" min="1" step="1" type="number" value="90"/></label>
-<label>계절 기준
-              <select id="eqSeason">
-<option selected="" value="springAutumn">봄·가을철 (150일)</option>
-<option value="summer">여름철 (90일)</option>
-<option value="springSummerAutumn">봄·여름·가을철 (245일)</option>
-<option value="winter">겨울철 (120일)</option>
-</select>
-</label>
+<div class="saving-step" data-saving-step="5">
+ <div class="card"><h3>입력 내용 확인</h3><p class="help">입력한 조건을 확인한 후 설비를 등록하세요. 여러 설비를 차례로 추가할 수 있습니다.</p><div id="savingInputReview" class="saving-input-review"></div>
+  <div class="actions"><button class="primary" id="addEquip">설비 추가</button><button class="secondary" id="clearEquipInput">현재 설비 입력 초기화</button></div>
+ </div>
+ <div class="card hidden" id="equipmentList"></div>
+ <div class="card"><h3>검토 결과</h3><p class="help">설비 등록을 완료한 뒤 전력절감 검토 결과를 산출하세요.</p><div class="actions"><button class="primary" id="calcSaving">전력절감 검토 결과 산출</button><button class="secondary" id="resetSaving">전체 초기화</button></div></div>
+ <div class="result hidden" id="savingResult"></div>
 </div>
-</div>
-<label class="full note-label">비고
-          <input id="eqNote" placeholder="예: 인버터 제어(60Hz→45Hz), LED 교체, 대수 조정(4→3대)" type="text"/>
-</label>
-</div>
-<div class="card">
-<h3>가동시간 선택</h3>
-<div class="time-selectors" id="timeSelectors"></div>
-<div class="actions"><button class="primary" id="addEquip">설비 추가</button><button class="secondary" id="clearEquipInput">입력 초기화</button></div>
-</div>
-<div class="card hidden" id="equipmentList"></div>
-<div class="actions"><button class="primary" id="calcSaving">전력절감 검토 결과 산출</button><button class="secondary" id="resetSaving">전체 초기화</button></div>
-<div class="result hidden" id="savingResult"></div>
+<div class="saving-step-actions"><button class="secondary" id="savingPrev" type="button" disabled>이전</button><button class="primary" id="savingNext" type="button">다음 단계</button></div>
 </section>
 <section class="panel" id="materialIndividual">
 <div class="card">
@@ -635,7 +632,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="database.js?v=10.53.4"></script>
-<script src="script.js?v=10.59.5"></script>
+<script src="script.js?v=10.59.6"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {

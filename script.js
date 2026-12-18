@@ -715,8 +715,10 @@ function recommendMaterial(){
     const fit=CONDUIT_ACCESSORIES[conduitType].fittings(conduitSize);
     const checks=coordinationRows(ib,at,iz);
     const coordOk=checks.every(x=>x.ok);
+    const totalCorrection=cable.data.tempFactor*cable.data.groupFactor;
+    const correctedAmpacityRow=Math.abs(totalCorrection-1)<1e-9?'':`<tr><th>보정 후 허용전류 Iz</th><td>${num(iz,1)}A</td></tr>`;
     $('matResult').innerHTML=`<div class="card"><h3>KEC 기준 자재 선정 결과</h3><div class="actions"><button class="secondary" onclick="copyElementText('matResult')">결과 복사</button></div>
-      <div class="table-wrap"><table class="report-table"><tbody><tr><th>전원 방식</th><td>${phase==='three'?'삼상 380V':'단상 220V'}</td></tr><tr><th>부하용량</th><td>${num(kw,2)}kW${motor?' (모터 부하)':''}</td></tr><tr><th>설계전류 Ib</th><td>${num(ib,2)}A</td></tr><tr><th>차단기 후보 In</th><td>${at}A (표준 정격 후보)</td></tr><tr><th>케이블</th><td>${cableType} ${phase==='three'?'4C':'3C'} × ${cable.sq}SQ</td></tr><tr><th>부하도체 수</th><td>${loaded}개 (${phase==='three'?'삼상 3상선':'단상 L·N 2선'} 기준, 보호도체 PE는 부하도체 수에서 제외)</td></tr><tr><th>기준 허용전류</th><td>${num(cable.data.base,1)}A</td></tr><tr><th>적용 허용전류표</th><td>${cable.data.tableSource}</td></tr><tr><th>보정 후 허용전류 Iz</th><td>${num(iz,1)}A</td></tr><tr><th>공사방법</th><td>${KEC_METHOD_NAMES[method]}</td></tr><tr><th>온도 / 집합 보정</th><td>${temp}℃ / ${num(group,2)}</td></tr><tr><th>압착단자 참고</th><td>${terminalRecommendation(cable.sq)} (기기 단자 치수 확인 필수)</td></tr><tr><th>단자대 참고</th><td>${at<=30?'30A':at<=60?'60A':at<=100?'100A':at<=200?'200A':'제조사 정격 확인'} / ${phase==='three'?'4P':'2P'} (제조사 정격 확인)</td></tr><tr><th>전선관 참고</th><td>${conduitType}${conduitSize} · ${fit.connector}, ${fit.insert}, ${fit.saddle}</td></tr></tbody></table></div>
+      <div class="table-wrap"><table class="report-table"><tbody><tr><th>전원 방식</th><td>${phase==='three'?'삼상 380V':'단상 220V'}</td></tr><tr><th>부하용량</th><td>${num(kw,2)}kW${motor?' (모터 부하)':''}</td></tr><tr><th>설계전류 Ib</th><td>${num(ib,2)}A</td></tr><tr><th>차단기 후보 In</th><td>${at}A (표준 정격 후보)</td></tr><tr><th>케이블</th><td>${cableType} ${phase==='three'?'4C':'3C'} × ${cable.sq}SQ</td></tr><tr><th>부하도체 수</th><td>${loaded}개 (${phase==='three'?'삼상 3상선':'단상 L·N 2선'} 기준, 보호도체 PE는 부하도체 수에서 제외)</td></tr><tr><th>기준 허용전류</th><td>${num(cable.data.base,1)}A</td></tr><tr><th>적용 허용전류표</th><td>${cable.data.tableSource}</td></tr>${correctedAmpacityRow}<tr><th>공사방법</th><td>${KEC_METHOD_NAMES[method]}</td></tr><tr><th>온도 / 집합 보정</th><td>${temp}℃ / ${num(group,2)}</td></tr><tr><th>압착단자 참고</th><td>${terminalRecommendation(cable.sq)} (기기 단자 치수 확인 필수)</td></tr><tr><th>단자대 참고</th><td>${at<=30?'30A':at<=60?'60A':at<=100?'100A':at<=200?'200A':'제조사 정격 확인'} / ${phase==='three'?'4P':'2P'} (제조사 정격 확인)</td></tr><tr><th>전선관 참고</th><td>${conduitType}${conduitSize} · ${fit.connector}, ${fit.insert}, ${fit.saddle}</td></tr></tbody></table></div>
       <div class="basis"><b>KEC 212.4.1 기본조건 Ib ≤ In ≤ Iz: ${coordOk?'충족':'미충족'}</b><br>${checks.map(c=>`${c.label}: ${c.ok?'충족':'미충족'} (${c.detail})`).join('<br>')}<br><br>본 결과는 Cu XLPE 90℃, ${loaded}개 부하도체(${phase==='three'?'삼상':'단상'}), 선택 공사방법 및 입력 보정조건에 따른 후보입니다. 적용 기준표: ${cable.data.tableSource}. I₂ ≤ 1.45Iz, 단락보호, 차단용량, 전압강하, 기동전류, 실제 케이블 심수·단자온도 및 제조사 형번은 별도 검토해야 합니다. 모터는 실제 설계전류와 기동·보호 방식에 따라 재검토하세요.</div>
       <div class="basis">압착단자·단자대·전선관 부속의 세부 치수와 정격은 KEC가 일괄 지정하지 않습니다. 해당 항목은 케이블 단면적과 기기 단자 치수, 제품 제조사 카탈로그 및 관련 제품규격으로 최종 확인합니다.</div></div>`;
     $('matResult').classList.remove('hidden');
@@ -960,8 +962,42 @@ function initSaving(){
   $('addEquip').addEventListener('click', addEquipment);
   $('clearEquipInput').addEventListener('click', clearEquipmentInput);
   $('calcSaving').addEventListener('click', renderSavingReport);
-  $('resetSaving').addEventListener('click', ()=>{equipmentItems=[]; renderEquipmentList(); $('savingResult').classList.add('hidden'); clearEquipmentInput();});
+  $('resetSaving').addEventListener('click', ()=>{equipmentItems=[]; renderEquipmentList(); $('savingResult').classList.add('hidden'); clearEquipmentInput(); setSavingStep(1);});
   syncSameInputs(); syncPeriodMode();
+  $('savingPrev').addEventListener('click', ()=>setSavingStep(savingStep-1));
+  $('savingNext').addEventListener('click', ()=>{if(validateSavingStep(savingStep)) setSavingStep(savingStep+1);});
+  setSavingStep(1);
+}
+let savingStep=1;
+const savingStepInfo=[
+  ['01. 설비 기본정보','분석할 설비와 적용할 계약종별을 입력해 주세요.'],
+  ['02. 기존·변경 조건','현재 조건과 개선 후 변경할 부하·대수·시간을 비교해 입력하세요.'],
+  ['03. 가동시간 선택','계절별 실제 가동 시간대를 선택하세요.'],
+  ['04. 산정기간 및 개선 내용','운전 기간과 개선 내용을 입력하세요.'],
+  ['05. 입력 내용 확인','입력값을 확인하고 설비를 등록한 뒤 절감 결과를 산출하세요.']
+];
+function setSavingStep(step){
+  savingStep=Math.max(1,Math.min(5,step));
+  document.querySelectorAll('[data-saving-step]').forEach(el=>el.classList.toggle('active',Number(el.dataset.savingStep)===savingStep));
+  $('savingStepTitle').textContent=savingStepInfo[savingStep-1][0];
+  $('savingStepHelp').textContent=savingStepInfo[savingStep-1][1];
+  $('savingStepCount').textContent=`${savingStep} / 5 단계`;
+  [...$('savingProgress').children].forEach((el,i)=>{el.classList.toggle('active',i<savingStep);el.classList.toggle('current',i===savingStep-1)});
+  $('savingPrev').disabled=savingStep===1;
+  $('savingNext').classList.toggle('hidden',savingStep===5);
+  $('savingNext').textContent=savingStep===4?'입력 내용 확인':'다음 단계';
+  if(savingStep===5) renderSavingInputReview();
+}
+function validateSavingStep(step){
+  if(step===1){if(!$('saveTariff').value) return alert('계약종별을 선택하세요.'),false; return true;}
+  if(step===2){syncSameInputs(); if(!(Number($('oldKw').value)>0)) return alert('기존 부하(kW)를 입력하세요.'),false; if(!(Number($('oldCount').value)>0)) return alert('기존 대수를 입력하세요.'),false; if(!$('sameKw').checked&&!(Number($('newKw').value)>0)) return alert('변경 부하(kW)를 입력하거나 변경 없음으로 선택하세요.'),false; if(!$('sameCount').checked&&!(Number($('newCount').value)>0)) return alert('변경 대수를 입력하거나 변경 없음으로 선택하세요.'),false; return true;}
+  return true;
+}
+function renderSavingInputReview(){
+  syncSameInputs(); syncSameTimes();
+  const name=$('eqName').value.trim()||'설비';
+  const rows=[['설비명',name],['계약종별',$('saveTariff').selectedOptions[0]?.textContent||'-'],['기존 조건',`${$('oldKw').value||0}kW × ${$('oldCount').value||1}대, ${$('oldRunMin').value||0}분/시간`],['변경 조건',`${$('newKw').value||0}kW × ${$('newCount').value||1}대, ${$('newRunMin').value||0}분/시간`],['가동시간','봄·가을/여름 및 겨울철 시간대 입력값 적용'],['산정기간',$('eqAllYear').checked?'연중운전 365일':`${$('eqCalcDays').value}일 · ${$('eqSeason').selectedOptions[0]?.textContent||''}`],['개선 내용',$('eqNote').value.trim()||'미입력']];
+  $('savingInputReview').innerHTML=rows.map(([k,v])=>`<div class="saving-review-row"><span>${k}</span><strong>${esc(String(v))}</strong></div>`).join('');
 }
 function syncSameInputs(){
   if($('sameKw').checked){$('newKw').value=$('oldKw').value; $('newKwWrap').classList.add('hidden');} else {$('newKwWrap').classList.remove('hidden');}
@@ -1016,7 +1052,7 @@ function addEquipment(){
   if(!item.oldKw||item.oldKw<=0) return alert('기존 부하를 입력하세요.');
   if(!item.newKw||item.newKw<=0) return alert('변경 부하를 입력하세요.');
   if(!item.oldCount||item.oldCount<=0||!item.newCount||item.newCount<=0) return alert('대수를 입력하세요.');
-  equipmentItems.push(item); renderEquipmentList(); clearEquipmentInput();
+  equipmentItems.push(item); renderEquipmentList(); clearEquipmentInput(); setSavingStep(1);
 }
 function clearEquipmentInput(){ $('eqName').value=''; $('oldKw').value=''; $('newKw').value=''; $('oldCount').value='1'; $('newCount').value='1'; $('oldRunMin').value='60'; $('newRunMin').value='60'; $('sameKw').checked=true; $('sameCount').checked=true; $('sameRunMin').checked=true; $('sameTimeNonWinter').checked=true; $('sameTimeWinter').checked=true; $('eqAllYear').checked=true; $('eqCalcDays').value='90'; $('eqSeason').value='springAutumn'; if($('eqNote')) $('eqNote').value=''; ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>timeRanges[k]=[]); renderTimeSelectors(); syncSameInputs(); syncPeriodMode(); }
 function renderEquipmentList(){
