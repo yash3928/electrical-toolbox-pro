@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electric-toolbox-pwa-v10.58.1';
+const CACHE_NAME = 'electric-toolbox-pwa-v10.58.4';
 const APP_ASSETS = [
   './',
   './index.html',

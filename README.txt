@@ -206,3 +206,9 @@ v10.52.2 hotfix: Added the missing qs(selector) DOM helper used by equipment-gui
 
 [v10.53.3]
 - EOCR '보호기능 및 옵션 확인' 메뉴 삭제 및 나머지 메뉴 순번 재정렬.
+
+[v10.58.4 EOCR DMPi 표시부 외관 사진]
+- EOCR DMPi 상세 가이드 제목 아래에 분리형 표시부 외관 사진 추가.
+- 표시부가 중심에 보이도록 사진 영역을 가로형으로 크롭 표시.
+- 기존 EOCR 메뉴, 잠금 안내(0번), 데이터 및 계산 기능은 변경하지 않음.
+- 사진은 외부 이미지 주소를 사용하므로 인터넷 연결이 필요함.
