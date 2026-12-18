@@ -685,48 +685,39 @@ function isSqInTerminalBlockRange(block,sq){
 function recommendMaterial(){
   try{
     const phase=$('matPhase').value, motor=$('matInputMode').value==='motor';
-    const kw = motor ? Number($('matMotor').value) : Number($('matKw').value);
-    if(!kw||kw<=0) throw new Error('부하용량을 입력하세요.');
-    const pf=Number($('matPf').value)||0.9, eff=motor?(Number($('matEff').value)||0.85):1;
-    const v = phase==='three'?380:220;
-    const ib = phase==='three' ? (kw*1000/(Math.sqrt(3)*v*pf*eff)) : (kw*1000/(v*pf*eff));
-    const demand = motor ? ib*1.25 : ib;
-    const at = pickBreaker(demand); const frame=pickFrame(at); const cable=pickCable(at);
-    const loc=LOCATION_RULES[$('matLocation').value]; const conduitType=loc.conduitType; const conduitSize=cable.sq<=4?22:cable.sq<=10?28:cable.sq<=25?36:cable.sq<=50?42:54;
+    const kw=motor?Number($('matMotor').value):Number($('matKw').value);
+    if(!(kw>0)) throw new Error('부하용량을 입력하세요.');
+    if(phase!=='three') throw new Error('현재 내장 KEC 허용전류표는 3개 부하도체 조건만 검증되어 있습니다. 단상 2개 부하도체 표를 적용하기 전까지 단상 케이블 자동 선정은 제공하지 않습니다.');
+    const pf=Number($('matPf').value), eff=motor?Number($('matEff').value):1;
+    if(!(pf>0&&pf<=1&&eff>0&&eff<=1)) throw new Error('역률과 효율은 0 초과 1 이하로 입력하세요.');
+    const v=phase==='three'?380:220;
+    const ib=phase==='three'?(kw*1000/(Math.sqrt(3)*v*pf*eff)):(kw*1000/(v*pf*eff));
+    const method=$('matKecMethod')?.value||'B2', temp=Number($('matKecTemp')?.value||30), group=Number($('matKecGroup')?.value||1);
+    const cableType=$('matCableType')?.value||'CV';
+    const at=BREAKER_RATINGS.slice().sort((a,b)=>a-b).find(a=>a>=ib);
+    if(!at) throw new Error('입력 전류에 대응하는 등록 차단기 정격이 없습니다.');
+    const candidates=IND_CABLE_SIZES.map(sq=>({sq,data:getKecAmpacity(cableType,sq,method,temp,group,Number($('matKecSoilFactor')?.value||1),3)})).filter(x=>x.data.ok&&x.data.iz>=at);
+    if(!candidates.length) throw new Error('선택한 KEC 조건에서 차단기 정격 이상을 만족하는 케이블 기준값이 없습니다. 공사방법·온도·집합 조건 또는 케이블 굵기를 재검토하세요.');
+    const cable=candidates[0], iz=cable.data.iz;
+    const loc=LOCATION_RULES[$('matLocation').value], conduitType=loc.conduitType;
+    const conduitSize=cable.sq<=4?22:cable.sq<=10?28:cable.sq<=25?36:cable.sq<=50?42:54;
     const fit=CONDUIT_ACCESSORIES[conduitType].fittings(conduitSize);
-    const motorBreakerNotice = motor ? `<div class="basis"><b>※ 모터 차단기 선정 안내</b><br>본 프로그램의 차단기 선정은 <b>KEC 기준(IB ≤ In ≤ Iz)</b>에 따른 최소 선정값입니다.<br>모터는 기동 시 높은 기동전류가 발생하므로, 실제 현장에서는 기동방식(직입기동, Y-△기동, 인버터 등), 부하 특성 및 제조사 권장사항을 고려하여 더 큰 용량의 차단기를 적용할 수 있습니다.<br><b>모터 과부하 보호는 EOCR 또는 열동계전기를 모터 명판전류 기준으로 설정하여 운용하시기 바랍니다.</b></div>` : '';
-    $('matResult').innerHTML = `<div class="card"><h3>결과</h3><div class="actions"><button class="secondary" onclick="copyElementText('matResult')">결과 복사</button></div><div class="table-wrap"><table class="report-table"><tbody><tr><th>전원 방식</th><td>${phase==='three'?'삼상 380V':'단상 220V'}</td></tr><tr><th>부하용량</th><td>${num(kw,2)}kW${motor?` (${(MOTOR_SIZES.find(m=>Number(m.kw)===kw)||{}).hp||''}HP)`:''}</td></tr><tr><th>설계전류</th><td>${num(ib,2)}A</td></tr></tbody></table></div><h4>추천 자재</h4><div class="table-wrap"><table class="report-table"><tbody><tr><th>MCCB</th><td>${phase==='three'?'3P':'2P'} ${frame}AF / ${at}AT</td></tr><tr><th>ELB</th><td>${phase==='three'?'3P':'2P'} ${frame}AF / ${at}AT</td></tr><tr><th>감도전류</th><td>일반 회로 30mA 권장<br>인버터·UPS 등 누설전류가 큰 설비는 현장 기준에 따라 100~200mA 적용 검토</td></tr><tr><th>케이블</th><td>CV ${phase==='three'?'4C':'3C'} × ${cable.sq}SQ</td></tr><tr><th>도체 구성</th><td>${phase==='three'?'R / S / T / PE':'L / N / PE'}</td></tr><tr><th>압착단자</th><td>${terminalRecommendation(cable.sq)}</td></tr><tr><th>단자대</th><td>${at<=30?'30A':at<=60?'60A':at<=100?'100A':at<=200?'200A':'제조사 확인'} ${phase==='three'?'4P':'2P'}</td></tr><tr><th>전선관</th><td>${conduitType}${conduitSize}</td></tr><tr><th>부속</th><td>${fit.connector}, ${fit.insert}, ${fit.saddle}</td></tr><tr><th>홀커터</th><td>${HOLE_CUTTERS[conduitSize]}<br><span class="small">커넥터 체결용 권장 규격</span></td></tr></tbody></table></div><h4>KEC 검토</h4><div class="table-wrap"><table class="report-table"><thead><tr><th>기호</th><th>의미</th><th>값</th></tr></thead><tbody><tr><td>IB</td><td>설계전류</td><td class="right">${num(ib,2)}A</td></tr><tr><td>In</td><td>차단기 정격전류</td><td class="right">${at}A</td></tr><tr><td>Iz</td><td>전선 허용전류</td><td class="right">${cable.iz}A</td></tr></tbody></table></div><div class="basis">KEC 검토: IB ≤ In ≤ Iz 조건 ${ib<=at&&at<=cable.iz?'만족':'확인 필요'}. 실제 현장 적용 전 포설방법, 주위온도, 집합보정, 전압강하, 단락전류를 확인하세요.</div>${motorBreakerNotice}</div>`;
+    const checks=coordinationRows(ib,at,iz);
+    const coordOk=checks.every(x=>x.ok);
+    $('matResult').innerHTML=`<div class="card"><h3>KEC 기준 자재 선정 결과</h3><div class="actions"><button class="secondary" onclick="copyElementText('matResult')">결과 복사</button></div>
+      <div class="table-wrap"><table class="report-table"><tbody><tr><th>전원 방식</th><td>${phase==='three'?'삼상 380V':'단상 220V'}</td></tr><tr><th>부하용량</th><td>${num(kw,2)}kW${motor?' (모터 부하)':''}</td></tr><tr><th>설계전류 Ib</th><td>${num(ib,2)}A</td></tr><tr><th>차단기 후보 In</th><td>${at}A (표준 정격 후보)</td></tr><tr><th>케이블</th><td>${cableType} ${phase==='three'?'4C':'3C'} × ${cable.sq}SQ</td></tr><tr><th>기준 허용전류</th><td>${num(cable.data.base,1)}A</td></tr><tr><th>보정 후 허용전류 Iz</th><td>${num(iz,1)}A</td></tr><tr><th>공사방법</th><td>${KEC_METHOD_NAMES[method]}</td></tr><tr><th>온도 / 집합 보정</th><td>${temp}℃ / ${num(group,2)}</td></tr><tr><th>압착단자 참고</th><td>${terminalRecommendation(cable.sq)} (기기 단자 치수 확인 필수)</td></tr><tr><th>단자대 참고</th><td>${at<=30?'30A':at<=60?'60A':at<=100?'100A':at<=200?'200A':'제조사 정격 확인'} / ${phase==='three'?'4P':'2P'} (제조사 정격 확인)</td></tr><tr><th>전선관 참고</th><td>${conduitType}${conduitSize} · ${fit.connector}, ${fit.insert}, ${fit.saddle}</td></tr></tbody></table></div>
+      <div class="basis"><b>KEC 212.4.1 기본조건 Ib ≤ In ≤ Iz: ${coordOk?'충족':'미충족'}</b><br>${checks.map(c=>`${c.label}: ${c.ok?'충족':'미충족'} (${c.detail})`).join('<br>')}<br><br>본 결과는 Cu XLPE 90℃, 3개 부하도체, 선택 공사방법 및 입력 보정조건에 따른 후보입니다. I₂ ≤ 1.45Iz, 단락보호, 차단용량, 전압강하, 기동전류, 실제 케이블 심수·단자온도 및 제조사 형번은 별도 검토해야 합니다. 모터는 실제 설계전류와 기동·보호 방식에 따라 재검토하세요.</div>
+      <div class="basis">압착단자·단자대·전선관 부속의 세부 치수와 정격은 KEC가 일괄 지정하지 않습니다. 해당 항목은 케이블 단면적과 기기 단자 치수, 제품 제조사 카탈로그 및 관련 제품규격으로 최종 확인합니다.</div></div>`;
     $('matResult').classList.remove('hidden');
   }catch(e){alert(e.message)}
 }
-
-
-
-// ===== KEC ampacity reference dataset and coordination =====
-// Cu conductor, XLPE 90°C, one circuit, 3 loaded conductors; air 30°C / soil 20°C.
-// Reference transcription from KEC Handbook Appendix 230-1 / KS C IEC 60364-5-52 Annex B.
-const KEC_AMPACITY_90C_CU_3LOADED = {"1.5":{"A1":17,"A2":16.5,"B1":20,"B2":19.5,"C":22,"D1":22,"D2":23,"E":23,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"2.5":{"A1":23,"A2":22,"B1":28,"B2":26,"C":30,"D1":28,"D2":30,"E":32,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"4":{"A1":31,"A2":30,"B1":37,"B2":35,"C":40,"D1":36,"D2":39,"E":42,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"6":{"A1":40,"A2":38,"B1":48,"B2":44,"C":52,"D1":44,"D2":49,"E":54,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"10":{"A1":54,"A2":51,"B1":66,"B2":60,"C":71,"D1":58,"D2":65,"E":75,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"16":{"A1":73,"A2":68,"B1":88,"B2":80,"C":96,"D1":75,"D2":84,"E":100,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"25":{"A1":95,"A2":89,"B1":117,"B2":105,"C":119,"D1":96,"D2":107,"E":127,"F_TRI":135,"F_FLAT":141,"G_H":182,"G_V":161},"35":{"A1":117,"A2":109,"B1":144,"B2":128,"C":147,"D1":115,"D2":129,"E":158,"F_TRI":169,"F_FLAT":176,"G_H":226,"G_V":201},"50":{"A1":141,"A2":130,"B1":175,"B2":154,"C":179,"D1":135,"D2":153,"E":192,"F_TRI":207,"F_FLAT":216,"G_H":275,"G_V":246},"70":{"A1":179,"A2":164,"B1":222,"B2":194,"C":229,"D1":167,"D2":188,"E":246,"F_TRI":268,"F_FLAT":279,"G_H":353,"G_V":318},"95":{"A1":216,"A2":197,"B1":269,"B2":233,"C":278,"D1":197,"D2":226,"E":298,"F_TRI":328,"F_FLAT":342,"G_H":430,"G_V":389},"120":{"A1":249,"A2":227,"B1":312,"B2":268,"C":322,"D1":223,"D2":257,"E":346,"F_TRI":383,"F_FLAT":400,"G_H":500,"G_V":454},"150":{"A1":285,"A2":259,"B1":342,"B2":300,"C":371,"D1":251,"D2":287,"E":399,"F_TRI":444,"F_FLAT":464,"G_H":577,"G_V":527},"185":{"A1":324,"A2":295,"B1":384,"B2":340,"C":424,"D1":281,"D2":324,"E":456,"F_TRI":510,"F_FLAT":533,"G_H":661,"G_V":605},"240":{"A1":380,"A2":346,"B1":450,"B2":398,"C":500,"D1":324,"D2":375,"E":538,"F_TRI":607,"F_FLAT":634,"G_H":781,"G_V":719},"300":{"A1":435,"A2":396,"B1":514,"B2":455,"C":576,"D1":365,"D2":419,"E":621,"F_TRI":703,"F_FLAT":736,"G_H":902,"G_V":833},"400":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":823,"F_FLAT":868,"G_H":1085,"G_V":1008},"500":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":946,"F_FLAT":998,"G_H":1253,"G_V":1169},"630":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":1088,"F_FLAT":1151,"G_H":1454,"G_V":1362}};
-// PVC 70°C / Cu / 3 loaded conductors / reference method B2 / 30°C air.
-// Reference: KS C IEC 60364-5-52 Annex B, Table B.52.4.
-const IEC_PVC_70C_CU_3LOADED_B2 = {"1.5":15,"2.5":20,"4":27,"6":34,"10":46,"16":62,"25":80,"35":99,"50":118,"70":149,"95":179,"120":206,"150":225,"185":255,"240":297,"300":339};
-const CABLE_TYPE_OPTIONS = [
-  {value:"CV",label:"CV (XLPE 90℃)",family:"XLPE",note:"구리 XLPE 절연, B2 기준표"},
-  {value:"FCV",label:"F-CV (XLPE 90℃)",family:"XLPE",note:"난연 CV 계열, 실제 제품 규격 확인"},
-  {value:"TFRCV",label:"TFR-CV (XLPE 90℃)",family:"XLPE",note:"트레이용 난연 CV 계열, 실제 제품 규격 확인"},
-  {value:"IV",label:"IV (PVC 70℃)",family:"PVC",note:"구리 PVC 절연, B2 기준표"}
-];
 function cableTypeInfo(type){return CABLE_TYPE_OPTIONS.find(x=>x.value===type)||CABLE_TYPE_OPTIONS[0];}
 function cableAmpacity(sq,type){
-  const info=cableTypeInfo(type), key=String(Number(sq));
-  if(info.family==="XLPE"){
-    const value=KEC_AMPACITY_90C_CU_3LOADED[key]?.B2;
-    return Number(value)>0?{ok:true,iz:Number(value),insulation:"XLPE 90℃",typeInfo:info}: {ok:false,reason:"선택 굵기에 대한 XLPE 기준표 값이 없습니다.",typeInfo:info};
-  }
-  if(info.family==="PVC"){
-    const value=IEC_PVC_70C_CU_3LOADED_B2[key];
-    return Number(value)>0?{ok:true,iz:Number(value),insulation:"PVC 70℃",typeInfo:info}: {ok:false,reason:"PVC 70℃ 기준표에 해당 굵기가 없습니다.",typeInfo:info};
-  }
-  return {ok:false,reason:info.note+" 자동 허용전류를 임의 산정하지 않습니다.",typeInfo:info};
+  // 공통 호출부(전압강하·차단기·케이블 화면)도 KEC/KS C IEC 기준표로 통일.
+  // 공사방법 B2, 기중 30℃, 집합 보정 1.0, Cu XLPE 90℃, 3개 부하도체의 기준 조건.
+  const info=cableTypeInfo(type);
+  const data=getKecAmpacity(type,Number(sq),'B2',30,1,1,3);
+  return data.ok?{...data,insulation:'XLPE 90℃',typeInfo:info}:{...data,typeInfo:info};
 }
 
 const KEC_METHOD_NAMES={A1:'A1 단열벽 전선관·단심',A2:'A2 단열벽 전선관·다심',B1:'B1 일반 벽체 전선관·단심',B2:'B2 일반 벽체 전선관·다심',C:'C 벽면 직접 고정',D1:'D1 지중 관로',D2:'D2 직접 매설',E:'E 기중·다심',F_TRI:'F 삼각 밀착',F_FLAT:'F 평면 밀착',G_H:'G 수평 이격',G_V:'G 수직 이격'};
@@ -816,6 +807,7 @@ function initIndividualMaterial(){
   $('breakerCableSq').addEventListener('change',recommendIndividualBreakerRating);
 
   $('indBreakerLoad').addEventListener('input',recommendIndividualBreakerRating);
+  ['breakerKecMethod','breakerKecTemp','breakerKecGroup','breakerKecSoilFactor'].forEach(id=>$(id)?.addEventListener('change',recommendIndividualBreakerRating));
 
 
   $('indBreakerPole').addEventListener('change',showIndividualBreaker);
@@ -829,6 +821,7 @@ function initIndividualMaterial(){
   populateIndividualCableSizes();
   $('indCableType').addEventListener('change',()=>{populateIndividualCableSizes();showIndividualCable();});
   $('indCableSq').addEventListener('change',showIndividualCable);
+  ['indCableMethod','indCableTemp','indCableGroup','indCableSoilFactor'].forEach(id=>$(id)?.addEventListener('change',showIndividualCable));
   $('indBreakerResult').innerHTML='<div class="basis">부하전류와 전선 굵기를 입력하면 차단기 정격을 검토합니다.</div>';
   showIndividualCable();
 }
@@ -844,21 +837,21 @@ function syncIndividualBreakerAT(){
 function recommendIndividualBreakerRating(){
  const load=Number($('indBreakerLoad').value), ct=$('breakerCableType').value, sq=Number($('breakerCableSq').value);
  if(!(load>0)){ $('indBreakerResult').innerHTML='<div class="basis">부하전류와 전선 굵기를 입력하세요.</div>'; return; }
- const amp=cableAmpacity(sq,ct);
+ const amp=getKecAmpacity(ct,sq,$('breakerKecMethod')?.value||'B2',Number($('breakerKecTemp')?.value||30),Number($('breakerKecGroup')?.value||1),Number($('breakerKecSoilFactor')?.value||1),3);
  if(!amp.ok){ $('indBreakerResult').innerHTML=`<div class="basis">허용전류 자동 확인 불가: ${esc(amp.reason)}</div>`; return; }
  const iz=amp.iz, at=BREAKER_RATINGS.slice().sort((x,y)=>x-y).find(x=>x>=load && x<=iz);
  if(!at){ $('indBreakerResult').innerHTML=`<div class="basis"><strong>적정 정격 후보 없음</strong><br>Ib ${num(load,1)}A / Iz ${num(iz,1)}A. Ib ≤ In ≤ Iz를 만족하는 등록 정격이 없습니다. 전선 굵기 및 설계조건을 재검토하세요.</div>`; return; }
  $('indBreakerAT').value=String(at); showIndividualBreaker();
 }
 function showIndividualBreaker(){
- const load=Number($('indBreakerLoad').value), ct=$('breakerCableType').value, sq=Number($('breakerCableSq').value), amp=cableAmpacity(sq,ct);
+ const load=Number($('indBreakerLoad').value), ct=$('breakerCableType').value, sq=Number($('breakerCableSq').value), amp=getKecAmpacity(ct,sq,$('breakerKecMethod')?.value||'B2',Number($('breakerKecTemp')?.value||30),Number($('breakerKecGroup')?.value||1),Number($('breakerKecSoilFactor')?.value||1),3);
  if(!(load>0)||!amp.ok) return;
  const at=Number($('indBreakerAT').value), iz=amp.iz, pole=$('indBreakerPole').value, type=$('indBreakerType').value;
- const family=at<=250?'Metasol MCCB/ELCB':'Susol MCCB';
+ const family='LS ELECTRIC 제품 계열·AF·AT·극수·차단용량은 공식 제품 선정표 확인 필요';
  $('indBreakerResult').innerHTML=`<div class="card" id="indBreakerReport"><h4>LS ELECTRIC 차단기 선정 및 보호협조 검토</h4>
  <div class="metric-grid"><div class="metric"><span>추천 정격 In</span><strong>${at}AT</strong></div><div class="metric"><span>케이블 허용전류 Iz</span><strong>${num(iz,1)}A</strong></div></div>
  <table class="report-table"><tbody><tr><th>차단기 계열 참고</th><td>${family}</td></tr><tr><th>종류 / 극수</th><td>${type==='MCCB'?'배선용차단기':'누전차단기'} / ${pole}</td></tr><tr><th>부하전류 Ib</th><td>${num(load,1)}A</td></tr><tr><th>케이블</th><td>${esc(cableTypeInfo(ct).label)} ${sq}SQ</td></tr><tr><th>검토 조건</th><td>Ib ≤ In ≤ Iz : ${load<=at&&at<=iz?'기본 조건 충족':'조건 미충족'}</td></tr></tbody></table>
- <p class="basis">허용전류는 내장 기준표의 기본 조건(구리도체·3개 부하도체·B2·30℃)이며 보정계수 미적용입니다. 실제 공사방법·온도·집합배선·단락전류·차단용량·트립특성 및 LS 공식 Product Finder의 실제 형번/극수/정격 조합을 최종 확인하세요.</p></div>`;
+ <p class="basis">KEC 핸드북 부록 230-1 / KS C IEC 60364-5-52의 선택 공사방법·주위온도·집합 보정조건을 적용한 3개 부하도체 기준입니다. I₂ ≤ 1.45Iz, 단락보호, 차단용량, 전압강하, 기동전류 및 실제 LS 제품 형번은 별도 검토해야 합니다. 본 결과의 In은 표준 정격 후보이며 제조사 형번을 확정하지 않습니다.</p></div>`;
 }
 function availableCableSizes(type){
   return IND_CABLE_SIZES.filter(sq=>cableAmpacity(sq,type).ok);
@@ -869,14 +862,14 @@ function populateIndividualCableSizes(){
 }
 function showIndividualCable(){
   const sq=Number($('indCableSq').value),type=$('indCableType').value;
-  const info=cableTypeInfo(type),data=cableAmpacity(sq,type);
+  const info=cableTypeInfo(type),data=getKecAmpacity(type,sq,$('indCableMethod')?.value||'B2',Number($('indCableTemp')?.value||30),Number($('indCableGroup')?.value||1),Number($('indCableSoilFactor')?.value||1),3);
   if(!data.ok){
     $('indCableResult').innerHTML=`<div class="card"><h4>${esc(info.label)} · ${sq}SQ</h4><div class="basis"><strong>자동 허용전류 표시 불가</strong><br>${esc(data.reason)}<br><br>제품 제조사 카탈로그 또는 해당 케이블의 KS/KEC 적용 허용전류표를 확인하세요.</div><p class="small">케이블 종류에 따라 도체 온도, 절연체, 심수, 유연도체 여부 및 사용 장소가 달라 동일한 B2 값을 일괄 적용할 수 없습니다.</p></div>`;
   }else{
     $('indCableResult').innerHTML=`<div class="card" id="indCableReport"><h4>케이블 허용전류 확인 결과</h4>
       <div class="metric-grid"><div class="metric"><span>케이블 종류</span><strong>${esc(info.label)}</strong></div><div class="metric"><span>케이블 굵기</span><strong>${sq} SQ</strong></div><div class="metric"><span>기준 허용전류 Iz</span><strong>${num(data.iz,1)} A</strong></div></div>
-      <table class="report-table"><tbody><tr><th>절연체 기준</th><td>${data.insulation}</td></tr><tr><th>공사방법</th><td>B2 · 일반 벽체 전선관 내 다심</td></tr><tr><th>기준조건</th><td>구리도체 · 3개 부하도체 · 단일회로 · 주위온도 30℃</td></tr><tr><th>제품 참고</th><td>${esc(info.note)}</td></tr></tbody></table>
-      <p class="basis">기준표의 기본 허용전류입니다. 보정계수는 적용하지 않았습니다. 실제 포설방법·주위온도·집합배선·심수·단자 허용온도에 따라 허용전류가 달라지므로 최종 선정 전 KEC 원표 및 제조사 자료를 확인하세요.</p>
+      <table class="report-table"><tbody><tr><th>절연체 기준</th><td>${data.insulation}</td></tr><tr><th>공사방법</th><td>${esc(data.methodName)}</td></tr><tr><th>기준조건</th><td>구리도체 · XLPE 90℃ · 3개 부하도체 · 입력 온도 및 집합 보정 적용</td></tr><tr><th>보정계수</th><td>온도 ${num(data.tempFactor,3)} × 집합 ${num(data.groupFactor,3)}</td></tr><tr><th>제품 참고</th><td>${esc(info.note)}</td></tr></tbody></table>
+      <p class="basis">KEC 핸드북 부록 230-1 / KS C IEC 60364-5-52 기준표에서 선택한 공사방법과 보정조건을 적용했습니다. 실제 포설·심수·단자 허용온도 및 현장 조건을 확인하고, 미지원 조합은 자동 산정하지 않습니다.</p>
       <div class="actions"><button class="secondary" type="button" onclick="copyElementText('indCableReport')">결과 복사</button></div></div>`;
   }
   $('indCableResult').classList.remove('hidden');
@@ -886,9 +879,9 @@ function showIndividualCable(){
 // ===== Accessories =====
 function initConduit(){ $('conduitType').addEventListener('change',()=>{renderConduitSizes();recommendConduit();}); $('conduitSize').addEventListener('change',recommendConduit); renderConduitSizes(); recommendConduit(); }
 function renderConduitSizes(){const t=$('conduitType').value; $('conduitSize').innerHTML=CONDUIT_ACCESSORIES[t].sizes.map(s=>`<option value="${s}">${t}${s}</option>`).join('');}
-function recommendConduit(){const t=$('conduitType').value, s=$('conduitSize').value, f=CONDUIT_ACCESSORIES[t].fittings(s); $('conduitResult').innerHTML=`<div class="card"><h3>${t}${s} 부속</h3><div class="actions"><button class="secondary" onclick="copyElementText('conduitResult')">결과 복사</button></div><table class="report-table"><tbody><tr><th>커넥터</th><td>${f.connector}</td></tr><tr><th>인서트/부싱</th><td>${f.insert}</td></tr><tr><th>새들</th><td>${f.saddle}</td></tr><tr><th>홀커터</th><td>${HOLE_CUTTERS[s]}</td></tr></tbody></table></div>`; $('conduitResult').classList.remove('hidden');}
+function recommendConduit(){const t=$('conduitType').value, s=$('conduitSize').value, f=CONDUIT_ACCESSORIES[t].fittings(s); $('conduitResult').innerHTML=`<div class="card"><h3>${t}${s} 부속</h3><div class="actions"><button class="secondary" onclick="copyElementText('conduitResult')">결과 복사</button></div><table class="report-table"><tbody><tr><th>커넥터</th><td>${f.connector}</td></tr><tr><th>인서트/부싱</th><td>${f.insert}</td></tr><tr><th>새들</th><td>${f.saddle}</td></tr><tr><th>홀커터</th><td>${HOLE_CUTTERS[s]}</td></tr></tbody></table><div class="basis">전선관과 부속의 호환 규격 참고입니다. 실제 관내 전선 점유율·굴곡·인장 조건은 KEC 배선설비 요건과 현장 조건으로 별도 확인하세요.</div></div>`; $('conduitResult').classList.remove('hidden');}
 function initCable(){ $('cableSq').innerHTML=CABLE_ACCESSORY_DB.map(c=>`<option value="${c.sq}">${c.sq}SQ</option>`).join(''); $('cableType').addEventListener('change',recommendCable); $('cableSq').addEventListener('change',recommendCable); recommendCable(); }
-function recommendCable(){const sq=Number($('cableSq').value), d=CABLE_ACCESSORY_DB.find(c=>c.sq===sq), info=CABLE_TYPE_INFO[$('cableType').value]; $('cableResult').innerHTML=`<div class="card"><h3>결과</h3><div class="actions"><button class="secondary" onclick="copyElementText('cableResult')">결과 복사</button></div><table class="report-table"><tbody><tr><th>케이블</th><td>${info.label} × ${sq}SQ</td></tr><tr><th>압착단자</th><td>${terminalRecommendation(sq)}</td></tr><tr><th>비고</th><td>${info.note}</td></tr></tbody></table></div>`; $('cableResult').classList.remove('hidden');}
+function recommendCable(){const sq=Number($('cableSq').value), d=CABLE_ACCESSORY_DB.find(c=>c.sq===sq), info=CABLE_TYPE_INFO[$('cableType').value]; $('cableResult').innerHTML=`<div class="card"><h3>결과</h3><div class="actions"><button class="secondary" onclick="copyElementText('cableResult')">결과 복사</button></div><table class="report-table"><tbody><tr><th>케이블</th><td>${info.label} × ${sq}SQ</td></tr><tr><th>압착단자</th><td>${terminalRecommendation(sq)}</td></tr><tr><th>비고</th><td>${info.note}</td></tr></tbody></table><div class="basis">압착단자의 실제 치수·볼트 구멍·압착 다이스는 제조사 카탈로그 및 접속 기기 단자 규격으로 확인합니다. SQ 표기만으로 호환을 확정하지 마세요.</div></div>`; $('cableResult').classList.remove('hidden');}
 function initTerminalBlock(){
   $('tbAmp').innerHTML=TERMINAL_BLOCK_DB.map(t=>`<option value="${t.amp}">${t.amp}A 단자대</option>`).join('');
   $('tbAmp').addEventListener('change', renderTerminalBlockInfo);
@@ -909,7 +902,7 @@ function renderTerminalBlockInfo(){
     const lug=compressionLugBySq(sq);
     return `<tr><td>${sq}SQ</td><td>${lug.lug}</td><td>${lug.bolts.join(' / ')}</td></tr>`;
   }).join('');
-  $('tbResult').innerHTML=`<div class="card"><h3>결과</h3><div class="actions"><button class="secondary" onclick="copyElementText('tbResult')">결과 복사</button></div><table class="report-table"><tbody><tr><th>단자대</th><td>${amp}A ${pole}</td></tr><tr><th>적용 가능 케이블</th><td>${cables.map(sq=>sq+'SQ').join(' / ')}</td></tr></tbody></table><h4>적용 가능 케이블별 압착단자 참고</h4><div class="table-wrap"><table class="report-table"><thead><tr><th>케이블 굵기</th><th>압착단자</th><th>볼트 규격</th></tr></thead><tbody>${rows}</tbody></table></div><div class="basis">압착단자는 국내 현장 표기 기준으로 표시했습니다. 최종 볼트 규격은 기기 제조사 단자 치수를 확인 후 적용하세요.</div></div>`;
+  $('tbResult').innerHTML=`<div class="card"><h3>결과</h3><div class="actions"><button class="secondary" onclick="copyElementText('tbResult')">결과 복사</button></div><table class="report-table"><tbody><tr><th>단자대</th><td>${amp}A ${pole}</td></tr><tr><th>적용 가능 케이블</th><td>${cables.map(sq=>sq+'SQ').join(' / ')}</td></tr></tbody></table><h4>적용 가능 케이블별 압착단자 참고</h4><div class="table-wrap"><table class="report-table"><thead><tr><th>케이블 굵기</th><th>압착단자</th><th>볼트 규격</th></tr></thead><tbody>${rows}</tbody></table></div><div class="basis">단자대의 전류 정격·접속 가능한 도체 단면적·극수는 해당 제조사 제품 사양입니다. 이 화면의 표는 제품 DB의 후보이며 KEC만으로 단자대 형번을 확정하지 않습니다.</div></div>`;
   $('tbResult').classList.remove('hidden');
 }
 
@@ -1042,7 +1035,7 @@ function renderSavingReport(){
     const results=equipmentItems.map(it=>({item:it, calc:calcItem(it,tariff)}));
     const total=results.reduce((a,x)=>{a.oldKwh+=x.calc.oldKwh; a.newKwh+=x.calc.newKwh; a.saveKwh+=x.calc.saveKwh; a.saveMoney+=x.calc.saveMoney; return a},{oldKwh:0,newKwh:0,saveKwh:0,saveMoney:0});
     total.saveRate=total.oldKwh?total.saveKwh/total.oldKwh*100:0;
-    $('savingResult').innerHTML=`<div class="card" id="savingReport"><h3>전력절감 검토 결과</h3><div class="actions report-actions"><button class="secondary" onclick="copyElementText('savingReport')">전체 결과 복사</button><button class="secondary" onclick="printSavingReport()">PDF로 열기/저장</button><button class="secondary" onclick="exportSavingExcel()">엑셀로 저장</button></div><div class="basis"><b>계약종별</b>: ${esc(tariff.label)}<br><b>요금표 기준</b>: ${tariffVersionText()} 시행<br><b>산정방식</b>: 설비별 산정기간 적용</div>${rateTable(tariff)}${conditionTable(results)}${effectTable(results,total)}${basisDetails(results)}</div>`;
+    $('savingResult').innerHTML=`<div class="card" id="savingReport"><h3>전력절감 검토 결과</h3><div class="actions report-actions"><button class="secondary" onclick="copyElementText('savingReport')">전체 결과 복사</button><button class="secondary" onclick="printSavingReport()">PDF로 열기/저장</button><button class="secondary" onclick="exportSavingExcel()">엑셀로 저장</button></div><div class="basis"><b>계약종별</b>: ${esc(tariff.label)}<br><b>요금표 기준</b>: ${tariffVersionText()} 시행<br><b>산정방식</b>: 설비별 산정기간 적용</div>${String(tariff.label||'').includes('산업용(을)')?'<div class="basis"><b>주말·공휴일 적용 제한:</b> 첨부 한전 요금표의 산업용(을) 봄·가을철 토요일·일요일·공휴일 할인 및 공휴일 최대부하 시간대 변경은 날짜별 운전일 정보가 없어 이 산정에 반영되지 않았습니다. 결과는 입력 시간대 기준 추정치이며 청구요금 확정값이 아닙니다.</div>':''}${rateTable(tariff)}${conditionTable(results)}${effectTable(results,total)}${basisDetails(results)}</div>`;
     $('savingResult').classList.remove('hidden');
   }catch(e){alert(e.message)}
 }
@@ -1206,14 +1199,14 @@ function renderTariffBrowse(){
   const kindHeader=t.type==='tou'?'<th>경부하</th><th>중간부하</th><th>최대부하</th>':'<th colspan="3">단일 전력량요금</th>';
   $('tariffBrowseResult').innerHTML=`<div class="tariff-detail-head"><div><h4>${esc(t.label)}</h4><p class="help">${esc(t.note||'계약 조건 별도 확인')}</p></div><span class="badge warn">탑재 데이터 기준</span></div><div class="metric-grid"><div class="metric"><span>기본요금</span><strong>${won(t.basic)}<small> / kW</small></strong></div><div class="metric"><span>전력량요금 유형</span><strong>${t.type==='tou'?'시간대별':'계절별 단일'}</strong></div></div><h4>계절별 전력량요금 <span class="small">(원/kWh)</span></h4><div class="table-wrap"><table class="report-table"><thead><tr><th>계절</th><th>적용기간</th>${kindHeader}</tr></thead><tbody>${seasonRows}</tbody></table></div><h4>계절별 부하 시간대 <span class="small">(일반용(을)·산업용(을) 등 시간대별 요금 적용 계약 기준)</span></h4>
     <div class="table-wrap"><table class="report-table tariff-timeband-table">
-      <thead><tr><th>구분</th><th>여름·봄·가을철<br>(3월~10월)</th><th>겨울철<br>(11월~2월)</th></tr></thead>
+      <thead><tr><th>구분</th><th>여름철·봄/가을철<br>(3월~10월, 평일)</th><th>겨울철<br>(11월~2월)</th></tr></thead>
       <tbody>
-        <tr><th>경부하</th><td>22:00~09:00</td><td>22:00~08:00</td></tr>
-        <tr><th>중간부하</th><td>09:00~18:00<br>21:00~22:00</td><td>08:00~09:00<br>12:00~16:00<br>19:00~22:00</td></tr>
-        <tr><th>최대부하</th><td>18:00~21:00</td><td>09:00~12:00<br>16:00~19:00</td></tr>
+        <tr><th>경부하</th><td>22:00~08:00</td><td>22:00~08:00</td></tr>
+        <tr><th>중간부하</th><td>08:00~15:00<br>21:00~22:00</td><td>08:00~09:00<br>12:00~16:00<br>19:00~22:00</td></tr>
+        <tr><th>최대부하</th><td>15:00~21:00</td><td>09:00~12:00<br>16:00~19:00</td></tr>
       </tbody>
     </table></div>
-    <p class="basis">※ 2026년 6월 1일부터 봄·여름·가을철 평일 시간대가 조정된 대상 계약종별 기준입니다. 공휴일·토요일 계량 기준과 계약종별별 적용 여부는 한전 약관 및 요금표를 확인하세요.</p>`;
+    <p class="basis">※ 첨부 한전 요금표(2026.06.01 시행)의 평일 시간대 기준입니다. 산업용(을) 봄·가을철 주말 할인, 공휴일의 별도 계량 기준 및 계약종별별 적용 여부는 요금표와 약관을 확인하세요.</p>`;
 }
 
 
