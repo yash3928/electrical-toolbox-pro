@@ -829,3 +829,24 @@ h4{margin:8px 0 6px;font-size:14px}
  #savingResult .report-actions{grid-template-columns:1fr}
 }
 @media(max-width:380px){.saving-condition-grid{grid-template-columns:1fr}}
+
+
+/* v10.60.0: power-saving wizard step separation and mobile form clarity */
+#saving #saveTariff{height:52px;min-height:52px;line-height:normal;padding:0 38px 0 13px;font-size:16px;white-space:normal;text-overflow:clip;-webkit-appearance:menulist}
+#saving .saving-progress{grid-template-columns:repeat(7,minmax(0,1fr))}
+#saving .saving-step .compare-col{display:grid;grid-template-columns:1fr;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+#saving .saving-step .compare-col label{min-width:0}
+#saving .saving-review-row{grid-template-columns:minmax(150px,36%) minmax(0,1fr);padding:11px 12px;font-size:14px}
+#saving .saving-review-row span{color:#475467;font-weight:800}
+#saving .saving-review-row strong{color:#101828;font-weight:800;line-height:1.55}
+#saving .saving-review-row:nth-child(odd){background:#f8fafc}
+#saving #addEquip{min-height:46px;min-width:125px;font-size:15px}
+#saving .equipment-list-head .equipment-add-next{min-height:38px;white-space:nowrap}
+#saving .equipment-list-head h3{flex:1;min-width:0}
+@media(max-width:600px){
+ #saving #saveTariff{height:54px;min-height:54px;font-size:16px;padding-left:12px}
+ #saving .saving-review-row{grid-template-columns:1fr;gap:4px}
+ #saving .saving-step-actions button{min-height:46px}
+ #saving .equipment-list-head{align-items:center;flex-wrap:nowrap}
+ #saving .equipment-list-head .equipment-add-next{font-size:13px;padding:8px 10px}
+}
