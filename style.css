@@ -679,3 +679,4 @@ h4{margin:8px 0 6px;font-size:14px}
 .material-page-btn b{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
 .material-close-wrap{display:flex;justify-content:center;padding:14px 0 4px}
 .material-close-btn{min-width:120px}
+\n/* v10.58.7: unselected material chooser state */\n.material-tool-panel{display:none}\n.material-tool-panel.active{display:block}\n

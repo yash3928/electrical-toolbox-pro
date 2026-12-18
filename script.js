@@ -566,12 +566,14 @@ function initTabs(){
     }
   });
   function showFunctionMenu(){
+    resetIndividualMaterialPage();
     app.classList.remove('feature-open');
     menuButtons.forEach(b=>b.classList.remove('active'));
     panels.forEach(p=>p.classList.remove('active'));
     window.scrollTo({top:0,behavior:'smooth'});
   }
   menuButtons.forEach(btn=>btn.addEventListener('click',()=>{
+    if(btn.dataset.tab==='materialIndividual') resetIndividualMaterialPage();
     menuButtons.forEach(b=>b.classList.toggle('active',b===btn));
     panels.forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab));
     app.classList.add('feature-open');
@@ -766,6 +768,34 @@ function kecAmpacityResultHtml(data,ib,inn,label){
 // ===== Individual material selection (v10.15.0) =====
 const IND_CABLE_SIZES = [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630];
 
+function resetIndividualMaterialPage(){
+  const list=$('materialPageList');
+  if(list) list.classList.remove('hidden');
+  qsa('.material-tool-panel').forEach(p=>p.classList.remove('active'));
+  // Restore neutral defaults whenever the user leaves and re-enters this feature.
+  if($('indBreakerType')) $('indBreakerType').value='MCCB';
+  if($('indBreakerPole')) $('indBreakerPole').value='3P';
+  if($('indBreakerAF')) $('indBreakerAF').value='30';
+  if($('indBreakerLoad')) $('indBreakerLoad').value='';
+  if($('indBreakerAT')) $('indBreakerAT').value='30';
+  if($('indSensitivity')) $('indSensitivity').value='30';
+  if($('indCableType')) $('indCableType').selectedIndex=0;
+  if($('indCableSq')) $('indCableSq').selectedIndex=0;
+  if($('cableType')) $('cableType').selectedIndex=0;
+  if($('cableSq')) $('cableSq').selectedIndex=0;
+  if($('tbAmp')) $('tbAmp').selectedIndex=0;
+  if($('tbPole')) $('tbPole').value='4P';
+  if($('conduitType')) $('conduitType').value='CD';
+  if($('conduitSize')) $('conduitSize').selectedIndex=0;
+  $('indSensitivityWrap')?.classList.add('hidden');
+  if($('indBreakerAT')) syncIndividualBreakerAT();
+  if($('indCableType')) populateIndividualCableSizes();
+  if($('indBreakerResult')) $('indBreakerResult').innerHTML='';
+  if($('indCableResult')) {$('indCableResult').innerHTML='';$('indCableResult').classList.add('hidden');}
+  if($('cableResult')) {$('cableResult').innerHTML='';$('cableResult').classList.add('hidden');}
+  if($('tbResult')) {$('tbResult').innerHTML='';$('tbResult').classList.add('hidden');}
+  if($('conduitResult')) {$('conduitResult').innerHTML='';$('conduitResult').classList.add('hidden');}
+}
 function initIndividualMaterial(){
   const materialList=$('materialPageList');
   qsa('[data-material-tool]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -780,7 +810,7 @@ function initIndividualMaterial(){
   $('indBreakerAT').innerHTML=BREAKER_RATINGS.map(a=>`<option value="${a}">${a}AT</option>`).join('');
   $('indBreakerAT').value='30';syncIndividualBreakerAT();
   $('indBreakerLoad').addEventListener('input',recommendIndividualBreakerRating);
-  $('indBreakerAF').addEventListener('change',()=>{syncIndividualBreakerAT();recommendIndividualBreakerRating();showIndividualBreaker();});
+  $('indBreakerAF').addEventListener('change',()=>{syncIndividualBreakerAT();if(Number($('indBreakerLoad').value)>0) recommendIndividualBreakerRating();else showIndividualBreaker();});
   $('indBreakerAT').addEventListener('change',showIndividualBreaker);
   $('indBreakerPole').addEventListener('change',showIndividualBreaker);
   $('indBreakerType').addEventListener('change',()=>{
@@ -807,9 +837,25 @@ function syncIndividualBreakerAT(){
 
 function recommendIndividualBreakerRating(){
   const load=Number($('indBreakerLoad').value);
-  if(!(load>0)) return;
-  const candidates=BREAKER_RATINGS.filter(a=>a>=load && a<=Number($('indBreakerAF').value));
-  if(candidates.length) $('indBreakerAT').value=String(candidates[0]);
+  if(!(load>0)){
+    $('indBreakerResult').innerHTML='<div class="basis">부하전류(A)를 입력하면 LS ELECTRIC 표준 정격전류 후보를 자동으로 선정합니다.</div>';
+    return;
+  }
+  const ratings=BREAKER_RATINGS.slice().sort((a,b)=>a-b);
+  const selected=ratings.find(a=>a>=load);
+  if(!selected){
+    $('indBreakerResult').innerHTML='<div class="basis">입력 부하전류가 등록된 표준 정격 범위를 초과합니다. 상위 프레임 제품의 LS ELECTRIC 카탈로그를 확인하세요.</div>';
+    return;
+  }
+  const frames=Array.from($('indBreakerAF').options).map(o=>Number(o.value)).sort((a,b)=>a-b);
+  const frame=frames.find(a=>a>=selected);
+  if(!frame){
+    $('indBreakerResult').innerHTML='<div class="basis">해당 정격을 수용할 프레임 정보가 등록되어 있지 않습니다. LS ELECTRIC 공식 카탈로그 확인이 필요합니다.</div>';
+    return;
+  }
+  $('indBreakerAF').value=String(frame);
+  syncIndividualBreakerAT();
+  $('indBreakerAT').value=String(selected);
   showIndividualBreaker();
 }
 function showIndividualBreaker(){
