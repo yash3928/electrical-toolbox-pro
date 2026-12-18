@@ -19,7 +19,7 @@
 <link href="./apple-touch-icon.png?v=10.59.6" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
 <link href="./manifest.json?v=10.59.6" rel="manifest"/>
-<link href="style.css?v=10.59.6" rel="stylesheet"/>
+<link href="style.css?v=10.59.8" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -159,6 +159,7 @@
   <div class="saving-progress" id="savingProgress" aria-label="입력 진행 단계"><span class="active"></span><span></span><span></span><span></span><span></span></div>
   <p class="help" id="savingStepHelp">분석할 설비와 적용할 계약종별을 입력해 주세요.</p>
 </div>
+<div class="card hidden" id="equipmentList"></div>
 <div class="saving-step active" data-saving-step="1">
  <div class="card">
   <h3>설비 기본정보</h3>
@@ -200,7 +201,6 @@
  <div class="card"><h3>입력 내용 확인</h3><p class="help">입력한 조건을 확인한 후 설비를 등록하세요. 여러 설비를 차례로 추가할 수 있습니다.</p><div id="savingInputReview" class="saving-input-review"></div>
   <div class="actions"><button class="primary" id="addEquip">설비 추가</button><button class="secondary" id="clearEquipInput">현재 설비 입력 초기화</button></div>
  </div>
- <div class="card hidden" id="equipmentList"></div>
  <div class="card"><h3>검토 결과</h3><p class="help">설비 등록을 완료한 뒤 전력절감 검토 결과를 산출하세요.</p><div class="actions"><button class="primary" id="calcSaving">전력절감 검토 결과 산출</button><button class="secondary" id="resetSaving">전체 초기화</button></div></div>
  <div class="result hidden" id="savingResult"></div>
 </div>
@@ -632,7 +632,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="database.js?v=10.53.4"></script>
-<script src="script.js?v=10.59.6"></script>
+<script src="script.js?v=10.59.8"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {
