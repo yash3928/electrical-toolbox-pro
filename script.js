@@ -566,10 +566,13 @@ function initTabs(){
     }
   });
   function showFunctionMenu(){
-    resetIndividualMaterialPage();
+    // Navigation must never be blocked by an optional page reset failure.
+    try { resetIndividualMaterialPage(); }
+    catch(e) { console.error('Material page reset failed; returning to menu anyway:', e); }
     app.classList.remove('feature-open');
     menuButtons.forEach(b=>b.classList.remove('active'));
     panels.forEach(p=>p.classList.remove('active'));
+    if(menu) menu.classList.remove('hidden');
     window.scrollTo({top:0,behavior:'smooth'});
   }
   menuButtons.forEach(btn=>btn.addEventListener('click',()=>{
@@ -711,6 +714,20 @@ function recommendMaterial(){
     $('matResult').classList.remove('hidden');
   }catch(e){alert(e.message)}
 }
+// ===== KEC ampacity reference dataset and coordination =====
+// Cu conductor, XLPE 90°C, one circuit, 3 loaded conductors; air 30°C / soil 20°C.
+// Reference transcription from KEC Handbook Appendix 230-1 / KS C IEC 60364-5-52 Annex B.
+const KEC_AMPACITY_90C_CU_3LOADED = {"1.5":{"A1":17,"A2":16.5,"B1":20,"B2":19.5,"C":22,"D1":22,"D2":23,"E":23,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"2.5":{"A1":23,"A2":22,"B1":28,"B2":26,"C":30,"D1":28,"D2":30,"E":32,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"4":{"A1":31,"A2":30,"B1":37,"B2":35,"C":40,"D1":36,"D2":39,"E":42,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"6":{"A1":40,"A2":38,"B1":48,"B2":44,"C":52,"D1":44,"D2":49,"E":54,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"10":{"A1":54,"A2":51,"B1":66,"B2":60,"C":71,"D1":58,"D2":65,"E":75,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"16":{"A1":73,"A2":68,"B1":88,"B2":80,"C":96,"D1":75,"D2":84,"E":100,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"25":{"A1":95,"A2":89,"B1":117,"B2":105,"C":119,"D1":96,"D2":107,"E":127,"F_TRI":135,"F_FLAT":141,"G_H":182,"G_V":161},"35":{"A1":117,"A2":109,"B1":144,"B2":128,"C":147,"D1":115,"D2":129,"E":158,"F_TRI":169,"F_FLAT":176,"G_H":226,"G_V":201},"50":{"A1":141,"A2":130,"B1":175,"B2":154,"C":179,"D1":135,"D2":153,"E":192,"F_TRI":207,"F_FLAT":216,"G_H":275,"G_V":246},"70":{"A1":179,"A2":164,"B1":222,"B2":194,"C":229,"D1":167,"D2":188,"E":246,"F_TRI":268,"F_FLAT":279,"G_H":353,"G_V":318},"95":{"A1":216,"A2":197,"B1":269,"B2":233,"C":278,"D1":197,"D2":226,"E":298,"F_TRI":328,"F_FLAT":342,"G_H":430,"G_V":389},"120":{"A1":249,"A2":227,"B1":312,"B2":268,"C":322,"D1":223,"D2":257,"E":346,"F_TRI":383,"F_FLAT":400,"G_H":500,"G_V":454},"150":{"A1":285,"A2":259,"B1":342,"B2":300,"C":371,"D1":251,"D2":287,"E":399,"F_TRI":444,"F_FLAT":464,"G_H":577,"G_V":527},"185":{"A1":324,"A2":295,"B1":384,"B2":340,"C":424,"D1":281,"D2":324,"E":456,"F_TRI":510,"F_FLAT":533,"G_H":661,"G_V":605},"240":{"A1":380,"A2":346,"B1":450,"B2":398,"C":500,"D1":324,"D2":375,"E":538,"F_TRI":607,"F_FLAT":634,"G_H":781,"G_V":719},"300":{"A1":435,"A2":396,"B1":514,"B2":455,"C":576,"D1":365,"D2":419,"E":621,"F_TRI":703,"F_FLAT":736,"G_H":902,"G_V":833},"400":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":823,"F_FLAT":868,"G_H":1085,"G_V":1008},"500":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":946,"F_FLAT":998,"G_H":1253,"G_V":1169},"630":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":1088,"F_FLAT":1151,"G_H":1454,"G_V":1362}};
+// PVC 70°C / Cu / 3 loaded conductors / reference method B2 / 30°C air.
+// Reference: KS C IEC 60364-5-52 Annex B, Table B.52.4.
+const IEC_PVC_70C_CU_3LOADED_B2 = {"1.5":15,"2.5":20,"4":27,"6":34,"10":46,"16":62,"25":80,"35":99,"50":118,"70":149,"95":179,"120":206,"150":225,"185":255,"240":297,"300":339};
+const CABLE_TYPE_OPTIONS = [
+  {value:"CV",label:"CV (XLPE 90℃)",family:"XLPE",note:"구리 XLPE 절연, B2 기준표"},
+  {value:"FCV",label:"F-CV (XLPE 90℃)",family:"XLPE",note:"난연 CV 계열, 실제 제품 규격 확인"},
+  {value:"TFRCV",label:"TFR-CV (XLPE 90℃)",family:"XLPE",note:"트레이용 난연 CV 계열, 실제 제품 규격 확인"},
+  {value:"IV",label:"IV (PVC 70℃)",family:"PVC",note:"구리 PVC 절연, B2 기준표"}
+];
+
 function cableTypeInfo(type){return CABLE_TYPE_OPTIONS.find(x=>x.value===type)||CABLE_TYPE_OPTIONS[0];}
 function cableAmpacity(sq,type){
   // 공통 호출부(전압강하·차단기·케이블 화면)도 KEC/KS C IEC 기준표로 통일.
