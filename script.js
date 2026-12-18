@@ -1024,7 +1024,7 @@ function renderTimeSelectors(){
   syncSameTimes();
 }
 function hourOptions(selected){return Array.from({length:25},(_,h)=>`<option value="${h}" ${h===selected?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}
-function timeCardHtml(key,title,isNew){return `<div class="time-card"><h4>${title}${isNew?` <span class="same-inline"><input id="${key==='newNonWinter'?'sameTimeNonWinter':'sameTimeWinter'}" type="checkbox" checked /> 변경 없음</span>`:''}</h4><div id="body_${key}"><div class="range-row"><label>시작<select id="start_${key}">${hourOptions(0)}</select></label><label>종료<select id="end_${key}">${hourOptions(24)}</select></label><button type="button" class="mini" onclick="addTimeRange('${key}')">구간 추가</button></div><div class="time-tools"><button type="button" class="mini" onclick="selectAllHours('${key}')">24시간</button><button type="button" class="mini" onclick="clearHours('${key}')">선택 초기화</button></div><div id="ranges_${key}" class="range-list"></div><p class="small">예: 05:00~07:00</p></div></div>`}
+function timeCardHtml(key,title,isNew){return `<div class="time-card"><h4>${title}${isNew?` <span class="same-inline"><input id="${key==='newNonWinter'?'sameTimeNonWinter':'sameTimeWinter'}" type="checkbox" checked /> 변경 없음</span>`:''}</h4><div id="body_${key}"><div class="range-row"><label>시작<select id="start_${key}">${hourOptions(0)}</select></label><label>종료<select id="end_${key}">${hourOptions(24)}</select></label><button type="button" class="mini" onclick="addTimeRange('${key}')">구간 추가</button></div><div class="time-tools"><button type="button" class="mini" onclick="selectAllHours('${key}')">24시간</button><button type="button" class="mini" onclick="presetHours('${key}',8,18)">주간 08~18시</button><button type="button" class="mini" onclick="presetHours('${key}',0,8)">야간 00~08시</button><button type="button" class="mini" onclick="clearHours('${key}')">선택 초기화</button></div><div id="ranges_${key}" class="range-list"></div><p class="small">예: 05:00~07:00</p></div></div>`}
 function selectedHoursRaw(key){return (timeRanges[key]||[]).flatMap(r=>Array.from({length:r.end-r.start},(_,i)=>r.start+i)).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b)}
 function selectedHours(key){const v=selectedHoursRaw(key); return v.length ? v : Array.from({length:24},(_,i)=>i)}
 function addTimeRange(key){const start=Number($('start_'+key).value), end=Number($('end_'+key).value); if(end<=start) return alert('종료시간은 시작시간보다 커야 합니다.'); if(start<0||end>24) return alert('시간 범위를 확인하세요.'); timeRanges[key].push({start,end}); mergeRanges(key); renderRangeList(key); syncSameTimes(false)}
@@ -1033,6 +1033,7 @@ function rangeLabel(r){return `${String(r.start).padStart(2,'0')}:00~${String(r.
 function renderRangeList(key){const el=$('ranges_'+key); if(!el) return; const arr=timeRanges[key]||[]; el.innerHTML=arr.length ? arr.map((r,i)=>`<span class="range-chip">${rangeLabel(r)} <button type="button" onclick="removeTimeRange('${key}',${i})">×</button></span>`).join('') : '<span class="small">가동시간을 선택하거나 24시간 선택을 눌러주세요. </span>'}
 function removeTimeRange(key,i){timeRanges[key].splice(i,1); renderRangeList(key); syncSameTimes(false)}
 function selectAllHours(key){timeRanges[key]=[{start:0,end:24}]; renderRangeList(key); syncSameTimes();}
+function presetHours(key,start,end){timeRanges[key]=[{start,end}]; renderRangeList(key); syncSameTimes(false);}
 function clearHours(key){timeRanges[key]=[]; renderRangeList(key); syncSameTimes();}
 function syncSameTimes(){
   if($('sameTimeNonWinter')?.checked){timeRanges.newNonWinter=(timeRanges.oldNonWinter||[]).map(r=>({...r})); renderRangeList('newNonWinter'); $('body_newNonWinter').classList.add('hidden')} else {$('body_newNonWinter').classList.remove('hidden')}
@@ -1058,7 +1059,7 @@ function addEquipment(){
 function clearEquipmentInput(options={}){ const selectedTariff=$('saveTariff').value; $('eqName').value=''; $('oldKw').value=''; $('newKw').value=''; $('oldCount').value='1'; $('newCount').value='1'; $('oldRunMin').value='60'; $('newRunMin').value='60'; $('sameKw').checked=true; $('sameCount').checked=true; $('sameRunMin').checked=true; $('sameTimeNonWinter').checked=true; $('sameTimeWinter').checked=true; $('eqAllYear').checked=true; $('eqCalcDays').value='90'; $('eqSeason').value='springAutumn'; if($('eqNote')) $('eqNote').value=''; ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>timeRanges[k]=[]); renderTimeSelectors(); syncSameInputs(); syncPeriodMode(); if(options.preserveTariff) $('saveTariff').value=selectedTariff; }
 function renderEquipmentList(){
   const box=$('equipmentList'); if(!equipmentItems.length){box.classList.add('hidden'); box.innerHTML=''; return;}
-  box.classList.remove('hidden'); box.innerHTML=`<div class="equipment-list-head"><h3>등록된 설비 (${equipmentItems.length})</h3><button class="primary mini" type="button" onclick="startNewEquipment()">+ 새 설비 추가</button></div>${equipmentItems.map((it,i)=>`<div class="equipment-item"><div class="equipment-item-info"><b>${i+1}. ${esc(it.name)}</b><div class="small">기존 ${num(it.oldKw,2)}kW × ${it.oldCount}대 → 변경 ${powerChanged(it)?`${num(it.newKw,2)}kW × ${it.newCount}대`:'변경 없음'} · ${classifyItem(it)} · ${periodLabel(it)}${it.note?' · '+esc(it.note):''}</div></div><div class="equipment-item-actions"><button class="mini" onclick="editEquipment(${i})">수정</button><button class="mini" onclick="removeEquipment(${i})">삭제</button></div></div>`).join('')}`;
+  box.classList.remove('hidden'); box.innerHTML=`<div class="equipment-list-head"><h3>등록된 설비 (${equipmentItems.length})</h3><button class="primary mini" type="button" onclick="startNewEquipment()">+ 새 설비 추가</button></div>${equipmentItems.map((it,i)=>`<div class="equipment-item"><div class="equipment-item-info"><b>${i+1}. ${esc(it.name)}</b><div class="small">기존 ${num(it.oldKw,2)}kW × ${it.oldCount}대 → 변경 ${powerChanged(it)?`${num(it.newKw,2)}kW × ${it.newCount}대`:'변경 없음'} · ${classifyItem(it)} · ${periodLabel(it)}${it.note?' · '+esc(it.note):''}</div></div><div class="equipment-item-actions"><button class="equipment-action-edit" type="button" onclick="editEquipment(${i})" aria-label="${esc(it.name)} 수정">수정</button><button class="equipment-action-delete" type="button" onclick="removeEquipment(${i})" aria-label="${esc(it.name)} 삭제">삭제</button></div></div>`).join('')}`;
 }
 function startNewEquipment(){editingEquipmentIndex=null; clearEquipmentInput({preserveTariff:true}); setSavingStep(1); $('eqName').focus(); document.querySelector('[data-saving-step="1"]').scrollIntoView({behavior:'smooth',block:'start'});}
 function editEquipment(i){const it=equipmentItems[i]; if(!it)return; editingEquipmentIndex=i; $('eqName').value=it.name||''; $('oldKw').value=it.oldKw; $('newKw').value=it.newKw; $('oldCount').value=it.oldCount; $('newCount').value=it.newCount; $('oldRunMin').value=it.oldRunMin; $('newRunMin').value=it.newRunMin; $('sameKw').checked=it.oldKw===it.newKw; $('sameCount').checked=it.oldCount===it.newCount; $('sameRunMin').checked=it.oldRunMin===it.newRunMin; $('eqAllYear').checked=!!it.allYear; $('eqCalcDays').value=it.calcDays||365; $('eqSeason').value=it.season||'springAutumn'; $('eqNote').value=it.note||''; $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); timeRanges.oldNonWinter=(it.oldNonWinter||[]).map(h=>h); timeRanges.newNonWinter=(it.newNonWinter||[]).map(h=>h); timeRanges.oldWinter=(it.oldWinter||[]).map(h=>h); timeRanges.newWinter=(it.newWinter||[]).map(h=>h); ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>{timeRanges[k]=hoursToRanges(timeRanges[k]);}); renderTimeSelectors(); $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); syncSameInputs(); syncSameTimes(false); syncPeriodMode(); setSavingStep(1); $('savingStepHelp').textContent='선택한 설비의 입력값을 불러왔습니다. 수정 후 마지막 단계에서 다시 등록하세요.'; document.querySelector('[data-saving-step="1"]').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -1146,78 +1147,24 @@ function groupSaveKwh(item,season,group,days){
   return (old.total-neu.total)*days;
 }
 function conditionTable(results){
-  const rows=[];
-
+  const cards=[];
   results.forEach((x,i)=>{
     const it=x.item;
     const dayMap=itemSeasonDays(it);
     const groups=[];
     const nonWinterDays=(dayMap.springAutumn||0)+(dayMap.summer||0);
-
-    if(nonWinterDays>0){
-      groups.push({label:'봄·가을철·여름철 기준(3월~10월)', season:'springAutumn', group:'nonWinter', days:nonWinterDays});
-    }
-
-    if((dayMap.winter||0)>0){
-      groups.push({label:'겨울철 기준(11월~2월)', season:'winter', group:'winter', days:dayMap.winter});
-    }
-
-    groups.forEach((g,idx)=>{
-      const oldCondition =
-        '① 부하 : ' + conditionText(it.oldKw,it.oldCount) +
-        '<br>② 가동시간 : ' + operationText(it,g.group,false,g.season);
-
-      const powerSame = !powerChanged(it);
-      const hourSame = !hoursChanged(it);
-
-      let newCondition = '';
-
-      if(powerSame && hourSame){
-        newCondition = '변경 없음';
-      }else{
-        const parts=[];
-
-        if(powerSame){
-          parts.push('① 부하 동일');
-        }else{
-          parts.push('① 부하 : ' + conditionText(it.newKw,it.newCount));
-        }
-
-        if(hourSame){
-          parts.push('② 가동시간 동일');
-        }else{
-          parts.push('② 가동시간 : ' + operationText(it,g.group,true,g.season));
-        }
-
-        newCondition = parts.join('<br>');
-      }
-
-      const dec = actualRunHours(it,g.group,false)-actualRunHours(it,g.group,true);
-      const saveKwh = groupSaveKwh(it,g.season,g.group,g.days);
-
-      rows.push('<tr>' +
-        (idx===0 ? '<td rowspan="' + groups.length + '">' + (i+1) + '</td>' +
-        '<td rowspan="' + groups.length + '">' + esc(it.name) + '</td>' +
-        '<td rowspan="' + groups.length + '">' + periodLabel(it) + '</td>' : '') +
-        '<td>' + g.label + '</td>' +
-        '<td>' + oldCondition + '</td>' +
-        '<td>' + newCondition + '</td>' +
-        '<td>' + num(dec,2) + 'h/일</td>' +
-        '<td>' + num(saveKwh,0) + 'kWh</td>' +
-        (idx===0 ? '<td rowspan="' + groups.length + '">' + (it.note ? esc(it.note) : '-') + '</td>' : '') +
-        '</tr>');
-    });
+    if(nonWinterDays>0) groups.push({label:'봄·여름·가을',season:'springAutumn',group:'nonWinter',days:nonWinterDays});
+    if((dayMap.winter||0)>0) groups.push({label:'겨울철',season:'winter',group:'winter',days:dayMap.winter});
+    const groupCards=groups.map(g=>{
+      const oldOp=operationText(it,g.group,false,g.season).replace(/<br>/g,' · ');
+      const newOp=operationText(it,g.group,true,g.season).replace(/<br>/g,' · ');
+      const dec=actualRunHours(it,g.group,false)-actualRunHours(it,g.group,true);
+      const saved=groupSaveKwh(it,g.season,g.group,g.days);
+      return `<div class="saving-period-card"><div class="saving-period-head"><b>${g.label}</b><span>${g.days}일 적용</span></div><div class="saving-condition-grid"><div><small>기존 운전</small><strong>${conditionText(it.oldKw,it.oldCount)}</strong><p>${esc(oldOp)}</p></div><div class="saving-condition-new"><small>변경 운전</small><strong>${powerChanged(it)?conditionText(it.newKw,it.newCount):'부하 변경 없음'}</strong><p>${esc(newOp)}</p></div></div><div class="saving-period-foot"><span>가동시간 변화 <b>${dec>0?'-':''}${num(Math.abs(dec),2)}시간/일</b></span><span>절감량 <b>${num(saved,0)} kWh</b></span></div></div>`;
+    }).join('');
+    cards.push(`<article class="saving-equipment-report"><div class="saving-equipment-title"><span>${i+1}</span><div><b>${esc(it.name)}</b><small>${periodLabel(it)} · ${classifyItem(it)}</small></div></div>${groupCards}${it.note?`<p class="saving-report-note">개선 내용: ${esc(it.note)}</p>`:''}</article>`);
   });
-
-  return '<h4>1. 절감 조건</h4>' +
-    '<div class="table-wrap"><table class="report-table">' +
-    '<thead><tr>' +
-    '<th>No</th><th>설비명</th><th>산정기간</th><th>기간/기준</th>' +
-    '<th>기존 조건</th><th>변경 조건</th><th>가동시간 감소</th>' +
-    '<th>절감전력량(kWh)</th><th>비고</th>' +
-    '</tr></thead><tbody>' +
-    rows.join('') +
-    '</tbody></table></div>';
+  return `<section class="saving-condition-report"><h4>설비별 운전조건 비교</h4><p class="saving-report-intro">기존과 변경 후의 부하 및 가동시간을 계절별로 비교합니다.</p>${cards.join('')}</section>`;
 }
 function effectTable(results,total){return `<h4>2. 절감효과</h4><div class="table-wrap"><table class="report-table mobile-card-table"><thead><tr><th>설비명</th><th>기존 사용전력</th><th>변경 사용전력</th><th>연 절감전력</th><th>절감률</th><th>연 절감금액</th></tr></thead><tbody>${results.map(x=>`<tr><td data-label="설비명">${esc(x.item.name)}</td><td data-label="기존 사용전력">${num(x.calc.oldKwh,0)}kWh</td><td data-label="변경 사용전력">${num(x.calc.newKwh,0)}kWh</td><td data-label="연 절감전력" class="bold">${num(x.calc.saveKwh,0)}kWh</td><td data-label="절감률">${num(x.calc.saveRate,1)}%</td><td data-label="연 절감금액" class="bold">${won(x.calc.saveMoney)}</td></tr>`).join('')}<tr><th>합계</th><th>${num(total.oldKwh,0)}kWh</th><th>${num(total.newKwh,0)}kWh</th><th>${num(total.saveKwh,0)}kWh</th><th>${num(total.saveRate,1)}%</th><th>${won(total.saveMoney)}</th></tr></tbody></table></div>`}
 function seasonPeriod(s){return s==='summer'?'6월~8월':s==='springAutumn'?'3월~5월, 9월~10월':s==='springSummerAutumn'?'3월~10월':'11월~2월'}

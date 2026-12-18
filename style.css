@@ -782,3 +782,50 @@ h4{margin:8px 0 6px;font-size:14px}
  #savingResult .mobile-card-table td,#savingResult .mobile-card-table th{display:table-cell!important;text-align:center!important}
  #savingResult .mobile-card-table td:before{content:none!important}
 }
+
+/* v10.59.9: compact mobile savings workflow and readable report */
+#saving input,#saving select,#saving textarea{font-size:16px;min-height:44px;padding:9px 12px;line-height:1.35}
+#saving input[type="checkbox"]{min-height:0;width:20px;height:20px;padding:0}
+#saving .equipment-item{align-items:center;gap:10px;min-width:0}
+#saving .equipment-item-info{min-width:0;overflow-wrap:anywhere}
+#saving .equipment-item-actions{display:flex;flex-direction:row;gap:6px;flex:0 0 auto}
+#saving .equipment-action-edit,#saving .equipment-action-delete{min-width:58px;min-height:38px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);font-size:14px;font-weight:800;white-space:nowrap;background:#fff;color:var(--text)}
+#saving .equipment-action-delete{color:#b42318;border-color:#f0c7c3}
+#savingResult{min-width:0;overflow:hidden}
+#savingResult .card{min-width:0;padding:12px}
+#savingResult .saving-report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+#savingResult .saving-report-summary>div:first-child{grid-column:1/-1;background:#eff6ff;border-color:#bfdbfe}
+#savingResult .saving-report-summary>div:first-child strong{font-size:24px;color:#175cd3}
+.saving-report-intro{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 10px}
+.saving-equipment-report{border:1px solid var(--line);border-radius:12px;padding:11px;margin:10px 0;background:#fff;min-width:0}
+.saving-equipment-title{display:flex;align-items:center;gap:9px;margin-bottom:9px;min-width:0}
+.saving-equipment-title>span{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#eaf1ff;color:#175cd3;font-weight:900}
+.saving-equipment-title>div{min-width:0}
+.saving-equipment-title b{display:block;font-size:15px;overflow-wrap:anywhere}
+.saving-equipment-title small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.saving-period-card{border-top:1px solid #e7ebf1;padding:9px 0 2px;min-width:0}
+.saving-period-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
+.saving-period-head span{font-size:11px;color:var(--muted);white-space:nowrap}
+.saving-condition-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.saving-condition-grid>div{background:#f8fafc;border:1px solid #e5eaf1;border-radius:9px;padding:9px;min-width:0}
+.saving-condition-grid .saving-condition-new{background:#f0f7ff;border-color:#d5e7ff}
+.saving-condition-grid small{display:block;font-size:11px;color:var(--muted);font-weight:800}
+.saving-condition-grid strong{display:block;font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.saving-condition-grid p{font-size:12px;line-height:1.5;margin:5px 0 0;overflow-wrap:anywhere;color:#344054}
+.saving-period-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 2px 2px;font-size:12px;color:var(--muted)}
+.saving-period-foot b{color:var(--text);font-size:13px}
+.saving-report-note{margin:8px 0 0;padding:8px;background:#fafafa;border-radius:8px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#savingResult .report-table{width:100%;min-width:0;table-layout:fixed;white-space:normal;overflow-wrap:anywhere}
+#savingResult .table-wrap{overflow-x:auto}
+@media(max-width:600px){
+ #saving .equipment-item{align-items:flex-start}
+ #saving .equipment-item-actions{flex-direction:row}
+ #saving .equipment-action-edit,#saving .equipment-action-delete{min-width:52px;padding:7px 8px}
+ #savingResult .saving-report-summary{grid-template-columns:1fr 1fr}
+ #savingResult .saving-report-summary>div:first-child{grid-column:1/-1}
+ .saving-condition-grid{grid-template-columns:1fr 1fr;gap:6px}
+ .saving-condition-grid>div{padding:8px}
+ .saving-condition-grid strong{font-size:13px}
+ #savingResult .report-actions{grid-template-columns:1fr}
+}
+@media(max-width:380px){.saving-condition-grid{grid-template-columns:1fr}}
