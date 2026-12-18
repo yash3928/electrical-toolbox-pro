@@ -697,7 +697,7 @@ function recommendMaterial(){
     const phase=$('matPhase').value, motor=$('matInputMode').value==='motor';
     const kw=motor?Number($('matMotor').value):Number($('matKw').value);
     if(!(kw>0)) throw new Error('부하용량을 입력하세요.');
-    if(phase!=='three') throw new Error('현재 내장 KEC 허용전류표는 3개 부하도체 조건만 검증되어 있습니다. 단상 2개 부하도체 표를 적용하기 전까지 단상 케이블 자동 선정은 제공하지 않습니다.');
+    // 단상 2선식은 KEC 핸드북 부록 표 A230-1-2의 XLPE 2개 부하도체 데이터를 사용한다.
     const pf=Number($('matPf').value), eff=motor?Number($('matEff').value):1;
     if(!(pf>0&&pf<=1&&eff>0&&eff<=1)) throw new Error('역률과 효율은 0 초과 1 이하로 입력하세요.');
     const v=phase==='three'?380:220;
@@ -706,7 +706,8 @@ function recommendMaterial(){
     const cableType=$('matCableType')?.value||'CV';
     const at=BREAKER_RATINGS.slice().sort((a,b)=>a-b).find(a=>a>=ib);
     if(!at) throw new Error('입력 전류에 대응하는 등록 차단기 정격이 없습니다.');
-    const candidates=IND_CABLE_SIZES.map(sq=>({sq,data:getKecAmpacity(cableType,sq,method,temp,group,Number($('matKecSoilFactor')?.value||1),3)})).filter(x=>x.data.ok&&x.data.iz>=at);
+    const loaded=phase==='three'?3:2;
+    const candidates=IND_CABLE_SIZES.map(sq=>({sq,data:getKecAmpacity(cableType,sq,method,temp,group,Number($('matKecSoilFactor')?.value||1),loaded)})).filter(x=>x.data.ok&&x.data.iz>=at);
     if(!candidates.length) throw new Error('선택한 KEC 조건에서 차단기 정격 이상을 만족하는 케이블 기준값이 없습니다. 공사방법·온도·집합 조건 또는 케이블 굵기를 재검토하세요.');
     const cable=candidates[0], iz=cable.data.iz;
     const loc=LOCATION_RULES[$('matLocation').value], conduitType=loc.conduitType;
@@ -715,13 +716,34 @@ function recommendMaterial(){
     const checks=coordinationRows(ib,at,iz);
     const coordOk=checks.every(x=>x.ok);
     $('matResult').innerHTML=`<div class="card"><h3>KEC 기준 자재 선정 결과</h3><div class="actions"><button class="secondary" onclick="copyElementText('matResult')">결과 복사</button></div>
-      <div class="table-wrap"><table class="report-table"><tbody><tr><th>전원 방식</th><td>${phase==='three'?'삼상 380V':'단상 220V'}</td></tr><tr><th>부하용량</th><td>${num(kw,2)}kW${motor?' (모터 부하)':''}</td></tr><tr><th>설계전류 Ib</th><td>${num(ib,2)}A</td></tr><tr><th>차단기 후보 In</th><td>${at}A (표준 정격 후보)</td></tr><tr><th>케이블</th><td>${cableType} ${phase==='three'?'4C':'3C'} × ${cable.sq}SQ</td></tr><tr><th>기준 허용전류</th><td>${num(cable.data.base,1)}A</td></tr><tr><th>보정 후 허용전류 Iz</th><td>${num(iz,1)}A</td></tr><tr><th>공사방법</th><td>${KEC_METHOD_NAMES[method]}</td></tr><tr><th>온도 / 집합 보정</th><td>${temp}℃ / ${num(group,2)}</td></tr><tr><th>압착단자 참고</th><td>${terminalRecommendation(cable.sq)} (기기 단자 치수 확인 필수)</td></tr><tr><th>단자대 참고</th><td>${at<=30?'30A':at<=60?'60A':at<=100?'100A':at<=200?'200A':'제조사 정격 확인'} / ${phase==='three'?'4P':'2P'} (제조사 정격 확인)</td></tr><tr><th>전선관 참고</th><td>${conduitType}${conduitSize} · ${fit.connector}, ${fit.insert}, ${fit.saddle}</td></tr></tbody></table></div>
-      <div class="basis"><b>KEC 212.4.1 기본조건 Ib ≤ In ≤ Iz: ${coordOk?'충족':'미충족'}</b><br>${checks.map(c=>`${c.label}: ${c.ok?'충족':'미충족'} (${c.detail})`).join('<br>')}<br><br>본 결과는 Cu XLPE 90℃, 3개 부하도체, 선택 공사방법 및 입력 보정조건에 따른 후보입니다. I₂ ≤ 1.45Iz, 단락보호, 차단용량, 전압강하, 기동전류, 실제 케이블 심수·단자온도 및 제조사 형번은 별도 검토해야 합니다. 모터는 실제 설계전류와 기동·보호 방식에 따라 재검토하세요.</div>
+      <div class="table-wrap"><table class="report-table"><tbody><tr><th>전원 방식</th><td>${phase==='three'?'삼상 380V':'단상 220V'}</td></tr><tr><th>부하용량</th><td>${num(kw,2)}kW${motor?' (모터 부하)':''}</td></tr><tr><th>설계전류 Ib</th><td>${num(ib,2)}A</td></tr><tr><th>차단기 후보 In</th><td>${at}A (표준 정격 후보)</td></tr><tr><th>케이블</th><td>${cableType} ${phase==='three'?'4C':'3C'} × ${cable.sq}SQ</td></tr><tr><th>부하도체 수</th><td>${loaded}개 (${phase==='three'?'삼상 3상선':'단상 L·N 2선'} 기준, 보호도체 PE는 부하도체 수에서 제외)</td></tr><tr><th>기준 허용전류</th><td>${num(cable.data.base,1)}A</td></tr><tr><th>적용 허용전류표</th><td>${cable.data.tableSource}</td></tr><tr><th>보정 후 허용전류 Iz</th><td>${num(iz,1)}A</td></tr><tr><th>공사방법</th><td>${KEC_METHOD_NAMES[method]}</td></tr><tr><th>온도 / 집합 보정</th><td>${temp}℃ / ${num(group,2)}</td></tr><tr><th>압착단자 참고</th><td>${terminalRecommendation(cable.sq)} (기기 단자 치수 확인 필수)</td></tr><tr><th>단자대 참고</th><td>${at<=30?'30A':at<=60?'60A':at<=100?'100A':at<=200?'200A':'제조사 정격 확인'} / ${phase==='three'?'4P':'2P'} (제조사 정격 확인)</td></tr><tr><th>전선관 참고</th><td>${conduitType}${conduitSize} · ${fit.connector}, ${fit.insert}, ${fit.saddle}</td></tr></tbody></table></div>
+      <div class="basis"><b>KEC 212.4.1 기본조건 Ib ≤ In ≤ Iz: ${coordOk?'충족':'미충족'}</b><br>${checks.map(c=>`${c.label}: ${c.ok?'충족':'미충족'} (${c.detail})`).join('<br>')}<br><br>본 결과는 Cu XLPE 90℃, ${loaded}개 부하도체(${phase==='three'?'삼상':'단상'}), 선택 공사방법 및 입력 보정조건에 따른 후보입니다. 적용 기준표: ${cable.data.tableSource}. I₂ ≤ 1.45Iz, 단락보호, 차단용량, 전압강하, 기동전류, 실제 케이블 심수·단자온도 및 제조사 형번은 별도 검토해야 합니다. 모터는 실제 설계전류와 기동·보호 방식에 따라 재검토하세요.</div>
       <div class="basis">압착단자·단자대·전선관 부속의 세부 치수와 정격은 KEC가 일괄 지정하지 않습니다. 해당 항목은 케이블 단면적과 기기 단자 치수, 제품 제조사 카탈로그 및 관련 제품규격으로 최종 확인합니다.</div></div>`;
     $('matResult').classList.remove('hidden');
   }catch(e){alert(e.message)}
 }
 // ===== KEC ampacity reference dataset and coordination =====
+// Cu XLPE/EPR 90℃, 2개 부하도체, 기중 30℃ / 지중 20℃, 1회로.
+// 출처: KEC 핸드북 부록 표 A230-1-2(b), 인쇄면 965 / KS C IEC 60364-5-52 표 B.52.3.
+// 열 순서: A1, A2, B1, B2, C, D1, D2. 값이 없는 조합은 null로 유지한다.
+const KEC_AMPACITY_90C_CU_2LOADED = {
+"1.5":{"A1":19,"A2":18.5,"B1":23,"B2":22,"C":24,"D1":25,"D2":27},
+"2.5":{"A1":26,"A2":25,"B1":31,"B2":30,"C":33,"D1":33,"D2":35},
+"4":{"A1":35,"A2":33,"B1":42,"B2":40,"C":45,"D1":43,"D2":46},
+"6":{"A1":45,"A2":42,"B1":54,"B2":51,"C":58,"D1":53,"D2":58},
+"10":{"A1":61,"A2":57,"B1":75,"B2":69,"C":80,"D1":71,"D2":77},
+"16":{"A1":81,"A2":76,"B1":100,"B2":91,"C":107,"D1":91,"D2":100},
+"25":{"A1":106,"A2":99,"B1":133,"B2":119,"C":138,"D1":116,"D2":129},
+"35":{"A1":131,"A2":121,"B1":164,"B2":146,"C":171,"D1":139,"D2":155},
+"50":{"A1":158,"A2":145,"B1":198,"B2":175,"C":209,"D1":164,"D2":183},
+"70":{"A1":200,"A2":183,"B1":253,"B2":221,"C":269,"D1":203,"D2":225},
+"95":{"A1":241,"A2":220,"B1":306,"B2":265,"C":328,"D1":239,"D2":270},
+"120":{"A1":278,"A2":253,"B1":354,"B2":305,"C":382,"D1":271,"D2":306},
+"150":{"A1":318,"A2":290,"B1":393,"B2":334,"C":441,"D1":306,"D2":343},
+"185":{"A1":362,"A2":329,"B1":449,"B2":384,"C":506,"D1":343,"D2":387},
+"240":{"A1":424,"A2":386,"B1":528,"B2":459,"C":599,"D1":395,"D2":448},
+"300":{"A1":486,"A2":442,"B1":603,"B2":532,"C":693,"D1":446,"D2":502}
+};
 // Cu conductor, XLPE 90°C, one circuit, 3 loaded conductors; air 30°C / soil 20°C.
 // Reference transcription from KEC Handbook Appendix 230-1 / KS C IEC 60364-5-52 Annex B.
 const KEC_AMPACITY_90C_CU_3LOADED = {"1.5":{"A1":17,"A2":16.5,"B1":20,"B2":19.5,"C":22,"D1":22,"D2":23,"E":23,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"2.5":{"A1":23,"A2":22,"B1":28,"B2":26,"C":30,"D1":28,"D2":30,"E":32,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"4":{"A1":31,"A2":30,"B1":37,"B2":35,"C":40,"D1":36,"D2":39,"E":42,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"6":{"A1":40,"A2":38,"B1":48,"B2":44,"C":52,"D1":44,"D2":49,"E":54,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"10":{"A1":54,"A2":51,"B1":66,"B2":60,"C":71,"D1":58,"D2":65,"E":75,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"16":{"A1":73,"A2":68,"B1":88,"B2":80,"C":96,"D1":75,"D2":84,"E":100,"F_TRI":null,"F_FLAT":null,"G_H":null,"G_V":null},"25":{"A1":95,"A2":89,"B1":117,"B2":105,"C":119,"D1":96,"D2":107,"E":127,"F_TRI":135,"F_FLAT":141,"G_H":182,"G_V":161},"35":{"A1":117,"A2":109,"B1":144,"B2":128,"C":147,"D1":115,"D2":129,"E":158,"F_TRI":169,"F_FLAT":176,"G_H":226,"G_V":201},"50":{"A1":141,"A2":130,"B1":175,"B2":154,"C":179,"D1":135,"D2":153,"E":192,"F_TRI":207,"F_FLAT":216,"G_H":275,"G_V":246},"70":{"A1":179,"A2":164,"B1":222,"B2":194,"C":229,"D1":167,"D2":188,"E":246,"F_TRI":268,"F_FLAT":279,"G_H":353,"G_V":318},"95":{"A1":216,"A2":197,"B1":269,"B2":233,"C":278,"D1":197,"D2":226,"E":298,"F_TRI":328,"F_FLAT":342,"G_H":430,"G_V":389},"120":{"A1":249,"A2":227,"B1":312,"B2":268,"C":322,"D1":223,"D2":257,"E":346,"F_TRI":383,"F_FLAT":400,"G_H":500,"G_V":454},"150":{"A1":285,"A2":259,"B1":342,"B2":300,"C":371,"D1":251,"D2":287,"E":399,"F_TRI":444,"F_FLAT":464,"G_H":577,"G_V":527},"185":{"A1":324,"A2":295,"B1":384,"B2":340,"C":424,"D1":281,"D2":324,"E":456,"F_TRI":510,"F_FLAT":533,"G_H":661,"G_V":605},"240":{"A1":380,"A2":346,"B1":450,"B2":398,"C":500,"D1":324,"D2":375,"E":538,"F_TRI":607,"F_FLAT":634,"G_H":781,"G_V":719},"300":{"A1":435,"A2":396,"B1":514,"B2":455,"C":576,"D1":365,"D2":419,"E":621,"F_TRI":703,"F_FLAT":736,"G_H":902,"G_V":833},"400":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":823,"F_FLAT":868,"G_H":1085,"G_V":1008},"500":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":946,"F_FLAT":998,"G_H":1253,"G_V":1169},"630":{"A1":null,"A2":null,"B1":null,"B2":null,"C":null,"D1":null,"D2":null,"E":null,"F_TRI":1088,"F_FLAT":1151,"G_H":1454,"G_V":1362}};
@@ -748,8 +770,9 @@ const KEC_METHOD_NAMES={A1:'A1 단열벽 전선관·단심',A2:'A2 단열벽 전
 const KEC_XLPE_AIR_TEMP_FACTOR={20:1.08,25:1.04,30:1.00,35:0.96,40:0.91,45:0.87,50:0.82,55:0.76,60:0.71,65:0.65,70:0.58,75:0.50,80:0.41};
 function getKecAmpacity(type,sq,method,temp,group,soilFactor,loaded){
   if(!['CV','FCV'].includes(type)) return {ok:false,reason:'현재 자동 기준표는 구리도체 XLPE 90℃ CV/F-CV만 지원합니다. HIV/HFIX/KIV는 해당 절연체의 공식 허용전류표 값을 별도로 확인해야 합니다.'};
-  if(Number(loaded)!==3) return {ok:false,reason:'현재 내장 기준표는 3개 부하도체 조건만 지원합니다. 2개 또는 4개 부하도체는 해당 조건의 KS C IEC 60364-5-52 원표 값을 확인해 별도 검토해야 합니다.'};
-  const base=KEC_AMPACITY_90C_CU_3LOADED[String(sq)]?.[method];
+  if(![2,3].includes(Number(loaded))) return {ok:false,reason:'현재 내장 기준표는 2개 또는 3개 부하도체 조건만 지원합니다. 그 외 조건은 해당 KEC/KS 원표를 별도로 확인해야 합니다.'};
+  const table=Number(loaded)===2?KEC_AMPACITY_90C_CU_2LOADED:KEC_AMPACITY_90C_CU_3LOADED;
+  const base=table[String(sq)]?.[method];
   if(!(Number(base)>0)) return {ok:false,reason:'선택한 SQ·공사방법 조합은 기준표에 값이 없습니다. 임의 보간하지 않고 수동 확인이 필요합니다.'};
   const t=Number(temp), gf=Number(group), sf=Number(soilFactor);
   if(!(gf>0&&gf<=1.5)) return {ok:false,reason:'집합 보정계수는 0 초과 1.5 이하로 입력하세요.'};
@@ -762,7 +785,7 @@ function getKecAmpacity(type,sq,method,temp,group,soilFactor,loaded){
     tf=KEC_XLPE_AIR_TEMP_FACTOR[t]; tempBasis=`기중 ${t}℃ 보정계수 ${tf}`;
   }
   const iz=Number(base)*tf*gf;
-  return {ok:true,base:Number(base),tempFactor:tf,groupFactor:gf,iz,methodName:KEC_METHOD_NAMES[method],tempBasis};
+  return {ok:true,base:Number(base),tempFactor:tf,groupFactor:gf,iz,methodName:KEC_METHOD_NAMES[method],tempBasis,loadedConductors:Number(loaded),tableSource:Number(loaded)===2?'KEC 핸드북 부록 표 A230-1-2(b) / KS C IEC 60364-5-52 표 B.52.3':'KEC 핸드북 부록 표 A230-1-2(d) / KS C IEC 60364-5-52 표 B.52.5'};
 }
 function coordinationRows(ib,inn,iz){
   const checks=[];

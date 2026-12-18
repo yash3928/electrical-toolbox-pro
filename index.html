@@ -11,15 +11,15 @@
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="전기 실무 Toolbox" name="apple-mobile-web-app-title"/>
 <!-- Chrome / Edge desktop favicon: icon files are stored in the repository root -->
-<link href="./icon-lightning.svg?v=10.59.3" rel="icon" type="image/svg+xml"/>
-<link href="./favicon-32.png?v=10.59.3" rel="icon" sizes="32x32" type="image/png"/>
-<link href="./favicon-16.png?v=10.59.3" rel="icon" sizes="16x16" type="image/png"/>
-<link href="./favicon-32.png?v=10.59.3" rel="shortcut icon" type="image/png"/>
+<link href="./icon-lightning.svg?v=10.59.5" rel="icon" type="image/svg+xml"/>
+<link href="./favicon-32.png?v=10.59.5" rel="icon" sizes="32x32" type="image/png"/>
+<link href="./favicon-16.png?v=10.59.5" rel="icon" sizes="16x16" type="image/png"/>
+<link href="./favicon-32.png?v=10.59.5" rel="shortcut icon" type="image/png"/>
 <!-- iPhone home-screen icon -->
-<link href="./apple-touch-icon.png?v=10.59.3" rel="apple-touch-icon" sizes="180x180"/>
+<link href="./apple-touch-icon.png?v=10.59.5" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
-<link href="./manifest.json?v=10.59.3" rel="manifest"/>
-<link href="style.css?v=10.59.3" rel="stylesheet"/>
+<link href="./manifest.json?v=10.59.5" rel="manifest"/>
+<link href="style.css?v=10.59.5" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -139,7 +139,7 @@
             <select id="matMotor"></select>
 </label>
 <label>전선 종류<select id="matCableType"><option value="CV">CV 케이블 (Cu/XLPE 90℃)</option><option value="FCV">F-CV 케이블 (Cu/XLPE 90℃)</option></select></label>
-<input id="matKecMethod" type="hidden" value="B2"><input id="matKecTemp" type="hidden" value="30"><input id="matKecGroup" type="hidden" value="1.00"><input id="matKecSoilFactor" type="hidden" value="1.00"><p class="help full">간편 산정 기준: KEC 공사방법 B2(일반적인 전선관 내 다심케이블), 구리 XLPE 90℃, 주위온도 30℃, 집합 보정계수 1.00, 3개 부하도체. 실제 포설 조건이 다르면 정밀 검토가 필요합니다.</p>
+<input id="matKecMethod" type="hidden" value="B2"><input id="matKecTemp" type="hidden" value="30"><input id="matKecGroup" type="hidden" value="1.00"><input id="matKecSoilFactor" type="hidden" value="1.00"><p class="help full">현장 기본 적용: KEC 공사방법 B2(일반적인 전선관 내 다심케이블 포설), 구리 XLPE 90℃, 기중 30℃, 집합 보정계수 1.00. 단상 220V는 L·N 2개 부하도체 기준표, 삼상 380V는 R·S·T 3개 부하도체 기준표를 각각 적용합니다(PE 보호도체 제외). B2는 기본값이며 실제 설치 형태가 사진의 다른 공사방법에 해당하면 해당 방법으로 변경해 산정해야 합니다.</p>
 <label>전선관 설치 위치(부속 참고용)<select id="matLocation"><option value="indoorHidden">실내 매입/은폐</option><option value="indoorExposed">실내 노출/기계 주변</option><option value="outdoorWet">옥외/습기 우려</option></select></label>
 <label>역률 PF
             <input id="matPf" max="1" min="0.1" step="0.01" type="number" value="0.90"/>
@@ -230,7 +230,7 @@
 <input id="indBreakerAT" type="hidden" value="30">
 <label>전선·케이블 종류<select id="breakerCableType"></select></label>
 <label>전선·케이블 굵기<select id="breakerCableSq"></select></label>
-<input id="breakerKecMethod" type="hidden" value="B2"><input id="breakerKecTemp" type="hidden" value="30"><input id="breakerKecGroup" type="hidden" value="1.00"><input id="breakerKecSoilFactor" type="hidden" value="1.00"><p class="basis">간편 산정 기준: KEC B2 · 구리 XLPE 90℃ · 30℃ · 집합 보정 1.00 · 3개 부하도체. 실제 포설 조건이 다르면 정밀 검토가 필요합니다.</p>
+<input id="breakerKecMethod" type="hidden" value="B2"><input id="breakerKecTemp" type="hidden" value="30"><input id="breakerKecGroup" type="hidden" value="1.00"><input id="breakerKecSoilFactor" type="hidden" value="1.00"><p class="basis">현장 기본값: KEC B2(일반 전선관 내 다심케이블) · 구리 XLPE 90℃ · 기중 30℃ · 집합 보정 1.00 · 삼상 3개 부하도체. 단상 회로는 L·N 2개 부하도체 기준표를 별도 적용해야 하며, 실제 설치 형태가 다르면 해당 공사방법을 선택해 재검토합니다.</p>
 <label id="indSensitivityWrap">정격감도전류<select id="indSensitivity"><option value="30">30mA</option><option value="100">100mA</option><option value="200">200mA</option><option value="500">500mA</option></select></label>
 </div>
 <p class="basis">부하전류·케이블 굵기·KEC 공사방법 및 보정조건으로 차단기 정격 후보를 검토합니다. 자동 기준은 구리 XLPE 다심·3개 부하도체 조건입니다. 기본 과부하 보호조건만 비교하며 최종 제품 형번·차단용량·I₂ 동작특성은 제조사 자료로 확인하세요.</p>
@@ -243,7 +243,7 @@
 <div class="grid">
 <label>케이블 종류<select id="indCableType"></select></label>
 <label>케이블 굵기<select id="indCableSq"></select></label>
-<input id="indCableMethod" type="hidden" value="B2"><input id="indCableTemp" type="hidden" value="30"><input id="indCableGroup" type="hidden" value="1.00"><input id="indCableSoilFactor" type="hidden" value="1.00"><p class="basis">간편 산정 기준: KEC B2 · 구리 XLPE 90℃ · 30℃ · 집합 보정 1.00 · 3개 부하도체. 실제 포설 조건이 다르면 정밀 검토가 필요합니다.</p>
+<input id="indCableMethod" type="hidden" value="B2"><input id="indCableTemp" type="hidden" value="30"><input id="indCableGroup" type="hidden" value="1.00"><input id="indCableSoilFactor" type="hidden" value="1.00"><p class="basis">현장 기본값: KEC B2(일반 전선관 내 다심케이블) · 구리 XLPE 90℃ · 기중 30℃ · 집합 보정 1.00 · 삼상 3개 부하도체. 단상 회로는 L·N 2개 부하도체 기준표를 별도 적용해야 하며, 실제 설치 형태가 다르면 해당 공사방법을 선택해 재검토합니다.</p>
 </div>
 <p class="basis">케이블 종류와 굵기를 선택하면 기준 허용전류를 바로 표시합니다. 기준값이 마련된 절연체·도체 조합만 자동 표시하며, 별도 기준표가 필요한 케이블은 제조사 카탈로그 확인 안내가 표시됩니다.</p>
 <div class="result" id="indCableResult"></div>
@@ -635,7 +635,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="database.js?v=10.53.4"></script>
-<script src="script.js?v=10.59.3"></script>
+<script src="script.js?v=10.59.5"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {
