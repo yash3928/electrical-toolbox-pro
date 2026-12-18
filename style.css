@@ -696,7 +696,7 @@ h4{margin:8px 0 6px;font-size:14px}
 .icon-tariff:before{background:linear-gradient(90deg,#9bb6ca 0 20%,transparent 20% 30%,#6e93b1 30% 50%,transparent 50% 60%,#9bb6ca 60%)}
 
 
-/* v10.59.2: real equipment menu thumbnails and unified compact numbered selectors */
+/* v10.59.3: real equipment menu thumbnails and unified compact numbered selectors */
 .menu-icon.photo-icon{width:42px;height:42px;flex:0 0 42px;overflow:hidden;padding:0;background:#e8edf2;border:1px solid #d5dde6;border-radius:10px}
 .menu-icon.photo-icon:before{display:none!important}
 .menu-icon.photo-icon img{display:block;width:100%;height:100%;object-fit:cover}
@@ -705,3 +705,19 @@ h4{margin:8px 0 6px;font-size:14px}
 .material-page-btn .submenu-number,.calc-page-btn .submenu-number{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;min-width:28px;height:26px;border-radius:7px;background:#e9eef5;color:#475569;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
 .material-page-btn b,.calc-page-btn b{font-size:11px;font-weight:650}
 @media(max-width:600px){.material-page-list,.calc-page-list{grid-template-columns:1fr}.material-page-btn,.calc-page-btn{min-height:46px;height:auto;padding:10px 12px;font-size:14px}.material-page-btn .submenu-number,.calc-page-btn .submenu-number{font-size:12px}}
+
+
+/* v10.59.3: unified numbered selector UI */
+.converter-number,.catalog-group-number,.guide-menu-number,.guide-category-grid .guide-category:before,.guide-model-grid .guide-model:before{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;min-width:28px;height:26px;border-radius:7px;background:#e9eef5;color:#475569;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.converter-menu-item,.catalog-group-header .catalog-group-toggle,.guide-category,.guide-model{display:flex;align-items:center;gap:8px}
+.converter-menu-item{min-height:46px;height:auto;padding:10px 12px;border-radius:11px;font-size:14px;line-height:1.25;font-weight:700;cursor:pointer}
+.catalog-group-number{font-size:12px!important}
+.catalog-group-count{display:none!important}
+.guide-category-grid{counter-reset:guide-category}
+.guide-category-grid .guide-category:before{counter-increment:guide-category;content:counter(guide-category,decimal-leading-zero)}
+.guide-model-grid{counter-reset:guide-model}
+.guide-model-grid .guide-model:before{counter-increment:guide-model;content:counter(guide-model,decimal-leading-zero)}
+.guide-menu-number{margin-right:2px}
+.guide-category,.guide-model{min-height:46px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.25}
+.converter-number{font-size:12px!important}
+@media(max-width:600px){.converter-menu-item,.guide-category,.guide-model{min-height:46px;height:auto;font-size:14px}.converter-number,.catalog-group-number,.guide-menu-number,.guide-category-grid .guide-category:before,.guide-model-grid .guide-model:before{font-size:12px}}

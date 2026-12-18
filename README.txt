@@ -1,4 +1,4 @@
-Electrical Toolbox Pro v10.59.2
+Electrical Toolbox Pro v10.59.3
 - 기능 메뉴 이벤트 위임 방식으로 보강
 - 전기 계산기 명칭 및 하위 메뉴 번호/크기 통일
 - 기능 메뉴 사진형 썸네일 추가
