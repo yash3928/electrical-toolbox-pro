@@ -212,12 +212,12 @@
 <section class="panel" id="materialIndividual">
 <div class="card">
 <h2>🧰 개별 자재선정</h2>
-<div class="calc-tabs material-tabs">
-<button class="calc-tab active" data-material-tool="breaker" type="button">차단기</button>
-<button class="calc-tab" data-material-tool="cable" type="button">전선·케이블</button>
-<button class="calc-tab" data-material-tool="lug" type="button">압착단자</button>
-<button class="calc-tab" data-material-tool="terminal" type="button">단자대</button>
-<button class="calc-tab" data-material-tool="conduit" type="button">전선관·부속</button>
+<div class="material-page-list" id="materialPageList">
+<button class="material-page-btn" data-material-tool="breaker" type="button"><span>1.</span> 차단기 개별 선정 <b>열기 ›</b></button>
+<button class="material-page-btn" data-material-tool="cable" type="button"><span>2.</span> 전선·케이블 허용전류 <b>열기 ›</b></button>
+<button class="material-page-btn" data-material-tool="lug" type="button"><span>3.</span> 케이블 압착단자 선정 <b>열기 ›</b></button>
+<button class="material-page-btn" data-material-tool="terminal" type="button"><span>4.</span> 단자대 규격 선정 <b>열기 ›</b></button>
+<button class="material-page-btn" data-material-tool="conduit" type="button"><span>5.</span> 전선관·부속 선정 <b>열기 ›</b></button>
 </div>
 </div>
 <div class="material-tool-panel active" id="material-tool-breaker">
@@ -227,13 +227,13 @@
 <label>차단기 종류<select id="indBreakerType"><option value="MCCB">MCCB 배선용차단기</option><option value="ELB">ELB 누전차단기</option></select></label>
 <label>극수<select id="indBreakerPole"><option value="2P">2P</option><option selected="" value="3P">3P</option><option value="4P">4P</option></select></label>
 <label>프레임(AF)<select id="indBreakerAF"><option>30</option><option>50</option><option>60</option><option>100</option><option>125</option><option>150</option><option>225</option><option>250</option><option>400</option></select></label>
-<label>정격전류(AT)<select id="indBreakerAT"></select></label>
+<label>정격전류(AT)<select id="indBreakerAT"></select></label><label>부하전류(A)<input id="indBreakerLoad" type="number" min="0.1" step="0.1" placeholder="예: 24"/></label>
 <label id="indSensitivityWrap">정격감도전류<select id="indSensitivity"><option value="30">30mA</option><option value="100">100mA</option><option value="200">200mA</option><option value="500">500mA</option></select></label>
 </div>
 <p class="basis">차단기 종류, 극수, 프레임 및 정격전류를 선택해 단품 규격을 확인합니다. 케이블 허용전류는 전선·케이블 메뉴에서 별도로 확인하세요.</p>
 <div class="result" id="indBreakerResult"></div>
 </div>
-</div>
+<div class="material-close-wrap"><button class="secondary material-close-btn" type="button">닫기</button></div></div>
 <div class="material-tool-panel" id="material-tool-cable">
 <div class="card">
 <h3>② 케이블 굵기별 허용전류 확인</h3>
@@ -244,19 +244,19 @@
 <p class="basis">케이블 종류와 굵기를 선택하면 기준 허용전류를 바로 표시합니다. 기준값이 마련된 절연체·도체 조합만 자동 표시하며, 별도 기준표가 필요한 케이블은 제조사 카탈로그 확인 안내가 표시됩니다.</p>
 <div class="result" id="indCableResult"></div>
 </div>
-</div>
+<div class="material-close-wrap"><button class="secondary material-close-btn" type="button">닫기</button></div></div>
 <div class="material-tool-panel" id="material-tool-lug">
-<div class="material-tool-inner"><div class="card"><h2>케이블 압착단자 선정</h2><div class="grid"><label>케이블 종류<select id="cableType"><option value="CV_4C">CV 4C</option><option value="CV_3C">CV 3C</option><option value="CV_2C">CV 2C</option><option value="HIV_SINGLE">HIV/IV 단심</option></select></label><label>케이블 굵기<select id="cableSq"></select></label></div><div class="actions"><button class="primary" id="cableBtn">자재 추천</button></div></div>
+<div class="material-tool-inner"><div class="card"><h2>케이블 압착단자 선정</h2><div class="grid"><label>케이블 종류<select id="cableType"><option value="CV_4C">CV 4C</option><option value="CV_3C">CV 3C</option><option value="CV_2C">CV 2C</option><option value="HIV_SINGLE">HIV/IV 단심</option></select></label><label>케이블 굵기<select id="cableSq"></select></label></div></div>
 <div class="result hidden" id="cableResult"></div></div>
-</div>
+<div class="material-close-wrap"><button class="secondary material-close-btn" type="button">닫기</button></div></div>
 <div class="material-tool-panel" id="material-tool-terminal">
 <div class="material-tool-inner"><div class="card"><h2>단자대 규격별 자재 선정</h2><div class="grid"><label>단자대 정격<select id="tbAmp"></select></label><label>극수<select id="tbPole"><option>2P</option><option>3P</option><option selected="">4P</option></select></label></div><p class="basis" id="tbRangeHint"></p></div>
 <div class="result hidden" id="tbResult"></div></div>
-</div>
+<div class="material-close-wrap"><button class="secondary material-close-btn" type="button">닫기</button></div></div>
 <div class="material-tool-panel" id="material-tool-conduit">
-<div class="material-tool-inner"><div class="card"><h2>전선관 부속 선정</h2><div class="grid"><label>전선관 종류<select id="conduitType"><option value="CD">CD관</option><option value="GW">GW 방수후렉시블관</option></select></label><label>전선관 규격<select id="conduitSize"></select></label></div><div class="actions"><button class="primary" id="conduitBtn">부속 추천</button></div></div>
+<div class="material-tool-inner"><div class="card"><h2>전선관 부속 선정</h2><div class="grid"><label>전선관 종류<select id="conduitType"><option value="CD">CD관</option><option value="GW">GW 방수후렉시블관</option></select></label><label>전선관 규격<select id="conduitSize"></select></label></div></div>
 <div class="result hidden" id="conduitResult"></div></div>
-</div>
+<div class="material-close-wrap"><button class="secondary material-close-btn" type="button">닫기</button></div></div>
 </section>
 <section class="panel" id="materialCatalog">
 <div class="card">

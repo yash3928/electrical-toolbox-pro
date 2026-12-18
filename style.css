@@ -672,3 +672,10 @@ h4{margin:8px 0 6px;font-size:14px}
 .calc-page-btn b{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
 .calc-close-wrap{display:flex;justify-content:center;padding:14px 0 4px}
 .calc-close-btn{min-width:120px}
+
+.material-page-list{display:grid;gap:9px;margin-top:12px}
+.material-page-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text);padding:15px 14px;font-weight:700;min-height:54px}
+.material-page-btn span{color:var(--accent,#2563eb);font-weight:800}
+.material-page-btn b{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.material-close-wrap{display:flex;justify-content:center;padding:14px 0 4px}
+.material-close-btn{min-width:120px}

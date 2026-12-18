@@ -767,14 +767,22 @@ function kecAmpacityResultHtml(data,ib,inn,label){
 const IND_CABLE_SIZES = [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630];
 
 function initIndividualMaterial(){
+  const materialList=$('materialPageList');
   qsa('[data-material-tool]').forEach(btn=>btn.addEventListener('click',()=>{
-    qsa('[data-material-tool]').forEach(x=>x.classList.toggle('active',x===btn));
+    materialList?.classList.add('hidden');
     qsa('.material-tool-panel').forEach(p=>p.classList.toggle('active',p.id==='material-tool-'+btn.dataset.materialTool));
+  }));
+  qsa('.material-close-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    qsa('.material-tool-panel').forEach(p=>p.classList.remove('active'));
+    materialList?.classList.remove('hidden');
+    $('materialIndividual').scrollIntoView({behavior:'smooth',block:'start'});
   }));
   $('indBreakerAT').innerHTML=BREAKER_RATINGS.map(a=>`<option value="${a}">${a}AT</option>`).join('');
   $('indBreakerAT').value='30';syncIndividualBreakerAT();
-  $('indBreakerAF').addEventListener('change',()=>{syncIndividualBreakerAT();showIndividualBreaker();});
+  $('indBreakerLoad').addEventListener('input',recommendIndividualBreakerRating);
+  $('indBreakerAF').addEventListener('change',()=>{syncIndividualBreakerAT();recommendIndividualBreakerRating();showIndividualBreaker();});
   $('indBreakerAT').addEventListener('change',showIndividualBreaker);
+  $('indBreakerPole').addEventListener('change',showIndividualBreaker);
   $('indBreakerType').addEventListener('change',()=>{
     $('indSensitivityWrap').classList.toggle('hidden',$('indBreakerType').value!=='ELB');
     showIndividualBreaker();
@@ -797,14 +805,23 @@ function syncIndividualBreakerAT(){
 }
 
 
+function recommendIndividualBreakerRating(){
+  const load=Number($('indBreakerLoad').value);
+  if(!(load>0)) return;
+  const candidates=BREAKER_RATINGS.filter(a=>a>=load && a<=Number($('indBreakerAF').value));
+  if(candidates.length) $('indBreakerAT').value=String(candidates[0]);
+  showIndividualBreaker();
+}
 function showIndividualBreaker(){
-  const type=$('indBreakerType').value,pole=$('indBreakerPole').value,af=Number($('indBreakerAF').value),at=Number($('indBreakerAT').value);
+  const type=$('indBreakerType').value,pole=$('indBreakerPole').value,af=Number($('indBreakerAF').value),at=Number($('indBreakerAT').value),load=Number($('indBreakerLoad').value);
   if(!(af>0&&at>0&&at<=af)) return;
   const sens=type==='ELB'?`<tr><th>정격감도전류</th><td>${$('indSensitivity').value}mA</td></tr>`:'';
-  $('indBreakerResult').innerHTML=`<div class="card" id="indBreakerReport"><h4>차단기 선정 결과</h4>
-    <div class="metric-grid"><div class="metric"><span>차단기 종류</span><strong>${type}</strong></div><div class="metric"><span>극수 / 정격</span><strong>${pole} · ${af}AF / ${at}AT</strong></div></div>
-    <table class="report-table"><tbody><tr><th>종류</th><td>${type==='MCCB'?'배선용차단기':'누전차단기'}</td></tr><tr><th>극수</th><td>${pole}</td></tr><tr><th>프레임 정격</th><td>${af}AF</td></tr><tr><th>정격전류</th><td>${at}AT</td></tr>${sens}<tr><th>정격차단용량</th><td>현장 예상 단락전류 및 제조사 카탈로그 확인</td></tr></tbody></table>
-    <p class="basis">케이블 굵기와 허용전류는 전선·케이블 메뉴에서 케이블 종류와 SQ를 직접 선택해 확인하세요.</p></div>`;
+  const note=load>0?(at>=load?`입력 부하전류 ${num(load,1)}A 이상인 LS 표준 정격 후보 중 ${at}AT를 표시했습니다.`:'부하전류보다 낮은 정격입니다. 상위 정격을 선택하세요.'):'부하전류 입력 시 LS 표준 정격 후보 중 상위 정격을 자동 선택합니다.';
+  const family=af<=125?'Metasol 소형 MCCB 계열':af<=630?'Metasol MCCB 계열':'Susol MCCB 계열';
+  $('indBreakerResult').innerHTML=`<div class="card" id="indBreakerReport"><h4>LS ELECTRIC 차단기 선정 결과</h4>
+  <div class="metric-grid"><div class="metric"><span>차단기 종류</span><strong>${type}</strong></div><div class="metric"><span>극수 / 정격</span><strong>${pole} · ${af}AF / ${at}AT</strong></div></div>
+  <table class="report-table"><tbody><tr><th>제조사 기준</th><td>LS ELECTRIC · ${family}</td></tr><tr><th>종류</th><td>${type==='MCCB'?'배선용차단기':'누전차단기'}</td></tr><tr><th>극수</th><td>${pole}</td></tr><tr><th>프레임 정격</th><td>${af}AF</td></tr><tr><th>정격전류</th><td>${at}AT</td></tr>${load>0?`<tr><th>입력 부하전류</th><td>${num(load,1)}A</td></tr>`:''}${sens}<tr><th>정격차단용량</th><td>설치점 예상 단락전류 및 LS 세부 형식별 카탈로그 확인</td></tr></tbody></table>
+  <p class="basis">${note} 실제 주문 형번·극수별 판매 여부·Icu/Ics는 LS ELECTRIC 최신 카탈로그로 확인하고 케이블 허용전류 Iz 및 Ib ≤ In ≤ Iz 보호협조 조건을 검토하세요.</p></div>`;
 }
 function availableCableSizes(type){
   return IND_CABLE_SIZES.filter(sq=>cableAmpacity(sq,type).ok);
@@ -830,10 +847,10 @@ function showIndividualCable(){
 
 
 // ===== Accessories =====
-function initConduit(){ $('conduitType').addEventListener('change', renderConduitSizes); $('conduitBtn').addEventListener('click', recommendConduit); renderConduitSizes(); }
+function initConduit(){ $('conduitType').addEventListener('change',()=>{renderConduitSizes();recommendConduit();}); $('conduitSize').addEventListener('change',recommendConduit); renderConduitSizes(); recommendConduit(); }
 function renderConduitSizes(){const t=$('conduitType').value; $('conduitSize').innerHTML=CONDUIT_ACCESSORIES[t].sizes.map(s=>`<option value="${s}">${t}${s}</option>`).join('');}
 function recommendConduit(){const t=$('conduitType').value, s=$('conduitSize').value, f=CONDUIT_ACCESSORIES[t].fittings(s); $('conduitResult').innerHTML=`<div class="card"><h3>${t}${s} 부속</h3><div class="actions"><button class="secondary" onclick="copyElementText('conduitResult')">결과 복사</button></div><table class="report-table"><tbody><tr><th>커넥터</th><td>${f.connector}</td></tr><tr><th>인서트/부싱</th><td>${f.insert}</td></tr><tr><th>새들</th><td>${f.saddle}</td></tr><tr><th>홀커터</th><td>${HOLE_CUTTERS[s]}</td></tr></tbody></table></div>`; $('conduitResult').classList.remove('hidden');}
-function initCable(){ $('cableSq').innerHTML=CABLE_ACCESSORY_DB.map(c=>`<option value="${c.sq}">${c.sq}SQ</option>`).join(''); $('cableBtn').addEventListener('click', recommendCable); }
+function initCable(){ $('cableSq').innerHTML=CABLE_ACCESSORY_DB.map(c=>`<option value="${c.sq}">${c.sq}SQ</option>`).join(''); $('cableType').addEventListener('change',recommendCable); $('cableSq').addEventListener('change',recommendCable); recommendCable(); }
 function recommendCable(){const sq=Number($('cableSq').value), d=CABLE_ACCESSORY_DB.find(c=>c.sq===sq), info=CABLE_TYPE_INFO[$('cableType').value]; $('cableResult').innerHTML=`<div class="card"><h3>결과</h3><div class="actions"><button class="secondary" onclick="copyElementText('cableResult')">결과 복사</button></div><table class="report-table"><tbody><tr><th>케이블</th><td>${info.label} × ${sq}SQ</td></tr><tr><th>압착단자</th><td>${terminalRecommendation(sq)}</td></tr><tr><th>비고</th><td>${info.note}</td></tr></tbody></table></div>`; $('cableResult').classList.remove('hidden');}
 function initTerminalBlock(){
   $('tbAmp').innerHTML=TERMINAL_BLOCK_DB.map(t=>`<option value="${t.amp}">${t.amp}A 단자대</option>`).join('');
