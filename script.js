@@ -99,9 +99,16 @@ async function loadTariffJson(){
 // ===== Added calculators (v10.9.0) =====
 function initCalculator(){
   if(!$('curPhase')) return;
-  qsa('.calc-tab[data-calc]').forEach(btn=>btn.addEventListener('click',()=>{
-    qsa('.calc-tab[data-calc]').forEach(x=>x.classList.toggle('active',x===btn));
-    qsa('.calc-panel').forEach(x=>x.classList.toggle('active',x.id==='calc-'+btn.dataset.calc));
+  const calcList=$('calcPageList');
+  const openCalcPage=(name)=>{
+    if(calcList) calcList.classList.add('hidden');
+    qsa('.calc-panel').forEach(x=>x.classList.toggle('active',x.id==='calc-'+name));
+  };
+  qsa('.calc-page-btn[data-calc]').forEach(btn=>btn.addEventListener('click',()=>openCalcPage(btn.dataset.calc)));
+  qsa('.calc-close-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    qsa('.calc-panel').forEach(x=>x.classList.remove('active'));
+    if(calcList) calcList.classList.remove('hidden');
+    $('calculator').scrollIntoView({behavior:'smooth',block:'start'});
   }));
   $('curPhase').addEventListener('change',()=>{
     $('curVolt').value=$('curPhase').value==='three'?'380':'220';
@@ -117,6 +124,10 @@ function initCalculator(){
   });
   initVoltageDropCalculator();
   $('imbCalcBtn').addEventListener('click',calcImbalance);
+  $('pfCalcBtn').addEventListener('click',calcPowerFactor);
+  $('pfResetBtn').addEventListener('click',()=>{
+    $('pfKw').value='';$('pfCurrent').value='.75';$('pfTarget').value='.95';$('pfResult').classList.add('hidden');
+  });
   $('imbResetBtn').addEventListener('click',()=>{
     ['imbR','imbS','imbT'].forEach(id=>$(id).value='');$('imbResult').classList.add('hidden');
   });
@@ -236,13 +247,22 @@ function calcAmpacity(){
   $('ampResult').innerHTML=`<h4>보정 허용전류 결과</h4><div class="metric-grid"><div class="metric"><span>보정 허용전류 Iz</span><strong>${num(iz,2)} A</strong></div><div class="metric"><span>종합 보정계수</span><strong>${num(total,3)}</strong></div></div><div class="table-wrap"><table class="report-table"><tbody><tr><th>케이블</th><td>${esc($('ampCableType').selectedOptions[0].textContent)} · ${sq?sq+' SQ':'사용자 입력 기준값'}</td></tr><tr><th>공사방법</th><td>${esc(method)}</td></tr><tr><th>기준 Iz</th><td>${num(base,2)} A</td></tr><tr><th>온도 / 집합 / 기타</th><td>${factors.map(x=>num(x,2)).join(' × ')}</td></tr>${checks.map(x=>`<tr><th>${x.label}</th><td><span class="badge ${x.ok?'ok':'danger'}">${x.ok?'적합':'검토 필요'}</span> ${x.detail}</td></tr>`).join('')}</tbody></table></div><p class="basis">${checks.length===2?(ok?'입력한 값 기준으로 Ib ≤ In ≤ Iz 조건을 만족합니다.':'입력한 값 기준으로 보호협조 조건을 만족하지 않습니다.'):'설계전류와 차단기 정격을 모두 입력하면 Ib ≤ In ≤ Iz 조건을 확인할 수 있습니다.'} 공사방법별 기준 Iz 및 보정계수는 해당 KEC/KS 표와 케이블 제조사 자료로 확인한 값을 입력해야 합니다.</p>`;
   $('ampResult').classList.remove('hidden');
 }
+function calcPowerFactor(){
+  const p=Number($('pfKw').value), current=Number($('pfCurrent').value), target=Number($('pfTarget').value);
+  if(!(p>0&&current>0&&current<=1&&target>0&&target<=1)) return alert('유효전력과 역률을 올바르게 입력하세요. 역률은 0 초과 1 이하입니다.');
+  if(target<=current) return alert('목표 역률은 현재 역률보다 크게 입력해야 합니다.');
+  const kvar=p*(Math.tan(Math.acos(current))-Math.tan(Math.acos(target)));
+  const before=p*Math.tan(Math.acos(current)), after=p*Math.tan(Math.acos(target));
+  $('pfResult').innerHTML=`<h4>역률 개선 계산 결과</h4><div class="metric-grid"><div class="metric"><span>필요 콘덴서 용량</span><strong>${num(kvar,2)} kvar</strong></div><div class="metric"><span>보상 전 무효전력</span><strong>${num(before,2)} kvar</strong></div><div class="metric"><span>보상 후 잔여 무효전력</span><strong>${num(after,2)} kvar</strong></div><div class="metric"><span>목표 역률</span><strong>${num(target*100,1)} %</strong></div></div><p class="basis">이론상 필요 용량입니다. 실제 선정 시 표준 용량, 부하 변동, 고조파 및 직렬리액터 적용 여부, 전압·주파수 정격을 확인하세요.</p>`;
+  $('pfResult').classList.remove('hidden');
+}
 function calcImbalance(){
   const a=[Number($('imbR').value),Number($('imbS').value),Number($('imbT').value)];
   if(a.some(x=>!Number.isFinite(x)||x<0)||a.every(x=>x===0)) return alert('R·S·T상 전류를 0 이상으로 입력하세요(세 상 모두 0은 불가).');
   const avg=a.reduce((x,y)=>x+y,0)/3, max=Math.max(...a), min=Math.min(...a);
   const deviations=a.map(x=>Math.abs(x-avg)), maxDev=Math.max(...deviations), rate=maxDev/avg*100;
   const rows=['R상','S상','T상'].map((name,i)=>`<tr><th>${name}</th><td>${num(a[i],2)} A</td><td>${num(deviations[i],2)} A</td></tr>`).join('');
-  $('imbResult').innerHTML=`<h4>불평형률 계산 결과</h4><div class="metric-grid"><div class="metric"><span>평균전류</span><strong>${num(avg,2)} A</strong></div><div class="metric"><span>전류 불평형률</span><strong>${num(rate,2)} %</strong></div></div><div class="table-wrap"><table class="report-table"><thead><tr><th>상</th><th>측정전류</th><th>평균 대비 편차</th></tr></thead><tbody>${rows}</tbody></table></div><p class="basis">최대전류 ${num(max,2)} A / 최소전류 ${num(min,2)} A. 판정 기준은 설비·제조사·적용 규정에 따라 달라질 수 있으므로 본 계산기는 수치 확인용이며 임의의 합격 기준을 적용하지 않습니다.</p>`;
+  $('imbResult').innerHTML=`<h4>불평형률 계산 결과</h4><div class="metric-grid"><div class="metric"><span>평균전류</span><strong>${num(avg,2)} A</strong></div><div class="metric"><span>전류 불평형률</span><strong>${num(rate,2)} %</strong></div></div><div class="table-wrap"><table class="report-table"><thead><tr><th>상</th><th>측정전류</th><th>평균 대비 편차</th></tr></thead><tbody>${rows}</tbody></table></div><p class="basis">최대전류 ${num(max,2)} A / 최소전류 ${num(min,2)} A. 별지 제8호 판정: ${rate<=30?'적합 (30% 이하)':'요주의 (30% 초과)'}. 해당 서식의 전원품질 분석 기준이며 별도 설비 기준을 대체하지 않습니다.</p>`;
   $('imbResult').classList.remove('hidden');
 }
 

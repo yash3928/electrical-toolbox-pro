@@ -280,16 +280,17 @@
 <section class="panel" id="calculator">
 <div class="card">
 <h2>🧮 전기계산기</h2>
-<div class="calc-tabs">
-<button class="calc-tab active" data-calc="current" type="button">부하전류</button>
-<button class="calc-tab" data-calc="voltageDrop" type="button">전압강하</button>
-<button class="calc-tab" data-calc="imbalance" type="button">전류 불평형률</button>
-<button class="calc-tab" data-calc="energy" type="button">전력량</button>
+<div class="calc-page-list" id="calcPageList">
+<button class="calc-page-btn" data-calc="current" type="button"><span>1.</span> 단상·삼상 부하전류 계산 <b>열기 ›</b></button>
+<button class="calc-page-btn" data-calc="voltageDrop" type="button"><span>2.</span> 전압강하 계산 <b>열기 ›</b></button>
+<button class="calc-page-btn" data-calc="imbalance" type="button"><span>3.</span> 3상 전류 불평형률 계산 <b>열기 ›</b></button>
+<button class="calc-page-btn" data-calc="powerFactor" type="button"><span>4.</span> 역률 개선 및 콘덴서 용량 계산 <b>열기 ›</b></button>
+<button class="calc-page-btn" data-calc="energy" type="button"><span>5.</span> 전력량 계산 <b>열기 ›</b></button>
 </div>
 </div>
-<div class="calc-panel active" id="calc-current">
+<div class="calc-panel" id="calc-current">
 <div class="card">
-<h3>① 단상·삼상 부하전류 계산</h3>
+<h3>1. 단상·삼상 부하전류 계산</h3>
 <div class="grid">
 <label>전원 방식<select id="curPhase"><option value="three">삼상 380V</option><option value="single">단상 220V</option></select></label>
 <label>입력 용량 기준<select id="curPowerType"><option value="input">전기 입력전력(kW)</option><option value="output">모터 축출력(kW)</option></select></label>
@@ -302,10 +303,10 @@
 <div class="actions"><button class="primary" id="curCalcBtn" type="button">전류 계산</button><button class="secondary" id="curResetBtn" type="button">초기화</button></div>
 <div class="result hidden" id="curResult"></div>
 </div>
-</div>
+<div class="calc-close-wrap"><button class="secondary calc-close-btn" type="button">닫기</button></div></div>
 <div class="calc-panel" id="calc-voltageDrop">
 <div class="card">
-<h3>② 전압강하 계산</h3>
+<h3>2. 전압강하 계산</h3>
 <div class="grid">
 <label>전원 방식<select id="vdPhase"><option value="three">삼상</option><option value="single">단상</option></select></label>
 <label>전압(V)<input id="vdVolt" min="1" step="1" type="number" value="380"/></label>
@@ -319,23 +320,36 @@
 <div class="actions"><button class="primary" id="vdCalcBtn" type="button">전압강하 계산</button><button class="secondary" id="vdResetBtn" type="button">초기화</button></div>
 <div class="result hidden" id="vdResult"></div>
 </div>
-</div>
+<div class="calc-close-wrap"><button class="secondary calc-close-btn" type="button">닫기</button></div></div>
 <div class="calc-panel" id="calc-imbalance">
 <div class="card">
-<h3>③ 3상 전류 불평형률 계산</h3>
+<h3>3. 3상 전류 불평형률 계산</h3>
 <div class="grid">
 <label>R상 전류(A)<input id="imbR" min="0" placeholder="예: 15" step="0.01" type="number"/></label>
 <label>S상 전류(A)<input id="imbS" min="0" placeholder="예: 12" step="0.01" type="number"/></label>
 <label>T상 전류(A)<input id="imbT" min="0" placeholder="예: 13" step="0.01" type="number"/></label>
 </div>
-<p class="basis">불평형률 = 각 상 전류의 평균값 대비 최대 편차 ÷ 평균값 × 100</p>
+<p class="basis">계산식: (각 상 전류와 3상 평균전류의 최대 편차 ÷ 3상 평균전류) × 100<br>판정 기준: 별지 제8호 — 30% 이하 적합 / 30% 초과 요주의</p>
 <div class="actions"><button class="primary" id="imbCalcBtn" type="button">불평형률 계산</button><button class="secondary" id="imbResetBtn" type="button">초기화</button></div>
 <div class="result hidden" id="imbResult"></div>
 </div>
+<div class="calc-close-wrap"><button class="secondary calc-close-btn" type="button">닫기</button></div></div>
+<div class="calc-panel" id="calc-powerFactor">
+<div class="card">
+<h3>4. 역률 개선 및 콘덴서 용량 계산</h3>
+<div class="grid">
+<label>유효전력 P (kW)<input id="pfKw" min="0.01" step="0.01" type="number" placeholder="예: 75"/></label>
+<label>현재 역률 (PF)<input id="pfCurrent" min="0.01" max="1" step="0.01" type="number" value="0.75"/></label>
+<label>목표 역률 (PF)<input id="pfTarget" min="0.01" max="1" step="0.01" type="number" value="0.95"/></label>
 </div>
+<p class="basis">필요 콘덴서 용량 Qc = P × [tan(cos⁻¹ 현재 역률) − tan(cos⁻¹ 목표 역률)]. 단위는 kW, kvar입니다. 목표 역률은 현재 역률보다 크게 입력하세요.</p>
+<div class="actions"><button class="primary" id="pfCalcBtn" type="button">콘덴서 용량 계산</button><button class="secondary" id="pfResetBtn" type="button">초기화</button></div>
+<div class="result hidden" id="pfResult"></div>
+</div>
+<div class="calc-close-wrap"><button class="secondary calc-close-btn" type="button">닫기</button></div></div>
 <div class="calc-panel" id="calc-energy">
 <div class="card">
-<h3>④ 전력량 계산기 (kWh)</h3>
+<h3>5. 전력량 계산기 (kWh)</h3>
 <div class="calc-tabs energy-modes">
 <button class="energy-mode active" data-energy-mode="kw" type="button">소비전력 기준</button>
 <button class="energy-mode" data-energy-mode="current" type="button">전압·전류 기준</button>
@@ -378,7 +392,7 @@
 </div>
 <div class="result hidden" id="energyResult"></div>
 </div>
-</div>
+<div class="calc-close-wrap"><button class="secondary calc-close-btn" type="button">닫기</button></div></div>
 </section>
 <section class="panel" id="equipmentGuide">
 <div class="card">

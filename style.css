@@ -664,3 +664,11 @@ h4{margin:8px 0 6px;font-size:14px}
 /* v10.58.4: EOCR DMPi remote display exterior photo */
 .eocr-display-photo{width:min(100%,340px);height:176px;margin:12px auto 16px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
 .eocr-display-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:23% 76%}
+
+/* v10.58.5 calculator page selector and close controls */
+.calc-page-list{display:grid;gap:9px;margin-top:12px}
+.calc-page-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text);padding:15px 14px;font-weight:700;min-height:54px}
+.calc-page-btn span{color:var(--accent,#2563eb);font-weight:800}
+.calc-page-btn b{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.calc-close-wrap{display:flex;justify-content:center;padding:14px 0 4px}
+.calc-close-btn{min-width:120px}
