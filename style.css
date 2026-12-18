@@ -680,3 +680,17 @@ h4{margin:8px 0 6px;font-size:14px}
 .material-close-wrap{display:flex;justify-content:center;padding:14px 0 4px}
 .material-close-btn{min-width:120px}
 \n/* v10.58.7: unselected material chooser state */\n.material-tool-panel{display:none}\n.material-tool-panel.active{display:block}\n
+.material-page-btn,.calc-page-btn{font-size:18px;min-height:64px;padding:17px 16px}
+.material-page-btn span,.calc-page-btn span{font-size:21px;min-width:30px}
+@media(max-width:600px){.material-page-btn,.calc-page-btn{font-size:19px;min-height:68px}.material-page-btn span,.calc-page-btn span{font-size:22px}}
+
+.menu-icon.photo-icon{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:linear-gradient(145deg,#edf3f8,#dbe5ee);position:relative;flex:0 0 42px}
+.menu-icon.photo-icon:before{content:"";display:block;width:22px;height:22px;border:2px solid #42566a;border-radius:4px;background:linear-gradient(135deg,#fff,#cbd5df)}
+.icon-tools:before{width:24px;height:14px;transform:rotate(-25deg);border:3px solid #526b80}
+.icon-materials:before{width:22px;height:18px;background:linear-gradient(90deg,#fff 45%,#b8c9d8 46%)}
+.icon-calculator:before{width:18px;height:24px;background:linear-gradient(#b7cbdc 0 30%,#fff 31%);border-radius:3px}
+.icon-converter:before{content:"↔";font-size:23px;font-weight:800;color:#405c73;border:0;background:none}
+.icon-saving:before{width:19px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff7c2 25%,#e9bd55 55%,#9b7b35)}
+.icon-catalog:before{background:repeating-linear-gradient(0deg,#fff 0 4px,#cbd7e1 4px 6px)}
+.icon-guide:before{width:18px;height:24px;background:repeating-linear-gradient(0deg,#fff 0 4px,#c4d1dc 4px 5px)}
+.icon-tariff:before{background:linear-gradient(90deg,#9bb6ca 0 20%,transparent 20% 30%,#6e93b1 30% 50%,transparent 50% 60%,#9bb6ca 60%)}

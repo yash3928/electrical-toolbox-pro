@@ -776,6 +776,8 @@ function resetIndividualMaterialPage(){
   if($('indBreakerType')) $('indBreakerType').value='MCCB';
   if($('indBreakerPole')) $('indBreakerPole').value='3P';
   if($('indBreakerAF')) $('indBreakerAF').value='30';
+  if($('breakerCableType')) $('breakerCableType').selectedIndex=0;
+  if($('breakerCableSq')) $('breakerCableSq').selectedIndex=0;
   if($('indBreakerLoad')) $('indBreakerLoad').value='';
   if($('indBreakerAT')) $('indBreakerAT').value='30';
   if($('indSensitivity')) $('indSensitivity').value='30';
@@ -807,11 +809,15 @@ function initIndividualMaterial(){
     materialList?.classList.remove('hidden');
     $('materialIndividual').scrollIntoView({behavior:'smooth',block:'start'});
   }));
-  $('indBreakerAT').innerHTML=BREAKER_RATINGS.map(a=>`<option value="${a}">${a}AT</option>`).join('');
-  $('indBreakerAT').value='30';syncIndividualBreakerAT();
+  $('breakerCableType').innerHTML=CABLE_TYPE_OPTIONS.map(x=>`<option value="${x.value}">${x.label}</option>`).join('');
+  const fillBreakerCableSizes=()=>{$('breakerCableSq').innerHTML=availableCableSizes($('breakerCableType').value).map(s=>`<option value="${s}">${s}SQ</option>`).join('');};
+  fillBreakerCableSizes();
+  $('breakerCableType').addEventListener('change',()=>{fillBreakerCableSizes();recommendIndividualBreakerRating();});
+  $('breakerCableSq').addEventListener('change',recommendIndividualBreakerRating);
+
   $('indBreakerLoad').addEventListener('input',recommendIndividualBreakerRating);
-  $('indBreakerAF').addEventListener('change',()=>{syncIndividualBreakerAT();if(Number($('indBreakerLoad').value)>0) recommendIndividualBreakerRating();else showIndividualBreaker();});
-  $('indBreakerAT').addEventListener('change',showIndividualBreaker);
+
+
   $('indBreakerPole').addEventListener('change',showIndividualBreaker);
   $('indBreakerType').addEventListener('change',()=>{
     $('indSensitivityWrap').classList.toggle('hidden',$('indBreakerType').value!=='ELB');
@@ -823,7 +829,7 @@ function initIndividualMaterial(){
   populateIndividualCableSizes();
   $('indCableType').addEventListener('change',()=>{populateIndividualCableSizes();showIndividualCable();});
   $('indCableSq').addEventListener('change',showIndividualCable);
-  showIndividualBreaker();
+  $('indBreakerResult').innerHTML='<div class="basis">부하전류와 전선 굵기를 입력하면 차단기 정격을 검토합니다.</div>';
   showIndividualCable();
 }
 
@@ -836,38 +842,23 @@ function syncIndividualBreakerAT(){
 
 
 function recommendIndividualBreakerRating(){
-  const load=Number($('indBreakerLoad').value);
-  if(!(load>0)){
-    $('indBreakerResult').innerHTML='<div class="basis">부하전류(A)를 입력하면 LS ELECTRIC 표준 정격전류 후보를 자동으로 선정합니다.</div>';
-    return;
-  }
-  const ratings=BREAKER_RATINGS.slice().sort((a,b)=>a-b);
-  const selected=ratings.find(a=>a>=load);
-  if(!selected){
-    $('indBreakerResult').innerHTML='<div class="basis">입력 부하전류가 등록된 표준 정격 범위를 초과합니다. 상위 프레임 제품의 LS ELECTRIC 카탈로그를 확인하세요.</div>';
-    return;
-  }
-  const frames=Array.from($('indBreakerAF').options).map(o=>Number(o.value)).sort((a,b)=>a-b);
-  const frame=frames.find(a=>a>=selected);
-  if(!frame){
-    $('indBreakerResult').innerHTML='<div class="basis">해당 정격을 수용할 프레임 정보가 등록되어 있지 않습니다. LS ELECTRIC 공식 카탈로그 확인이 필요합니다.</div>';
-    return;
-  }
-  $('indBreakerAF').value=String(frame);
-  syncIndividualBreakerAT();
-  $('indBreakerAT').value=String(selected);
-  showIndividualBreaker();
+ const load=Number($('indBreakerLoad').value), ct=$('breakerCableType').value, sq=Number($('breakerCableSq').value);
+ if(!(load>0)){ $('indBreakerResult').innerHTML='<div class="basis">부하전류와 전선 굵기를 입력하세요.</div>'; return; }
+ const amp=cableAmpacity(sq,ct);
+ if(!amp.ok){ $('indBreakerResult').innerHTML=`<div class="basis">허용전류 자동 확인 불가: ${esc(amp.reason)}</div>`; return; }
+ const iz=amp.iz, at=BREAKER_RATINGS.slice().sort((x,y)=>x-y).find(x=>x>=load && x<=iz);
+ if(!at){ $('indBreakerResult').innerHTML=`<div class="basis"><strong>적정 정격 후보 없음</strong><br>Ib ${num(load,1)}A / Iz ${num(iz,1)}A. Ib ≤ In ≤ Iz를 만족하는 등록 정격이 없습니다. 전선 굵기 및 설계조건을 재검토하세요.</div>`; return; }
+ $('indBreakerAT').value=String(at); showIndividualBreaker();
 }
 function showIndividualBreaker(){
-  const type=$('indBreakerType').value,pole=$('indBreakerPole').value,af=Number($('indBreakerAF').value),at=Number($('indBreakerAT').value),load=Number($('indBreakerLoad').value);
-  if(!(af>0&&at>0&&at<=af)) return;
-  const sens=type==='ELB'?`<tr><th>정격감도전류</th><td>${$('indSensitivity').value}mA</td></tr>`:'';
-  const note=load>0?(at>=load?`입력 부하전류 ${num(load,1)}A 이상인 LS 표준 정격 후보 중 ${at}AT를 표시했습니다.`:'부하전류보다 낮은 정격입니다. 상위 정격을 선택하세요.'):'부하전류 입력 시 LS 표준 정격 후보 중 상위 정격을 자동 선택합니다.';
-  const family=af<=125?'Metasol 소형 MCCB 계열':af<=630?'Metasol MCCB 계열':'Susol MCCB 계열';
-  $('indBreakerResult').innerHTML=`<div class="card" id="indBreakerReport"><h4>LS ELECTRIC 차단기 선정 결과</h4>
-  <div class="metric-grid"><div class="metric"><span>차단기 종류</span><strong>${type}</strong></div><div class="metric"><span>극수 / 정격</span><strong>${pole} · ${af}AF / ${at}AT</strong></div></div>
-  <table class="report-table"><tbody><tr><th>제조사 기준</th><td>LS ELECTRIC · ${family}</td></tr><tr><th>종류</th><td>${type==='MCCB'?'배선용차단기':'누전차단기'}</td></tr><tr><th>극수</th><td>${pole}</td></tr><tr><th>프레임 정격</th><td>${af}AF</td></tr><tr><th>정격전류</th><td>${at}AT</td></tr>${load>0?`<tr><th>입력 부하전류</th><td>${num(load,1)}A</td></tr>`:''}${sens}<tr><th>정격차단용량</th><td>설치점 예상 단락전류 및 LS 세부 형식별 카탈로그 확인</td></tr></tbody></table>
-  <p class="basis">${note} 실제 주문 형번·극수별 판매 여부·Icu/Ics는 LS ELECTRIC 최신 카탈로그로 확인하고 케이블 허용전류 Iz 및 Ib ≤ In ≤ Iz 보호협조 조건을 검토하세요.</p></div>`;
+ const load=Number($('indBreakerLoad').value), ct=$('breakerCableType').value, sq=Number($('breakerCableSq').value), amp=cableAmpacity(sq,ct);
+ if(!(load>0)||!amp.ok) return;
+ const at=Number($('indBreakerAT').value), iz=amp.iz, pole=$('indBreakerPole').value, type=$('indBreakerType').value;
+ const family=at<=250?'Metasol MCCB/ELCB':'Susol MCCB';
+ $('indBreakerResult').innerHTML=`<div class="card" id="indBreakerReport"><h4>LS ELECTRIC 차단기 선정 및 보호협조 검토</h4>
+ <div class="metric-grid"><div class="metric"><span>추천 정격 In</span><strong>${at}AT</strong></div><div class="metric"><span>케이블 허용전류 Iz</span><strong>${num(iz,1)}A</strong></div></div>
+ <table class="report-table"><tbody><tr><th>차단기 계열 참고</th><td>${family}</td></tr><tr><th>종류 / 극수</th><td>${type==='MCCB'?'배선용차단기':'누전차단기'} / ${pole}</td></tr><tr><th>부하전류 Ib</th><td>${num(load,1)}A</td></tr><tr><th>케이블</th><td>${esc(cableTypeInfo(ct).label)} ${sq}SQ</td></tr><tr><th>검토 조건</th><td>Ib ≤ In ≤ Iz : ${load<=at&&at<=iz?'기본 조건 충족':'조건 미충족'}</td></tr></tbody></table>
+ <p class="basis">허용전류는 내장 기준표의 기본 조건(구리도체·3개 부하도체·B2·30℃)이며 보정계수 미적용입니다. 실제 공사방법·온도·집합배선·단락전류·차단용량·트립특성 및 LS 공식 Product Finder의 실제 형번/극수/정격 조합을 최종 확인하세요.</p></div>`;
 }
 function availableCableSizes(type){
   return IND_CABLE_SIZES.filter(sq=>cableAmpacity(sq,type).ok);

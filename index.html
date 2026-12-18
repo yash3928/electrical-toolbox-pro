@@ -19,7 +19,7 @@
 <link href="./apple-touch-icon.png?v=10.40.0" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
 <link href="./manifest.json?v=10.40.0" rel="manifest"/>
-<link href="style.css?v=10.58.4" rel="stylesheet"/>
+<link href="style.css?v=10.58.8" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -30,14 +30,14 @@
 </header>
 <nav aria-label="기능 메뉴" class="menu-list">
 <h2 class="menu-heading">기능 메뉴</h2>
-<button class="menu-item tab" data-tab="material"><span class="menu-number">01</span><span class="menu-icon">🔧</span><span class="menu-name">통합 자재선정</span><span class="menu-arrow">›</span></button>
-<button class="menu-item tab" data-tab="materialIndividual"><span class="menu-number">02</span><span class="menu-icon">🧰</span><span class="menu-name">개별 자재선정</span><span class="menu-arrow">›</span></button>
-<button class="menu-item tab" data-tab="calculator"><span class="menu-number">03</span><span class="menu-icon">🧮</span><span class="menu-name">전기계산</span><span class="menu-arrow">›</span></button>
-<button class="menu-item tab" data-tab="converter"><span class="menu-number">04</span><span class="menu-icon">⚡</span><span class="menu-name">전기변환기</span><span class="menu-arrow">›</span></button>
-<button class="menu-item tab" data-tab="saving"><span class="menu-number">05</span><span class="menu-icon">💡</span><span class="menu-name">전력절감</span><span class="menu-arrow">›</span></button>
-<button class="menu-item tab" data-tab="materialCatalog"><span class="menu-number">06</span><span class="menu-icon">🗂️</span><span class="menu-name">전기 자재 목록</span><span class="menu-arrow">›</span></button>
-<button class="menu-item tab" data-tab="equipmentGuide"><span class="menu-number">07</span><span class="menu-icon">📘</span><span class="menu-name">전기설비 사용 가이드</span><span class="menu-arrow">›</span></button>
-<button class="menu-item tab" data-tab="tariffAdmin"><span class="menu-number">08</span><span class="menu-icon">📊</span><span class="menu-name">한전 요금표 관리</span><span class="menu-arrow">›</span></button>
+<button class="menu-item tab" data-tab="material"><span class="menu-number">01</span><span class="menu-icon photo-icon icon-tools" aria-hidden="true"></span><span class="menu-name">통합 자재선정</span><span class="menu-arrow">›</span></button>
+<button class="menu-item tab" data-tab="materialIndividual"><span class="menu-number">02</span><span class="menu-icon photo-icon icon-materials" aria-hidden="true"></span><span class="menu-name">개별 자재선정</span><span class="menu-arrow">›</span></button>
+<button class="menu-item tab" data-tab="calculator"><span class="menu-number">03</span><span class="menu-icon photo-icon icon-calculator" aria-hidden="true"></span><span class="menu-name">전기계산</span><span class="menu-arrow">›</span></button>
+<button class="menu-item tab" data-tab="converter"><span class="menu-number">04</span><span class="menu-icon photo-icon icon-converter" aria-hidden="true"></span><span class="menu-name">전기변환기</span><span class="menu-arrow">›</span></button>
+<button class="menu-item tab" data-tab="saving"><span class="menu-number">05</span><span class="menu-icon photo-icon icon-saving" aria-hidden="true"></span><span class="menu-name">전력절감</span><span class="menu-arrow">›</span></button>
+<button class="menu-item tab" data-tab="materialCatalog"><span class="menu-number">06</span><span class="menu-icon photo-icon icon-catalog" aria-hidden="true"></span><span class="menu-name">전기 자재 목록</span><span class="menu-arrow">›</span></button>
+<button class="menu-item tab" data-tab="equipmentGuide"><span class="menu-number">07</span><span class="menu-icon photo-icon icon-guide" aria-hidden="true"></span><span class="menu-name">전기설비 사용 가이드</span><span class="menu-arrow">›</span></button>
+<button class="menu-item tab" data-tab="tariffAdmin"><span class="menu-number">08</span><span class="menu-icon photo-icon icon-tariff" aria-hidden="true"></span><span class="menu-name">한전 요금표 관리</span><span class="menu-arrow">›</span></button>
 </nav>
 <section class="panel" id="converter">
 <div class="card">
@@ -211,23 +211,24 @@
 </section>
 <section class="panel" id="materialIndividual">
 <div class="card">
-<h2>🧰 개별 자재선정</h2>
+<h2>🧰 자재별 선정</h2>
 <div class="material-page-list" id="materialPageList">
-<button class="material-page-btn" data-material-tool="breaker" type="button"><span>1.</span> 차단기 개별 선정 <b>열기 ›</b></button>
-<button class="material-page-btn" data-material-tool="cable" type="button"><span>2.</span> 전선·케이블 허용전류 <b>열기 ›</b></button>
-<button class="material-page-btn" data-material-tool="lug" type="button"><span>3.</span> 케이블 압착단자 선정 <b>열기 ›</b></button>
-<button class="material-page-btn" data-material-tool="terminal" type="button"><span>4.</span> 단자대 규격 선정 <b>열기 ›</b></button>
-<button class="material-page-btn" data-material-tool="conduit" type="button"><span>5.</span> 전선관·부속 선정 <b>열기 ›</b></button>
+<button class="material-page-btn" data-material-tool="breaker" type="button"><span>1.</span> 차단기 선정 <b>열기 ›</b></button>
+<button class="material-page-btn" data-material-tool="cable" type="button"><span>2.</span> 전선·케이블 허용전류 확인 <b>열기 ›</b></button>
+<button class="material-page-btn" data-material-tool="lug" type="button"><span>3.</span> 케이블 압착단자 규격 선정 <b>열기 ›</b></button>
+<button class="material-page-btn" data-material-tool="terminal" type="button"><span>4.</span> 제어반 단자대 규격 선정 <b>열기 ›</b></button>
+<button class="material-page-btn" data-material-tool="conduit" type="button"><span>5.</span> 전선관 및 부속자재 선정 <b>열기 ›</b></button>
 </div>
 </div>
 <div class="material-tool-panel" id="material-tool-breaker">
 <div class="card">
-<h3>① 차단기 단품 선정</h3>
+<h3>1. 차단기 선정</h3>
 <div class="grid">
 <label>차단기 종류<select id="indBreakerType"><option value="MCCB">MCCB 배선용차단기</option><option value="ELB">ELB 누전차단기</option></select></label>
-<label>극수<select id="indBreakerPole"><option value="2P">2P</option><option selected="" value="3P">3P</option><option value="4P">4P</option></select></label>
-<label>프레임(AF)<select id="indBreakerAF"><option>30</option><option>50</option><option>60</option><option>100</option><option>125</option><option>150</option><option>225</option><option>250</option><option>400</option></select></label>
-<label>정격전류(AT)<select id="indBreakerAT"></select></label><label>부하전류(A)<input id="indBreakerLoad" type="number" min="0.1" step="0.1" placeholder="예: 24"/></label>
+<label>극수<select id="indBreakerPole"><option value="2P">2P</option><option selected value="3P">3P</option><option value="4P">4P</option></select></label>
+<label>부하전류 Ib (A)<input id="indBreakerLoad" type="number" min="0.1" step="0.1" placeholder="예: 10"></label>
+<label>전선·케이블 종류<select id="breakerCableType"></select></label>
+<label>전선·케이블 굵기<select id="breakerCableSq"></select></label>
 <label id="indSensitivityWrap">정격감도전류<select id="indSensitivity"><option value="30">30mA</option><option value="100">100mA</option><option value="200">200mA</option><option value="500">500mA</option></select></label>
 </div>
 <p class="basis">차단기 종류, 극수, 프레임 및 정격전류를 선택해 단품 규격을 확인합니다. 케이블 허용전류는 전선·케이블 메뉴에서 별도로 확인하세요.</p>
@@ -236,7 +237,7 @@
 <div class="material-close-wrap"><button class="secondary material-close-btn" type="button">닫기</button></div></div>
 <div class="material-tool-panel" id="material-tool-cable">
 <div class="card">
-<h3>② 케이블 굵기별 허용전류 확인</h3>
+<h3>2. 전선·케이블 허용전류 확인</h3>
 <div class="grid">
 <label>케이블 종류<select id="indCableType"></select></label>
 <label>케이블 굵기<select id="indCableSq"></select></label>
@@ -246,15 +247,15 @@
 </div>
 <div class="material-close-wrap"><button class="secondary material-close-btn" type="button">닫기</button></div></div>
 <div class="material-tool-panel" id="material-tool-lug">
-<div class="material-tool-inner"><div class="card"><h2>케이블 압착단자 선정</h2><div class="grid"><label>케이블 종류<select id="cableType"><option value="CV_4C">CV 4C</option><option value="CV_3C">CV 3C</option><option value="CV_2C">CV 2C</option><option value="HIV_SINGLE">HIV/IV 단심</option></select></label><label>케이블 굵기<select id="cableSq"></select></label></div></div>
+<div class="material-tool-inner"><div class="card"><h2>케이블 압착단자 규격 선정</h2><div class="grid"><label>케이블 종류<select id="cableType"><option value="CV_4C">CV 4C</option><option value="CV_3C">CV 3C</option><option value="CV_2C">CV 2C</option><option value="HIV_SINGLE">HIV/IV 단심</option></select></label><label>케이블 굵기<select id="cableSq"></select></label></div></div>
 <div class="result hidden" id="cableResult"></div></div>
 <div class="material-close-wrap"><button class="secondary material-close-btn" type="button">닫기</button></div></div>
 <div class="material-tool-panel" id="material-tool-terminal">
-<div class="material-tool-inner"><div class="card"><h2>단자대 규격별 자재 선정</h2><div class="grid"><label>단자대 정격<select id="tbAmp"></select></label><label>극수<select id="tbPole"><option>2P</option><option>3P</option><option selected="">4P</option></select></label></div><p class="basis" id="tbRangeHint"></p></div>
+<div class="material-tool-inner"><div class="card"><h2>4. 제어반 단자대 규격 선정</h2><div class="grid"><label>단자대 정격<select id="tbAmp"></select></label><label>극수<select id="tbPole"><option>2P</option><option>3P</option><option selected="">4P</option></select></label></div><p class="basis" id="tbRangeHint"></p></div>
 <div class="result hidden" id="tbResult"></div></div>
 <div class="material-close-wrap"><button class="secondary material-close-btn" type="button">닫기</button></div></div>
 <div class="material-tool-panel" id="material-tool-conduit">
-<div class="material-tool-inner"><div class="card"><h2>전선관 부속 선정</h2><div class="grid"><label>전선관 종류<select id="conduitType"><option value="CD">CD관</option><option value="GW">GW 방수후렉시블관</option></select></label><label>전선관 규격<select id="conduitSize"></select></label></div></div>
+<div class="material-tool-inner"><div class="card"><h2>5. 전선관 및 부속자재 선정</h2><div class="grid"><label>전선관 종류<select id="conduitType"><option value="CD">CD관</option><option value="GW">GW 방수후렉시블관</option></select></label><label>전선관 규격<select id="conduitSize"></select></label></div></div>
 <div class="result hidden" id="conduitResult"></div></div>
 <div class="material-close-wrap"><button class="secondary material-close-btn" type="button">닫기</button></div></div>
 </section>
