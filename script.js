@@ -101,10 +101,11 @@ function initCalculator(){
   if(!$('curPhase')) return;
   const calcList=$('calcPageList');
   const openCalcPage=(name)=>{
+    const target=$('calc-'+name); if(!target) return;
     if(calcList) calcList.classList.add('hidden');
-    qsa('.calc-panel').forEach(x=>x.classList.toggle('active',x.id==='calc-'+name));
+    qsa('.calc-panel').forEach(x=>x.classList.toggle('active',x===target));
   };
-  qsa('.calc-page-btn[data-calc]').forEach(btn=>btn.addEventListener('click',()=>openCalcPage(btn.dataset.calc)));
+  $('calculator')?.addEventListener('click',e=>{const btn=e.target.closest('.calc-page-btn[data-calc]');if(!btn)return;e.preventDefault();openCalcPage(btn.dataset.calc);});
   qsa('.calc-close-btn').forEach(btn=>btn.addEventListener('click',()=>{
     qsa('.calc-panel').forEach(x=>x.classList.remove('active'));
     if(calcList) calcList.classList.remove('hidden');
@@ -556,36 +557,42 @@ function initTabs(){
   const menu=document.querySelector('.menu-list');
   const panels=qsa('.panel');
   const menuButtons=qsa('.menu-item.tab');
+  if(!app || !menu || !menuButtons.length) return;
+
+  function showFunctionMenu(){
+    try { resetIndividualMaterialPage(); }
+    catch(e) { console.error('Material reset skipped:',e); }
+    app.classList.remove('feature-open');
+    menuButtons.forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false');});
+    panels.forEach(p=>p.classList.remove('active'));
+    menu.classList.remove('hidden');
+    window.scrollTo({top:0,behavior:'auto'});
+  }
   panels.forEach(panel=>{
-    if(!panel.querySelector('.back-to-menu')){
-      const back=document.createElement('button');
+    let back=panel.querySelector('.back-to-menu');
+    if(!back){
+      back=document.createElement('button');
       back.type='button'; back.className='secondary back-to-menu';
       back.textContent='← 기능 메뉴로 돌아가기';
-      back.addEventListener('click',showFunctionMenu);
       panel.insertBefore(back,panel.firstChild);
     }
+    back.onclick=(e)=>{e.preventDefault();showFunctionMenu();};
   });
-  function showFunctionMenu(){
-    // Navigation must never be blocked by an optional page reset failure.
-    try { resetIndividualMaterialPage(); }
-    catch(e) { console.error('Material page reset failed; returning to menu anyway:', e); }
-    app.classList.remove('feature-open');
-    menuButtons.forEach(b=>b.classList.remove('active'));
-    panels.forEach(p=>p.classList.remove('active'));
-    if(menu) menu.classList.remove('hidden');
-    window.scrollTo({top:0,behavior:'smooth'});
-  }
-  menuButtons.forEach(btn=>btn.addEventListener('click',()=>{
-    if(btn.dataset.tab==='materialIndividual') resetIndividualMaterialPage();
-    menuButtons.forEach(b=>b.classList.toggle('active',b===btn));
+  // Delegation keeps navigation alive even if an optional feature initializer fails.
+  menu.addEventListener('click',e=>{
+    const btn=e.target.closest('.menu-item.tab[data-tab]');
+    if(!btn || !menu.contains(btn)) return;
+    e.preventDefault();
+    if(btn.dataset.tab==='materialIndividual'){
+      try { resetIndividualMaterialPage(); } catch(err) { console.error('Material reset skipped:',err); }
+    }
+    menuButtons.forEach(b=>{const active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false');});
     panels.forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab));
     app.classList.add('feature-open');
-    window.scrollTo({top:0,behavior:'smooth'});
-  }));
-  // v10.39.0: keep the HTML-defined feature menu order fixed.
-  // Ignore any legacy localStorage ordering left by earlier reorder versions.
-  menuButtons.forEach((b,i)=>{const n=b.querySelector('.menu-number');if(n)n.textContent=String(i+1).padStart(2,'0');});
-  // Always start at the menu, never show a feature until the user selects it.
+    menu.classList.add('hidden');
+    window.scrollTo({top:0,behavior:'auto'});
+  });
+  menuButtons.forEach((b,i)=>{const n=b.querySelector('.menu-number');if(n)n.textContent=String(i+1).padStart(2,'0');b.setAttribute('aria-pressed','false');});
   showFunctionMenu();
 }
 
@@ -808,10 +815,8 @@ function resetIndividualMaterialPage(){
 }
 function initIndividualMaterial(){
   const materialList=$('materialPageList');
-  qsa('[data-material-tool]').forEach(btn=>btn.addEventListener('click',()=>{
-    materialList?.classList.add('hidden');
-    qsa('.material-tool-panel').forEach(p=>p.classList.toggle('active',p.id==='material-tool-'+btn.dataset.materialTool));
-  }));
+  const materialRoot=$('materialIndividual');
+  materialRoot?.addEventListener('click',e=>{const btn=e.target.closest('[data-material-tool]');if(!btn)return;e.preventDefault();materialList?.classList.add('hidden');qsa('.material-tool-panel').forEach(p=>p.classList.toggle('active',p.id==='material-tool-'+btn.dataset.materialTool));});
   qsa('.material-close-btn').forEach(btn=>btn.addEventListener('click',()=>{
     qsa('.material-tool-panel').forEach(p=>p.classList.remove('active'));
     materialList?.classList.remove('hidden');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electric-toolbox-pwa-v10.59.1';
+const CACHE_NAME = 'electrical-toolbox-v10.59.2';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,14 @@ const APP_ASSETS = [
   './script.js',
   './database.js',
   './tariff.json',
+  './assets/menu-integrated-materials.webp',
+  './assets/menu-individual-materials.webp',
+  './assets/menu-calculator.webp',
+  './assets/menu-converter.webp',
+  './assets/menu-saving.webp',
+  './assets/menu-catalog.webp',
+  './assets/menu-guide.webp',
+  './assets/menu-tariff.webp',
   './assets/catalog/01-cable.jpg',
   './assets/catalog/02-terminal-block.jpg',
   './assets/catalog/03-crimping-tool.jpg',
