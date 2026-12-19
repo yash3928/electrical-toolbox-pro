@@ -19,7 +19,7 @@
 <link href="./apple-touch-icon.png?v=10.59.6" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
 <link href="./manifest.json?v=10.59.6" rel="manifest"/>
-<link href="style.css?v=10.60.5" rel="stylesheet"/>
+<link href="style.css?v=10.60.6" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -165,11 +165,7 @@
   <h3>설비 기본정보</h3>
   <label class="full">계약종별<select id="saveTariff"></select></label>
   <p class="help">설비별 산정일수와 계절 기준을 개별로 입력합니다.</p>
-  <div class="grid saving-equipment-selector">
-   <label>설비 분류<select id="eqCategory"><option value="송풍기" selected>송풍기</option><option value="펌프류">펌프류</option><option value="교반기">교반기</option><option value="슬러지 처리">슬러지 처리</option><option value="기타">기타</option></select></label>
-   <label>세부 설비<select id="eqEquipmentType"><option value="산기조 송풍기" selected>산기조 송풍기</option></select></label>
-  </div>
-  <label class="full eq-name-label">설비명<input id="eqName" placeholder="예: 산기조 송풍기" type="text"/></label>
+  <label class="full eq-name-label">설비명<input id="eqName" placeholder="예: 산기조 송풍기" type="text" value="산기조 송풍기"/></label>
  </div>
 </div>
 <div class="saving-step" data-saving-step="2">
@@ -184,58 +180,55 @@
   <div class="compare-col">
    <label id="oldKwWrap">기존 부하전력 (kW)<input id="oldKw" min="0" placeholder="예: 5.5" step="0.01" type="number"/></label>
    <label>기존 대수<input id="oldCount" min="0" step="1" type="number" value="1"/></label>
-   <label>기존 가동시간(분/시간)<input id="oldRunMin" max="60" min="0" step="1" type="number" value="60"/></label>
+   <label>선택 시간대 내 가동률(분/시간)<input id="oldRunMin" max="60" min="0" step="1" type="number" value="60"/></label>
   </div>
   <p class="help" id="oldPowerCalcHint">직접 입력한 부하전력을 기준으로 계산합니다.</p>
+  <div class="period-box" style="margin-top:12px">
+   <label class="checkline"><input id="inverterEnabled" type="checkbox"/> 인버터 운전조건 적용</label>
+   <div id="inverterFields" class="grid hidden">
+    <label>기존 운전 주파수 (Hz)<input id="oldHz" type="number" min="1" max="120" step="0.1" value="60"/></label>
+    <label class="full">부하 특성<select id="loadCurve"><option value="3">팬·펌프형 (동력 ∝ Hz³)</option><option value="1">정토크형 (동력 ∝ Hz)</option><optgroup label="고급·특수 운전"><option value="0">정출력형 (동력 일정)</option></optgroup></select></label>
+    <div class="full load-curve-examples" id="loadCurveExamples"><b>팬·펌프형 예시</b><span>원심식 송풍기, 터보 블로워, 원심펌프</span><b>정토크형 예시</b><span>교반기, 슬러지 이송 컨베이어, 용적식 펌프</span><b>산기조 송풍기 주의</b><span>터보·원심식은 팬·펌프형을 우선 검토합니다. 루츠 블로워는 용적식이므로 3제곱 법칙을 자동 적용하지 말고 제조사 성능곡선 또는 실측으로 확인하세요.</span><b>정출력형</b><span>기저 주파수 초과 약계자 운전 등 특수 영역에서 사용합니다. 일반적인 하수처리장 저속 절감 계산에는 보통 적용하지 않습니다.</span></div>
+    <label class="full checkline saving-curve-verify"><input id="loadCurveVerified" type="checkbox"/> 제조사 자료 또는 현장 실측으로 선택한 부하 특성을 확인했습니다.</label>
+   </div>
+   <p class="help" id="inverterCalcHint">인버터를 적용하면 기존·변경 주파수와 부하 특성으로 부하전력을 추정합니다. 실제 특성 확인 전에는 확정 산출할 수 없습니다.</p>
+  </div>
  </div>
 </div>
 <div class="saving-step" data-saving-step="3">
  <div class="card"><h3>변경 운전 조건</h3><p class="help">개선 후 변경할 조건을 입력하세요. 변경하지 않는 항목은 ‘변경 없음’을 선택하세요.</p>
   <div class="grid hidden" id="motorNewLoadFields"><label>변경 부하율 (%)<input id="newLoadFactor" min="1" max="150" step="1" type="number" value="100"/></label></div>
+  <div class="grid hidden" id="newInverterFrequency"><label>변경 운전 주파수 (Hz)<input id="newHz" type="number" min="1" max="120" step="0.1" value="45"/></label></div>
   <div class="compare-col">
    <label class="field-title">변경 부하(kW) <span class="same-inline"><input checked id="sameKw" type="checkbox"/> 변경 없음</span></label><label id="newKwWrap"><input id="newKw" min="0" placeholder="예: 5.5" step="0.01" type="number"/></label>
    <label class="field-title">변경 대수 <span class="same-inline"><input checked id="sameCount" type="checkbox"/> 변경 없음</span></label><label id="newCountWrap"><input id="newCount" min="0" step="1" type="number" value="1"/></label>
-   <label class="field-title">변경 가동시간(분/시간) <span class="same-inline"><input checked id="sameRunMin" type="checkbox"/> 변경 없음</span></label><label id="newRunMinWrap"><input id="newRunMin" max="60" min="0" step="1" type="number" value="60"/></label>
+   <label class="field-title">선택 시간대 내 가동률(분/시간) <span class="same-inline"><input checked id="sameRunMin" type="checkbox"/> 변경 없음</span></label><label id="newRunMinWrap"><input id="newRunMin" max="60" min="0" step="1" type="number" value="60"/></label>
   </div>
-  <div class="period-box" style="margin-top:12px">
-   <label class="checkline"><input id="inverterEnabled" type="checkbox"/> 인버터 운전조건 적용</label>
-   <div id="inverterFields" class="grid hidden">
-    <label>기준 주파수 (Hz)<input id="baseHz" type="number" min="1" max="120" step="0.1" value="60"/></label>
-    <label>기존 운전 주파수 (Hz)<input id="oldHz" type="number" min="1" max="120" step="0.1" value="60"/></label>
-    <label>변경 운전 주파수 (Hz)<input id="newHz" type="number" min="1" max="120" step="0.1" value="45"/></label>
-    <label class="full">부하 특성<select id="loadCurve"><option value="3">팬·펌프형 (동력 ∝ Hz³)</option><option value="1">정토크형 (동력 ∝ Hz)</option><option value="0">정출력형 (동력 일정)</option></select></label>
-    <label class="full">부하 특성 확인 근거<select id="loadCurveEvidence"><option value="">확인 근거 선택</option><option value="제조사 성능곡선">제조사 성능곡선</option><option value="현장 전력계 실측">현장 전력계 실측</option><option value="제조사 기술자료">제조사 기술자료</option></select></label>
-    <label class="full checkline saving-curve-verify"><input id="loadCurveVerified" type="checkbox"/> 선택한 근거로 실제 부하 특성을 확인했습니다.</label>
-   </div>
-   <p class="help" id="inverterCalcHint">인버터를 선택하면 주파수와 부하 특성에 따라 변경 부하를 자동 산정합니다.</p>
-  </div>
+
  </div>
 </div>
 <div class="saving-step" data-saving-step="4">
- <div class="card"><h3>기존 가동시간 선택</h3><p class="help">개선 전 실제 가동 시간대를 계절별로 입력하세요. 구간을 선택하지 않으면 기존 계산 방식에 따라 24시간 운전으로 산정됩니다.</p><div class="time-selectors" id="timeSelectorsOld"></div></div>
+ <div class="card"><h3>산정기간 및 실제 운전일수</h3>
+  <div class="grid date-range-fields">
+   <label>산정 시작일<input id="periodStart" type="date" value="2026-01-01"/></label>
+   <label>산정 종료일<input id="periodEnd" type="date" value="2026-12-31"/></label>
+  </div>
+  <p class="help">기간을 입력하면 평일·토요일·일요일 및 확인된 공휴일을 자동 집계합니다. 아래 운전일수는 설비가 실제 가동하는 일수로, 정비·휴지일이 있으면 조정하세요.</p>
+  <div class="calendar-summary" id="calendarSummary">달력 기준 일수를 계산합니다.</div>
+  <div class="grid" id="savingDayTypeFields">
+   <label>실제 운전 평일<input id="weekdayDays" type="number" min="0" step="1" value="250"/></label>
+   <label>실제 운전 토요일<input id="saturdayDays" type="number" min="0" step="1" value="52"/></label>
+   <label>실제 운전 일요일·공휴일<input id="holidayDays" type="number" min="0" step="1" value="63"/></label>
+  </div>
+  <p class="help" id="dayTypeHint">실제 운전일수는 자동 집계값으로 시작하며, 설비 정비·비가동일을 반영해 조정할 수 있습니다. 실제 운전일수를 먼저 조정한 뒤, 5~6단계에서 기존·변경 운전 시간대를 설정합니다.</p>
+  <input id="eqAllYear" type="checkbox" checked hidden/><input id="eqCalcDays" type="number" value="365" hidden/><select id="eqSeason" hidden><option value="springSummerAutumn" selected>기간 자동</option></select>
+ </div>
 </div>
 <div class="saving-step" data-saving-step="5">
- <div class="card"><h3>변경 가동시간 선택</h3><p class="help">개선 후 가동 시간대를 계절별로 입력하세요. 기존과 동일한 계절은 ‘변경 없음’을 선택하세요.</p><div class="time-selectors" id="timeSelectorsNew"></div></div>
+ <div class="card"><h3>기존 가동시간 선택</h3><p class="help">개선 전 실제 가동 시간대를 계절별로 입력하세요. 구간을 선택하지 않으면 기존 계산 방식에 따라 24시간 운전으로 산정됩니다.</p><div class="time-selectors" id="timeSelectorsOld"></div></div>
 </div>
 <div class="saving-step" data-saving-step="6">
- <div class="card"><h3>산정기간 및 운전일 구분</h3>
-  <div class="period-box"><label class="checkline"><input checked id="eqAllYear" type="checkbox"/> 연중운전(365일)</label>
-   <div class="grid hidden" id="eqPeriodCustom"><label>산정일수<input id="eqCalcDays" min="1" step="1" type="number" value="90"/></label><label class="season-select-label">계절 기준<select id="eqSeason"><option selected value="springAutumn">봄·가을철 (150일)</option><option value="summer">여름철 (90일)</option><option value="springSummerAutumn">봄·여름·가을철 (245일)</option><option value="winter">겨울철 (120일)</option></select></label></div>
-  </div>
-  <p class="help">주말·공휴일 요금 적용을 위해 산정기간의 운전일수를 구분해 입력하세요. 세 항목의 합계는 산정일수와 같아야 합니다. 초기 입력값은 참고용이므로 실제 달력 기준으로 조정하세요.</p>
-  <div class="grid" id="savingDayTypeFields">
-   <label>평일 (공휴일 제외)<input id="weekdayDays" type="number" min="0" step="1" value="64"/></label>
-   <label>토요일<input id="saturdayDays" type="number" min="0" step="1" value="13"/></label>
-   <label>일요일·공휴일<input id="holidayDays" type="number" min="0" step="1" value="13"/></label>
-   <div class="full discount-date-picker">
-    <label>할인 적용일 선택 (봄·가을철 11:00~14:00)</label>
-    <div class="discount-date-controls"><input id="discountDateInput" type="date" min="2026-04-16" max="2030-12-31"/><label class="checkline"><input id="discountDateIsHoliday" type="checkbox"/> 평일인 경우 관공서 공휴일</label><button class="mini" id="addDiscountDate" type="button">날짜 추가</button></div>
-    <div id="discountDateList" class="discount-date-list"><span class="small">선택한 할인 적용일이 없습니다.</span></div>
-    <p class="small" id="discountDateSummary">날짜를 추가하면 토요일·일요일·공휴일 수를 자동 집계합니다. 임시공휴일은 할인 대상에서 제외하세요.</p>
-   </div>
-  </div>
-  <p class="help" id="dayTypeHint">일요일과 관공서 공휴일은 휴일로 입력합니다. 임시공휴일은 한전 약관상 공휴일 계량 기준에서 제외됩니다. 산업용(을) 봄·가을철 11~14시 50% 할인은 2026.04.16~2030.12.31의 대상일수만 별도 입력하세요.</p>
- </div>
+ <div class="card"><h3>변경 가동시간 선택</h3><p class="help">개선 후 가동 시간대를 계절별로 입력하세요. 기존과 동일한 계절은 ‘변경 없음’을 선택하세요.</p><div class="time-selectors" id="timeSelectorsNew"></div></div>
 </div>
 <div class="saving-step" data-saving-step="7">
  <div class="card"><h3>입력 내용 확인</h3><p class="help">기존 조건과 변경 조건, 계절별 운전시간을 확인한 후 설비를 등록하세요.</p><div id="savingInputReview" class="saving-input-review"></div>
@@ -682,7 +675,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="database.js?v=10.53.4"></script>
-<script src="script.js?v=10.60.5"></script>
+<script src="script.js?v=10.60.6"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {

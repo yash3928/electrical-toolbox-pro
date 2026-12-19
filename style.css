@@ -970,3 +970,15 @@ h4{margin:8px 0 6px;font-size:14px}
  #saving .saving-condition-grid{grid-template-columns:minmax(0,1fr)}
  #saving .saving-period-head{gap:8px;flex-wrap:wrap}
 }
+
+/* Saving wizard: compact, mobile-safe inverter and calendar controls */
+#saving .load-curve-examples{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:12px;border:1px solid var(--border,#d8dee8);border-radius:12px;background:var(--surface-soft,#f7f8fa);font-size:.9rem;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+#saving .load-curve-examples b{margin-top:4px;color:var(--text,#202938)}
+#saving .load-curve-examples span{color:var(--muted,#687386)}
+#saving .date-range-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#saving .date-range-fields label,#saving #savingDayTypeFields label{min-width:0;max-width:100%}
+#saving .calendar-summary{margin:10px 0;padding:12px;border-radius:12px;background:var(--surface-soft,#f7f8fa);border:1px solid var(--border,#d8dee8);font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+#saving #inverterFields{grid-template-columns:minmax(0,1fr);gap:10px}
+#saving #inverterFields label,#saving #newInverterFrequency label{min-width:0;max-width:100%}
+#saving #inverterFields input,#saving #inverterFields select,#saving #newInverterFrequency input,#saving .date-range-fields input{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:600px){#saving .date-range-fields{grid-template-columns:minmax(0,1fr)}#saving #savingDayTypeFields{grid-template-columns:minmax(0,1fr)}#saving .load-curve-examples{font-size:.86rem}}

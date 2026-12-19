@@ -1,32 +1,31 @@
-Electrical Toolbox Pro v10.60.5 patch
+Electrical Toolbox Pro v10.60.6 - Power Saving workflow patch
 
-Replace only these changed files in the existing project:
+Changed files only:
 - index.html
 - script.js
 - style.css
 - service-worker.js
 - manifest.json
 
-Keep database.js, tariff.json, assets, Firebase settings, and all existing data unchanged.
-
 Changes:
-1) Add wastewater-treatment equipment classification and a default selection for 송풍기 > 산기조 송풍기. Equipment presets recommend a load curve but remain editable.
-2) Inverter calculations cannot be finalized until the user selects an evidence source (manufacturer performance curve, field power-meter measurement, or manufacturer technical data) and confirms the actual load characteristic. Changing the load curve resets that confirmation.
-3) Remove the duplicate changed-condition summary and the redundant 변경 badge.
-4) Remove the stray closing brace below 계산근거 및 산정기준 보기.
-5) Replace manually typed discount-day counts with date-by-date selection. Dates are counted automatically as Saturday or Sunday/public holiday; weekday dates require the user to mark them as an official public holiday. Only spring/autumn dates from 2026-04-16 through 2030-12-31 are accepted. Temporary public holidays should not be selected.
-6) Improve mobile layout constraints for the equipment selectors, discount date controls, and result cards.
-7) Invoke window.print() synchronously from the button click, instead of delaying it with requestAnimationFrame/setTimeout, to preserve iOS Safari user activation. The archive continues to store report HTML and reopens it in the browser print dialog; the user can save it as PDF from the system print/share interface.
-
-Calculation notes:
-- Industrial B discount date selection is converted to eligible Saturday and Sunday/public-holiday counts and passed into the existing seasonal/time-band calculation.
-- Day-type totals remain user-entered estimates; the discount dates are counted separately.
-- Inverter load laws remain idealized estimates and are not a substitute for measured input power or manufacturer performance curves.
-- Existing archived reports and equipment records are preserved. Legacy reports without date lists retain their previously stored discount-day counts when edited without adding new dates.
+1. Removed the equipment category and sub-equipment selectors. The equipment name is entered directly.
+2. Moved inverter enablement, existing frequency, load-curve selection, examples, and the verification checkbox to Step 2 (existing operating conditions).
+3. Moved the changed inverter frequency to Step 3 (changed operating conditions). Removed the visible base-frequency input; motor nameplate reference frequency is internally treated as 60 Hz.
+4. Removed the load-curve evidence dropdown. A verification checkbox remains mandatory for final calculation when inverter estimation is enabled.
+5. Added descriptions and examples for fan/pump and constant-torque loads. Constant-power is retained only under an advanced/special group and described as a special field-weakening operating region. Added a caution that Roots blowers should not automatically use the fan/pump cube law.
+6. Reordered the wizard: Step 4 date range and actual operating-day counts; Step 5 existing time bands; Step 6 changed time bands. Per-hour operating fraction is labeled in minutes per hour.
+7. Replaced manual discount-date selection with a date-range calendar. Weekdays, Saturdays, Sundays and embedded public holidays are counted automatically. Operating-day counts are prefilled from the calendar and remain editable to reflect maintenance/downtime.
+8. Calculation now allocates actual operating days by season and day type using the selected date range. The spring/autumn weekend/holiday discount ratio is derived from eligible calendar days in the 2026-04-16 through 2030-12-31 period and applied only for Industrial (B) tariffs.
+9. Embedded public-holiday dates for 2026 and 2027. Temporary holidays are not guessed. Calendar weekends remain automatic for later years; until official public-holiday data is added for 2028 onward, users are warned to adjust the holiday-day count manually.
+10. Preserved legacy calculation fallback for previously saved equipment items without date-range metadata.
+11. Bumped static asset and service-worker cache version to v10.60.6.
 
 Validation performed:
-- JavaScript syntax check (node --check).
-- HTML parse and duplicate-ID check.
-- Result basis markup check (stray brace removed).
-- Discount-date classification test (Saturday/Sunday/weekday holiday).
-- Print action source-path check: synchronous window.print() call; final iPhone Safari device verification is still required.
+- JavaScript syntax check (node --check)
+- HTML parse and duplicate-ID check
+- Seven wizard steps checked for unique IDs and correct order
+- Calendar date-count cross-check: 2026 total 365 days (248 weekdays, 48 Saturdays, 69 Sundays/public holidays); 2027 total 365 days (246 weekdays, 47 Saturdays, 72 Sundays/public holidays)
+
+Limitations:
+- 2028 and later official public-holiday dates are not embedded because the official annual calendar is not yet published for those years at the time this patch was prepared. The app warns users and allows day-count adjustment.
+- The fan/pump and constant-torque equations are estimates; verified equipment performance curves or measured input power remain necessary for a confirmed engineering result.
