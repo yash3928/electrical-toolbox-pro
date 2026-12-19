@@ -19,7 +19,7 @@
 <link href="./apple-touch-icon.png?v=10.59.6" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
 <link href="./manifest.json?v=10.59.6" rel="manifest"/>
-<link href="style.css?v=10.60.2" rel="stylesheet"/>
+<link href="style.css?v=10.60.3" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -195,7 +195,7 @@
 <div class="saving-step" data-saving-step="6">
  <div class="card"><h3>산정기간 및 개선 내용</h3>
   <div class="period-box"><label class="checkline"><input checked id="eqAllYear" type="checkbox"/> 연중운전(365일)</label>
-   <div class="grid hidden" id="eqPeriodCustom"><label>산정일수<input id="eqCalcDays" min="1" step="1" type="number" value="90"/></label><label>계절 기준<select id="eqSeason"><option selected value="springAutumn">봄·가을철 (150일)</option><option value="summer">여름철 (90일)</option><option value="springSummerAutumn">봄·여름·가을철 (245일)</option><option value="winter">겨울철 (120일)</option></select></label></div>
+   <div class="grid hidden" id="eqPeriodCustom"><label>산정일수<input id="eqCalcDays" min="1" step="1" type="number" value="90"/></label><label class="season-select-label">계절 기준<select id="eqSeason"><option selected value="springAutumn">봄·가을철 (150일)</option><option value="summer">여름철 (90일)</option><option value="springSummerAutumn">봄·여름·가을철 (245일)</option><option value="winter">겨울철 (120일)</option></select></label></div>
   </div>
   <label class="full note-label">개선 내용 및 비고<input id="eqNote" placeholder="예: 인버터 제어(60Hz→45Hz), LED 교체, 대수 조정(4→3대)" type="text"/></label>
  </div>
@@ -645,7 +645,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="database.js?v=10.53.4"></script>
-<script src="script.js?v=10.60.2"></script>
+<script src="script.js?v=10.60.3"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {

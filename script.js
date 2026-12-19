@@ -1211,13 +1211,16 @@ function conditionTable(results){
       const newOp=operationText(it,g.group,true,g.season).replace(/<br>/g,' · ');
       const dec=actualRunHours(it,g.group,false)-actualRunHours(it,g.group,true);
       const saved=groupSaveKwh(it,g.season,g.group,g.days);
-      return `<div class="saving-period-card"><div class="saving-period-head"><b>${g.label}</b><span>${g.days}일 적용</span></div><div class="saving-condition-grid"><div><small>기존 운전</small><strong>${conditionText(it.oldKw,it.oldCount)}</strong><p>${esc(oldOp)}</p></div><div class="saving-condition-new"><small>변경 운전</small><strong>${powerChanged(it)?conditionText(it.newKw,it.newCount):'부하 변경 없음'}</strong><p>${esc(newOp)}</p></div></div><div class="saving-period-foot"><span>가동시간 변화 <b>${dec>0?'-':''}${num(Math.abs(dec),2)}시간/일</b></span><span>절감량 <b>${num(saved,0)} kWh</b></span></div></div>`;
+      const powerDiff=powerChanged(it);
+      const timeDiff=hoursChanged(it) && (g.group==='winter'?selectedComparable(it.oldWinter)!==selectedComparable(it.newWinter):selectedComparable(it.oldNonWinter)!==selectedComparable(it.newNonWinter) || it.oldRunMin!==it.newRunMin);
+      const oldPower=conditionText(it.oldKw,it.oldCount), newPower=conditionText(it.newKw,it.newCount);
+      return `<div class="saving-period-card"><div class="saving-period-head"><b>${g.label}</b><span>${g.days}일 적용</span></div><div class="saving-condition-grid"><div><small>기존 운전조건</small><strong>${oldPower}</strong><p>${esc(oldOp)}</p></div><div class="saving-condition-new"><small>변경 운전조건 ${powerDiff||timeDiff?'<em class="change-tag">변경</em>':''}</small><strong>${powerDiff?`<b class="changed-value">${newPower}</b>`:'부하 변경 없음'}</strong><p>${timeDiff?`<b class="changed-value">${esc(newOp)}</b>`:esc(newOp)}</p></div></div><div class="saving-change-summary">${powerDiff?`<span><b>부하 변경:</b> ${esc(oldPower)} → <strong>${esc(newPower)}</strong></span>`:''}${timeDiff?`<span><b>운전시간 변경:</b> ${esc(oldOp)} → <strong>${esc(newOp)}</strong></span>`:''}${!powerDiff&&!timeDiff?'<span>기존 운전조건과 동일</span>':''}</div><div class="saving-period-foot"><span>가동시간 변화 <b>${dec>0?'-':''}${num(Math.abs(dec),2)}시간/일</b></span><span>절감량 <b>${num(saved,0)} kWh</b></span></div></div>`;
     }).join('');
     cards.push(`<article class="saving-equipment-report"><div class="saving-equipment-title"><span>${i+1}</span><div><b>${esc(it.name)}</b><small>${periodLabel(it)} · ${classifyItem(it)}</small></div></div>${groupCards}${it.note?`<p class="saving-report-note">개선 내용: ${esc(it.note)}</p>`:''}</article>`);
   });
-  return `<section class="saving-condition-report"><h4>설비별 운전조건 비교</h4><p class="saving-report-intro">기존과 변경 후의 부하 및 가동시간을 계절별로 비교합니다.</p>${cards.join('')}</section>`;
+  return `<section class="saving-condition-report"><h4>설비별 운전조건 비교</h4><p class="saving-report-intro">기존 조건과 변경 조건을 비교하고, 실제 변경된 항목만 강조 표시합니다.</p>${cards.join('')}</section>`;
 }
-function effectTable(results,total){return `<h4>2. 절감효과</h4><div class="table-wrap"><table class="report-table mobile-card-table"><thead><tr><th>설비명</th><th>기존 사용전력</th><th>변경 사용전력</th><th>연 절감전력</th><th>절감률</th><th>연 절감금액</th></tr></thead><tbody>${results.map(x=>`<tr><td data-label="설비명">${esc(x.item.name)}</td><td data-label="기존 사용전력">${num(x.calc.oldKwh,0)}kWh</td><td data-label="변경 사용전력">${num(x.calc.newKwh,0)}kWh</td><td data-label="연 절감전력" class="bold">${num(x.calc.saveKwh,0)}kWh</td><td data-label="절감률">${num(x.calc.saveRate,1)}%</td><td data-label="연 절감금액" class="bold">${won(x.calc.saveMoney)}</td></tr>`).join('')}<tr><th>합계</th><th>${num(total.oldKwh,0)}kWh</th><th>${num(total.newKwh,0)}kWh</th><th>${num(total.saveKwh,0)}kWh</th><th>${num(total.saveRate,1)}%</th><th>${won(total.saveMoney)}</th></tr></tbody></table></div>`}
+function effectTable(results,total){return `<h4>2. 절감효과</h4><div class="table-wrap"><table class="report-table mobile-card-table"><thead><tr><th>설비명</th><th>기존 사용전력</th><th>변경 사용전력</th><th>연 절감전력</th><th>절감률</th><th>연 절감금액</th></tr></thead><tbody>${results.map(x=>`<tr><td data-label="설비명">${esc(x.item.name)}</td><td data-label="기존 사용전력">${num(x.calc.oldKwh,0)}kWh</td><td data-label="변경 사용전력">${num(x.calc.newKwh,0)}kWh</td><td data-label="연 절감전력" class="bold">${num(x.calc.saveKwh,0)}kWh</td><td data-label="절감률">${num(x.calc.saveRate,1)}%</td><td data-label="연 절감금액" class="bold">${won(x.calc.saveMoney)}</td></tr>`).join('')}</tbody></table></div>`}
 function seasonPeriod(s){return s==='summer'?'6월~8월':s==='springAutumn'?'3월~5월, 9월~10월':s==='springSummerAutumn'?'3월~10월':'11월~2월'}
 function rateTable(tariff){
   const rows=['summer','springAutumn','winter'].map(s=>{
@@ -1497,7 +1500,7 @@ function renderSavingArchive(){
   const host=$('savingArchiveList'); if(!host) return;
   const items=readSavingArchive();
   if(!items.length){host.innerHTML='<p class="small">보관된 보고서가 없습니다.</p>'; return;}
-  host.innerHTML=items.map(item=>`<div class="saving-archive-item"><div class="saving-archive-info"><b>${esc(item.title||'전력절감 검토 보고서')}</b><span>${esc(item.savedAt||'')}</span></div><div class="saving-archive-actions"><button type="button" class="primary" onclick="printArchivedSavingReport('${item.id}')">PDF 열기 / 저장</button><button type="button" class="secondary" onclick="deleteSavingArchive('${item.id}')">삭제</button></div></div>`).join('');
+  host.innerHTML=items.map(item=>`<div class="saving-archive-item"><div class="saving-archive-info"><b>${esc(item.equipmentNames?.length?item.equipmentNames.join(', '):item.title||'전력절감 검토 보고서')}</b><span>${esc(item.savedAt||'')}</span><small>${esc(item.meta||'전력절감 검토 결과')}</small></div><div class="saving-archive-actions"><button type="button" class="primary" onclick="printArchivedSavingReport('${item.id}')">PDF 열기 / 저장</button><button type="button" class="secondary" onclick="deleteSavingArchive('${item.id}')">삭제</button></div></div>`).join('');
 }
 function saveCurrentSavingArchive(){
   const report=$('savingReport'); if(!report) return null;
@@ -1509,7 +1512,9 @@ function saveCurrentSavingArchive(){
   const now=new Date();
   const savedAt=now.toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
   const id=`${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
-  const entry={id,title,savedAt,html:copy.innerHTML};
+  const equipmentNames=Array.isArray(equipmentItems)?equipmentItems.map(x=>x.name).filter(Boolean):[];
+  const meta=Array.isArray(equipmentItems)?equipmentItems.map(x=>x.allYear?'연중운전 365일':`${seasonsShortKo[x.season]||'계절 미지정'} ${getItemDays(x)}일`).filter(Boolean).join(' · '):'';
+  const entry={id,title,equipmentNames,meta,savedAt,html:copy.innerHTML};
   items.unshift(entry);
   if(items.length>30) items.length=30;
   if(!writeSavingArchive(items)) return null;
@@ -1526,10 +1531,14 @@ function printSavingArchiveEntry(entry){
   const stage=ensureSavingPrintStage();
   stage.innerHTML=`<article class="card" id="savingPrintReport">${entry.html}</article>`;
   document.body.classList.add('printing-saving-report');
-  const cleanup=()=>{document.body.classList.remove('printing-saving-report');};
+  let cleaned=false;
+  const cleanup=()=>{if(cleaned)return; cleaned=true; document.body.classList.remove('printing-saving-report');};
   window.addEventListener('afterprint',cleanup,{once:true});
-  try{window.focus(); window.print();}
-  catch(e){cleanup(); alert('인쇄 창을 열지 못했습니다. Safari에서 페이지 메뉴의 프린트를 이용해 주세요.');}
+  try{
+    if(typeof window.print!=='function') throw new Error('현재 브라우저에서 인쇄 기능을 지원하지 않습니다.');
+    window.focus();
+    requestAnimationFrame(()=>setTimeout(()=>{try{window.print();}catch(e){cleanup();alert('PDF 인쇄 창을 열지 못했습니다. Safari 공유 메뉴에서 프린트를 선택해 주세요.');}},250));
+  }catch(e){cleanup(); alert(`PDF 열기 실패: ${e.message}`);}
 }
 function printSavingReport(){
   const entry=saveCurrentSavingArchive();
