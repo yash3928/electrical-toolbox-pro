@@ -982,3 +982,85 @@ h4{margin:8px 0 6px;font-size:14px}
 #saving #inverterFields label,#saving #newInverterFrequency label{min-width:0;max-width:100%}
 #saving #inverterFields input,#saving #inverterFields select,#saving #newInverterFrequency input,#saving .date-range-fields input{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 @media(max-width:600px){#saving .date-range-fields{grid-template-columns:minmax(0,1fr)}#saving #savingDayTypeFields{grid-template-columns:minmax(0,1fr)}#saving .load-curve-examples{font-size:.86rem}}
+
+
+/* v10.60.7: fix iOS inverter selector and verification-label overflow */
+#saving #inverterFields{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+#saving #inverterFields > label,
+#saving #inverterFields > .load-curve-examples,
+#saving #inverterFields > label.saving-curve-verify{
+  grid-column:1 / -1;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+#saving #inverterFields select,
+#saving #inverterFields input{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  height:auto;
+  min-height:48px;
+  padding:10px 34px 10px 12px;
+  font-size:16px;
+  line-height:1.35;
+  white-space:normal;
+}
+#saving #inverterFields > label.saving-curve-verify{
+  display:flex !important;
+  flex-direction:row;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:9px;
+  white-space:normal;
+  writing-mode:horizontal-tb;
+  overflow-wrap:anywhere;
+  word-break:keep-all;
+  line-height:1.5;
+  font-size:14px;
+}
+#saving #inverterFields > label.saving-curve-verify input{
+  display:block;
+  flex:0 0 20px;
+  width:20px;
+  min-width:20px;
+  max-width:20px;
+  height:20px;
+  min-height:20px;
+  margin:2px 0 0;
+  padding:0;
+}
+#saving .load-curve-examples{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  gap:6px;
+  overflow-wrap:anywhere;
+  word-break:keep-all;
+  line-height:1.55;
+}
+#saving .load-curve-examples b,
+#saving .load-curve-examples span{
+  display:block;
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+@media(max-width:600px){
+  #saving #inverterFields select{font-size:16px;padding-left:10px;padding-right:30px}
+  #saving #inverterFields > label.saving-curve-verify{font-size:13px}
+  #saving .load-curve-examples{font-size:14px}
+}

@@ -187,9 +187,14 @@
    <label class="checkline"><input id="inverterEnabled" type="checkbox"/> 인버터 운전조건 적용</label>
    <div id="inverterFields" class="grid hidden">
     <label>기존 운전 주파수 (Hz)<input id="oldHz" type="number" min="1" max="120" step="0.1" value="60"/></label>
-    <label class="full">부하 특성<select id="loadCurve"><option value="3">팬·펌프형 (동력 ∝ Hz³)</option><option value="1">정토크형 (동력 ∝ Hz)</option><optgroup label="고급·특수 운전"><option value="0">정출력형 (동력 일정)</option></optgroup></select></label>
-    <div class="full load-curve-examples" id="loadCurveExamples"><b>팬·펌프형 예시</b><span>원심식 송풍기, 터보 블로워, 원심펌프</span><b>정토크형 예시</b><span>교반기, 슬러지 이송 컨베이어, 용적식 펌프</span><b>산기조 송풍기 주의</b><span>터보·원심식은 팬·펌프형을 우선 검토합니다. 루츠 블로워는 용적식이므로 3제곱 법칙을 자동 적용하지 말고 제조사 성능곡선 또는 실측으로 확인하세요.</span><b>정출력형</b><span>기저 주파수 초과 약계자 운전 등 특수 영역에서 사용합니다. 일반적인 하수처리장 저속 절감 계산에는 보통 적용하지 않습니다.</span></div>
-    <label class="full checkline saving-curve-verify"><input id="loadCurveVerified" type="checkbox"/> 제조사 자료 또는 현장 실측으로 선택한 부하 특성을 확인했습니다.</label>
+    <label class="full">부하 특성<select id="loadCurve"><option value="3">팬·펌프형 (Hz³ 비례)</option><option value="1">정토크형 (Hz 비례)</option></select></label>
+    <div class="full load-curve-examples" id="loadCurveExamples">
+     <b>팬·펌프형 · 하수처리장 설비 예시</b>
+     <span>산기조 원심·터보 송풍기, 유입 원심펌프, 반송슬러지 펌프, 내부반송 펌프, 배수펌프</span>
+     <b>정토크형 · 하수처리장 설비 예시</b>
+     <span>무산소조 교반기, 혐기조 교반기, 유량조정조 교반기, 슬러지 이송 컨베이어, 스크린 구동장치</span>
+    </div>
+    <label class="full checkline saving-curve-verify"><input id="loadCurveVerified" type="checkbox"/> 제조사 자료 또는 현장 실측으로 부하 특성 확인</label>
    </div>
    <p class="help" id="inverterCalcHint">인버터를 적용하면 기존·변경 주파수와 부하 특성으로 부하전력을 추정합니다. 실제 특성 확인 전에는 확정 산출할 수 없습니다.</p>
   </div>
