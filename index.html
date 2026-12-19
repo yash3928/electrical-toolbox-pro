@@ -19,7 +19,7 @@
 <link href="./apple-touch-icon.png?v=10.59.6" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
 <link href="./manifest.json?v=10.59.6" rel="manifest"/>
-<link href="style.css?v=10.60.6" rel="stylesheet"/>
+<link href="style.css?v=10.60.8" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -153,6 +153,10 @@
 <div class="result hidden" id="matResult"></div>
 </section>
 <section class="panel" id="saving">
+<div class="saving-top-actions">
+ <button class="secondary back-to-menu" type="button">← 기능 메뉴로 돌아가기</button>
+ <button class="secondary saving-archive-toggle" id="savingArchiveToggle" type="button" aria-expanded="false" aria-controls="savingArchivePanel">PDF 보관함</button>
+</div>
 <div class="card saving-wizard-head">
   <h2>💡 전력절감</h2>
   <div class="saving-progress-meta"><strong id="savingStepTitle">01. 설비 기본정보</strong><span id="savingStepCount">1 / 7 단계</span></div>
@@ -237,7 +241,7 @@
 </div>
 <div class="saving-step" data-saving-step="7">
  <div class="card"><h3>입력 내용 확인</h3><p class="help">기존 조건과 변경 조건, 계절별 운전시간을 확인한 후 설비를 등록하세요.</p><div id="savingInputReview" class="saving-input-review"></div>
-  <div class="actions"><button class="primary" id="addEquip" type="button">설비 등록</button><button class="secondary" id="clearEquipInput" type="button">현재 설비 입력 초기화</button></div>
+  <div class="saving-review-actions"><button class="primary" id="addEquip" type="button">설비 등록</button><button class="secondary" id="clearEquipInput" type="button">초기화</button></div>
  </div>
 </div>
 <div class="saving-step-actions"><button class="secondary" id="savingPrev" type="button" disabled>이전</button><button class="primary" id="savingNext" type="button">다음 단계</button></div>
@@ -249,7 +253,7 @@
  <div class="actions"><button class="primary" id="calcSaving" type="button">전력절감 검토 결과 산출</button><button class="secondary" id="resetSaving" type="button">전체 초기화</button></div>
 </div>
 <div class="result hidden" id="savingResult"></div>
-<div class="card" id="savingArchivePanel">
+<div class="card hidden" id="savingArchivePanel">
  <div class="equipment-list-head"><div><h3>PDF 보고서 보관함</h3><p class="help">저장한 검토 보고서는 설비 목록을 수정하거나 삭제해도 별도로 보관됩니다.</p></div></div>
  <div id="savingArchiveList"><p class="small">보관된 보고서가 없습니다.</p></div>
 </div>
@@ -677,10 +681,11 @@
 </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="database.js?v=10.53.4"></script>
-<script src="script.js?v=10.60.6"></script>
+<script src="script.js?v=10.60.9"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {

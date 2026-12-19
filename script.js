@@ -965,6 +965,7 @@ function initSaving(){
   ['weekdayDays','saturdayDays','holidayDays'].forEach(id=>$(id)?.addEventListener('input', updateDayTypeHint));
   $('addEquip').addEventListener('click', addEquipment);
   $('clearEquipInput').addEventListener('click', clearEquipmentInput);
+  $('savingArchiveToggle')?.addEventListener('click', toggleSavingArchivePanel);
   $('calcSaving').addEventListener('click', ()=>{if(!equipmentItems.length) return alert('설비를 먼저 등록하세요.'); renderSavingReport(); });
   $('resetSaving').addEventListener('click', ()=>{if(!confirm('등록된 설비와 검토 결과를 모두 초기화할까요?')) return; equipmentItems=[]; editingEquipmentIndex=null; renderEquipmentList(); $('savingResult').classList.add('hidden'); clearEquipmentInput(); $('savingWizard').classList.remove('hidden'); setSavingStep(1); $('savingWizard').scrollIntoView({behavior:'smooth',block:'start'});});
   syncSameInputs(); syncCalendarRange(true);
@@ -1031,17 +1032,17 @@ function renderSavingInputReview(){
   const newWinter=$('sameTimeWinter').checked?'기존과 동일':reviewTimeText('newWinter');
   const period=`${$('periodStart').value} ~ ${$('periodEnd').value}`;
   $('savingInputReview').innerHTML=`
-    <div class="saving-review-identity"><span>설비명</span><strong>${esc(name)}</strong><span>계약종별</span><strong>${esc($('saveTariff').selectedOptions[0]?.textContent||'-')}</strong></div>
+    <div class="saving-review-identity"><span>01. 기본정보 · 설비명</span><strong>${esc(name)}</strong><span>계약종별</span><strong>${esc($('saveTariff').selectedOptions[0]?.textContent||'-')}</strong></div>
     <div class="saving-review-columns">
-      ${reviewPanel('기존 운전 조건',oldKw,oldCount,oldRun,'saving-review-old')}
-      ${reviewPanel('변경 운전 조건',newKw,newCount,newRun,'saving-review-new')}
+      ${reviewPanel('02. 기존 운전 조건',oldKw,oldCount,oldRun,'saving-review-old')}
+      ${reviewPanel('03. 변경 운전 조건',newKw,newCount,newRun,'saving-review-new')}
     </div>
-    <section class="saving-review-times"><h4>계절별 가동시간 비교</h4>
+    <section class="saving-review-times"><h4>04. 계절별 가동시간 비교</h4>
       <div class="saving-review-time-head"><span>계절</span><span>기존 가동시간</span><span>변경 가동시간</span></div>
       <div class="saving-review-time-row"><b>봄·가을·여름</b><span>${esc(reviewTimeText('oldNonWinter'))}</span><span>${esc(newNonWinter)}</span></div>
       <div class="saving-review-time-row"><b>겨울</b><span>${esc(reviewTimeText('oldWinter'))}</span><span>${esc(newWinter)}</span></div>
     </section>
-    <div class="saving-review-foot"><div><span>산정기간</span><strong>${esc(period)}</strong></div><div><span>운전일 구분</span><strong>평일 ${$('weekdayDays').value}일 · 토요일 ${$('saturdayDays').value}일 · 일요일/공휴일 ${$('holidayDays').value}일</strong></div><div><span>부하 산정</span><strong>${$('loadMode').value==='motor'?'모터 정격용량 기반':'직접 입력'}${$('inverterEnabled').checked?` · 인버터 ${$('oldHz').value}→${$('newHz').value}Hz`:''}</strong></div></div>`;
+    <div class="saving-review-foot"><div><span>05. 산정기간</span><strong>${esc(period)}</strong></div><div><span>운전일 구분</span><strong>평일 ${$('weekdayDays').value}일 · 토요일 ${$('saturdayDays').value}일 · 일요일/공휴일 ${$('holidayDays').value}일</strong></div><div><span>부하 산정</span><strong>${$('loadMode').value==='motor'?'모터 정격용량 기반':'직접 입력'}${$('inverterEnabled').checked?` · 인버터 ${$('oldHz').value}→${$('newHz').value}Hz`:''}</strong></div></div>`;
 }
 
 function parseLocalDate(value){if(!value)return null;const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d,12,0,0);}
@@ -1602,6 +1603,15 @@ function writeSavingArchive(items){
   try{localStorage.setItem(SAVING_ARCHIVE_KEY,JSON.stringify(items)); return true;}
   catch(e){alert('보고서 보관 공간이 부족하거나 브라우저 저장이 차단되어 보관하지 못했습니다. 기존 보관 보고서를 일부 삭제한 뒤 다시 시도해 주세요.'); return false;}
 }
+function toggleSavingArchivePanel(){
+  const panel=$('savingArchivePanel'),button=$('savingArchiveToggle');
+  if(!panel||!button)return;
+  const opening=panel.classList.contains('hidden');
+  panel.classList.toggle('hidden',!opening);
+  button.setAttribute('aria-expanded',opening?'true':'false');
+  button.textContent=opening?'보관함 닫기':'PDF 보관함';
+  if(opening){renderSavingArchive();requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));}
+}
 function renderSavingArchive(){
   const host=$('savingArchiveList'); if(!host) return;
   const items=readSavingArchive();
@@ -1632,21 +1642,72 @@ function ensureSavingPrintStage(){
   if(!stage){stage=document.createElement('main'); stage.id='savingPrintStage'; document.body.appendChild(stage);}
   return stage;
 }
+function savingPdfFileName(entry){
+  const raw=(entry?.equipmentNames?.length?entry.equipmentNames.join('_'):entry?.title||'전력절감_검토보고서');
+  const safe=String(raw).replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,'_').slice(0,70)||'전력절감_검토보고서';
+  return `${safe}_${new Date().toISOString().slice(0,10)}.pdf`;
+}
+function prepareSavingPdfStage(entry){
+  const stage=ensureSavingPrintStage();
+  stage.className='saving-pdf-render-stage';
+  stage.innerHTML=`<article class="card" id="savingPrintReport">${entry.html}</article>`;
+  // Force a stable A4-like layout before the renderer measures the report.
+  const report=$('savingPrintReport');
+  report.style.cssText='display:block;width:770px;max-width:none;margin:0;padding:24px;background:#fff;color:#111;border:0;border-radius:0;box-shadow:none;overflow:visible;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;';
+  report.querySelectorAll('table').forEach(table=>{table.style.width='100%';table.style.maxWidth='100%';table.style.borderCollapse='collapse';});
+  report.querySelectorAll('th,td').forEach(cell=>{cell.style.overflowWrap='anywhere';cell.style.wordBreak='keep-all';});
+  // Reading layout forces style/layout calculation synchronously in the click gesture.
+  void report.offsetHeight;
+  return {stage,report};
+}
+function openSavingPdfBlob(blob,entry,popup){
+  const url=URL.createObjectURL(blob);
+  if(popup&&!popup.closed){
+    popup.location.replace(url);
+  }else{
+    const link=document.createElement('a');
+    link.href=url; link.download=savingPdfFileName(entry); link.rel='noopener';
+    document.body.appendChild(link); link.click(); link.remove();
+  }
+  // Keep the object URL alive while the iOS PDF viewer is using it.
+  window.setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
+}
+async function generateSavingPdf(entry,popup){
+  if(typeof window.html2pdf!=='function') throw new Error('PDF 변환 모듈을 불러오지 못했습니다. 인터넷 연결 후 다시 시도하거나 인쇄 메뉴를 이용해 주세요.');
+  const {report}=prepareSavingPdfStage(entry);
+  const options={
+    margin:[10,9,12,9],
+    filename:savingPdfFileName(entry),
+    image:{type:'jpeg',quality:0.96},
+    html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0,windowWidth:820},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
+    pagebreak:{mode:['css','legacy'],avoid:['.saving-equipment-report','.saving-period-card','.basis','tr']}
+  };
+  const blob=await window.html2pdf().set(options).from(report).outputPdf('blob');
+  if(!(blob instanceof Blob)||blob.size<1000) throw new Error('생성된 PDF 파일이 비어 있거나 올바르지 않습니다.');
+  const signature=await blob.slice(0,5).text();
+  if(signature!=='%PDF-') throw new Error('PDF 파일 서명 검증에 실패했습니다. 파일이 정상적으로 생성되지 않았습니다.');
+  openSavingPdfBlob(blob,entry,popup);
+  return blob;
+}
 function printSavingArchiveEntry(entry){
   if(!entry?.html) return alert('보관된 보고서 내용을 찾을 수 없습니다.');
-  const stage=ensureSavingPrintStage();
-  stage.innerHTML=`<article class="card" id="savingPrintReport">${entry.html}</article>`;
-  document.body.classList.add('printing-saving-report');
-  let cleaned=false;
-  const cleanup=()=>{if(cleaned)return; cleaned=true; document.body.classList.remove('printing-saving-report');};
-  window.addEventListener('afterprint',cleanup,{once:true});
-  try{
-    if(typeof window.print!=='function') throw new Error('현재 브라우저에서 인쇄 기능을 지원하지 않습니다.');
-    // iOS Safari requires print() to run synchronously in the original user gesture.
-    window.focus();
-    window.print();
-  }catch(e){cleanup(); alert(`PDF 열기 실패: ${e.message}`);}
+  // Open a browsing context synchronously while the original tap is still active (iOS popup policy).
+  let popup=null;
+  try{popup=window.open('about:blank','_blank');}catch(_){popup=null;}
+  if(popup){
+    try{popup.document.title='PDF 보고서 생성 중';popup.document.body.innerHTML='<p style="font:16px -apple-system,sans-serif;padding:24px">PDF 보고서를 생성하고 있습니다. 잠시만 기다려 주세요.</p>';}catch(_){}
+  }
+  generateSavingPdf(entry,popup).catch(error=>{
+    if(popup&&!popup.closed) popup.close();
+    console.error('Saving PDF generation failed:',error);
+    alert(`PDF 생성 실패: ${error.message}\n\n다시 시도하거나 Safari의 공유 메뉴에서 프린트를 이용해 PDF로 저장해 주세요.`);
+  }).finally(()=>{
+    const stage=$('savingPrintStage');
+    if(stage){stage.innerHTML='';stage.className='';}
+  });
 }
+
 function printSavingReport(){
   const entry=saveCurrentSavingArchive();
   if(!entry) return;

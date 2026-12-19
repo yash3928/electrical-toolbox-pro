@@ -1,17 +1,24 @@
-Electrical Toolbox Pro v10.60.7 patch
-Base: v10.60.6
+Electrical Toolbox Pro v10.60.9 — PDF generation repair
 
-Included files:
+Changed files only:
 - index.html
+- script.js
 - style.css
+- service-worker.js
 
-Changes:
-1. Replaced generic inverter examples with wastewater-treatment equipment examples.
-2. Removed the aeration-blower warning paragraph and constant-power explanatory paragraph.
-3. Removed the constant-power option from the user-facing selector; legacy calculation handling remains in script.js.
-4. Shortened the confirmation label and forced horizontal, full-width flex layout.
-5. Added mobile-safe width, box-sizing, padding, and font-size rules for inverter selects and inputs.
-6. Kept the existing loadCurveVerified control ID and calculation validation.
+Root cause addressed:
+- Previous "PDF 열기 / 저장" implementation only called window.print(). It relied on the browser's print UI and did not create a PDF file. This is unreliable in iOS in-app/PWA browsing contexts and was misleadingly labelled as PDF generation.
 
-Install:
-Replace only index.html and style.css from this patch. Keep script.js, database.js, tariff data, Firebase configuration, and existing data unchanged.
+New behavior:
+- Uses html2pdf.js 0.10.1 to render the saved report as an actual A4 PDF Blob.
+- Opens a blank tab synchronously during the tap to satisfy iOS popup/user-activation restrictions, then navigates that tab to the generated PDF Blob URL.
+- If popup opening is blocked, attempts a direct PDF download.
+- Checks the PDF Blob size and the %PDF- file signature before opening it.
+- If the PDF library is unavailable or generation fails, shows an explicit error rather than silently claiming success.
+- The PDF archive still stores the report HTML in localStorage under the existing key electricalToolboxSavingPdfArchiveV1. Existing archived records are not migrated or deleted.
+
+Validation performed:
+- node --check script.js: passed.
+- ZIP integrity: checked.
+- HTML parsing and required script/function references: checked.
+- Actual iPhone Safari / ChatGPT in-app browser PDF viewer and Files save flow: not testable in this environment; must be confirmed on the target iPhone. html2pdf.js is loaded from cdnjs, so first-time PDF generation requires internet access.
