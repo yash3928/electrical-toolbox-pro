@@ -19,7 +19,7 @@
 <link href="./apple-touch-icon.png?v=10.59.6" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
 <link href="./manifest.json?v=10.59.6" rel="manifest"/>
-<link href="style.css?v=10.60.4" rel="stylesheet"/>
+<link href="style.css?v=10.60.5" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -165,7 +165,11 @@
   <h3>설비 기본정보</h3>
   <label class="full">계약종별<select id="saveTariff"></select></label>
   <p class="help">설비별 산정일수와 계절 기준을 개별로 입력합니다.</p>
-  <label class="full eq-name-label">설비명<input id="eqName" placeholder="예: 유량조정조 교반기" type="text"/></label>
+  <div class="grid saving-equipment-selector">
+   <label>설비 분류<select id="eqCategory"><option value="송풍기" selected>송풍기</option><option value="펌프류">펌프류</option><option value="교반기">교반기</option><option value="슬러지 처리">슬러지 처리</option><option value="기타">기타</option></select></label>
+   <label>세부 설비<select id="eqEquipmentType"><option value="산기조 송풍기" selected>산기조 송풍기</option></select></label>
+  </div>
+  <label class="full eq-name-label">설비명<input id="eqName" placeholder="예: 산기조 송풍기" type="text"/></label>
  </div>
 </div>
 <div class="saving-step" data-saving-step="2">
@@ -199,7 +203,9 @@
     <label>기준 주파수 (Hz)<input id="baseHz" type="number" min="1" max="120" step="0.1" value="60"/></label>
     <label>기존 운전 주파수 (Hz)<input id="oldHz" type="number" min="1" max="120" step="0.1" value="60"/></label>
     <label>변경 운전 주파수 (Hz)<input id="newHz" type="number" min="1" max="120" step="0.1" value="45"/></label>
-    <label class="full">부하 특성<select id="loadCurve"><option value="3">팬·펌프형 (토크 ∝ Hz² / 동력 ∝ Hz³)</option><option value="1">정토크형 (동력 ∝ Hz)</option><option value="0">정출력형 (동력 일정)</option></select></label>
+    <label class="full">부하 특성<select id="loadCurve"><option value="3">팬·펌프형 (동력 ∝ Hz³)</option><option value="1">정토크형 (동력 ∝ Hz)</option><option value="0">정출력형 (동력 일정)</option></select></label>
+    <label class="full">부하 특성 확인 근거<select id="loadCurveEvidence"><option value="">확인 근거 선택</option><option value="제조사 성능곡선">제조사 성능곡선</option><option value="현장 전력계 실측">현장 전력계 실측</option><option value="제조사 기술자료">제조사 기술자료</option></select></label>
+    <label class="full checkline saving-curve-verify"><input id="loadCurveVerified" type="checkbox"/> 선택한 근거로 실제 부하 특성을 확인했습니다.</label>
    </div>
    <p class="help" id="inverterCalcHint">인버터를 선택하면 주파수와 부하 특성에 따라 변경 부하를 자동 산정합니다.</p>
   </div>
@@ -221,8 +227,12 @@
    <label>평일 (공휴일 제외)<input id="weekdayDays" type="number" min="0" step="1" value="64"/></label>
    <label>토요일<input id="saturdayDays" type="number" min="0" step="1" value="13"/></label>
    <label>일요일·공휴일<input id="holidayDays" type="number" min="0" step="1" value="13"/></label>
-   <label>할인 대상 토요일 (봄·가을철)<input id="discountSaturdayDays" type="number" min="0" step="1" value="0"/></label>
-   <label>할인 대상 일요일·공휴일 (봄·가을철)<input id="discountHolidayDays" type="number" min="0" step="1" value="0"/></label>
+   <div class="full discount-date-picker">
+    <label>할인 적용일 선택 (봄·가을철 11:00~14:00)</label>
+    <div class="discount-date-controls"><input id="discountDateInput" type="date" min="2026-04-16" max="2030-12-31"/><label class="checkline"><input id="discountDateIsHoliday" type="checkbox"/> 평일인 경우 관공서 공휴일</label><button class="mini" id="addDiscountDate" type="button">날짜 추가</button></div>
+    <div id="discountDateList" class="discount-date-list"><span class="small">선택한 할인 적용일이 없습니다.</span></div>
+    <p class="small" id="discountDateSummary">날짜를 추가하면 토요일·일요일·공휴일 수를 자동 집계합니다. 임시공휴일은 할인 대상에서 제외하세요.</p>
+   </div>
   </div>
   <p class="help" id="dayTypeHint">일요일과 관공서 공휴일은 휴일로 입력합니다. 임시공휴일은 한전 약관상 공휴일 계량 기준에서 제외됩니다. 산업용(을) 봄·가을철 11~14시 50% 할인은 2026.04.16~2030.12.31의 대상일수만 별도 입력하세요.</p>
  </div>
@@ -672,7 +682,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="database.js?v=10.53.4"></script>
-<script src="script.js?v=10.60.4"></script>
+<script src="script.js?v=10.60.5"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {

@@ -1,6 +1,6 @@
-Electrical Toolbox Pro v10.60.4 patch
+Electrical Toolbox Pro v10.60.5 patch
 
-Replace these five files in the existing project:
+Replace only these changed files in the existing project:
 - index.html
 - script.js
 - style.css
@@ -10,17 +10,23 @@ Replace these five files in the existing project:
 Keep database.js, tariff.json, assets, Firebase settings, and all existing data unchanged.
 
 Changes:
-1) Split operating days into weekdays, Saturdays, and Sundays/public holidays.
-   - Saturday maximum-load energy is priced at the middle-load rate.
-   - Sunday/public-holiday energy is priced at the light-load rate.
-   - Temporary public holidays are excluded from the KEPCO public-holiday metering definition.
-2) For Industrial B only, apply the 50% energy-charge discount from 11:00 to 14:00 in spring/autumn to the separately entered eligible Saturday and Sunday/public-holiday counts. The eligible period begins 2026-04-16 and ends 2030-12-31; exclude days under an approved deferral.
-3) Add direct measured-kW and motor kW/HP input modes. Motor mode uses rated output, load factor, and entered efficiency to estimate electrical input.
-4) Add optional inverter frequency modeling with fan/pump cubic, constant-torque linear, and constant-power models.
-5) Remove the improvement-note field and change savings labels to the actual calculation period rather than calling every result annual.
+1) Add wastewater-treatment equipment classification and a default selection for 송풍기 > 산기조 송풍기. Equipment presets recommend a load curve but remain editable.
+2) Inverter calculations cannot be finalized until the user selects an evidence source (manufacturer performance curve, field power-meter measurement, or manufacturer technical data) and confirms the actual load characteristic. Changing the load curve resets that confirmation.
+3) Remove the duplicate changed-condition summary and the redundant 변경 badge.
+4) Remove the stray closing brace below 계산근거 및 산정기준 보기.
+5) Replace manually typed discount-day counts with date-by-date selection. Dates are counted automatically as Saturday or Sunday/public holiday; weekday dates require the user to mark them as an official public holiday. Only spring/autumn dates from 2026-04-16 through 2030-12-31 are accepted. Temporary public holidays should not be selected.
+6) Improve mobile layout constraints for the equipment selectors, discount date controls, and result cards.
+7) Invoke window.print() synchronously from the button click, instead of delaying it with requestAnimationFrame/setTimeout, to preserve iOS Safari user activation. The archive continues to store report HTML and reopens it in the browser print dialog; the user can save it as PDF from the system print/share interface.
 
-Important calculation note:
-- Initial weekday/Saturday/holiday day counts are estimates. Adjust them to the actual period.
-- Industrial B spring/autumn discount-eligible Saturday and holiday counts must be entered separately.
-- For year-round estimates, day-type proportions are allocated across seasons in proportion to season days; this is an estimate, not a date-by-date holiday calendar.
-- Inverter frequency calculations use idealized load laws. Confirm actual kW with a power meter; real pump curves, static head, motor efficiency, and inverter losses can change the result.
+Calculation notes:
+- Industrial B discount date selection is converted to eligible Saturday and Sunday/public-holiday counts and passed into the existing seasonal/time-band calculation.
+- Day-type totals remain user-entered estimates; the discount dates are counted separately.
+- Inverter load laws remain idealized estimates and are not a substitute for measured input power or manufacturer performance curves.
+- Existing archived reports and equipment records are preserved. Legacy reports without date lists retain their previously stored discount-day counts when edited without adding new dates.
+
+Validation performed:
+- JavaScript syntax check (node --check).
+- HTML parse and duplicate-ID check.
+- Result basis markup check (stray brace removed).
+- Discount-date classification test (Saturday/Sunday/weekday holiday).
+- Print action source-path check: synchronous window.print() call; final iPhone Safari device verification is still required.

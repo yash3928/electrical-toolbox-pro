@@ -947,3 +947,26 @@ h4{margin:8px 0 6px;font-size:14px}
 #saving #inverterFields .full{grid-column:1/-1}
 .saving-review-foot{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:760px){#saving #motorInputFields,#saving #motorNewLoadFields,#saving #inverterFields,#saving #savingDayTypeFields{grid-template-columns:1fr}.saving-review-foot{grid-template-columns:1fr}}
+
+/* v10.60.5: wastewater blower selection, date-based discount inputs, mobile overflow */
+#saving .saving-equipment-selector{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#saving .saving-equipment-selector label,#saving .discount-date-picker{min-width:0}
+#saving .discount-date-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+#saving .discount-date-controls input[type=date]{width:100%;min-width:0}
+#saving .discount-date-controls .checkline{font-size:12px;line-height:1.35}
+#saving .discount-date-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;min-width:0}
+#saving .discount-date-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2,#f8fafc);font-size:12px;overflow-wrap:anywhere}
+#saving .discount-date-chip button{border:0;background:transparent;color:var(--muted);font-size:17px;line-height:1;padding:0 2px}
+#saving .saving-curve-verify{display:flex;align-items:flex-start;gap:8px;line-height:1.45}
+#saving .saving-curve-verify input{flex:0 0 auto;margin-top:3px}
+#saving .saving-condition-grid>div{min-width:0;overflow-wrap:anywhere}
+#saving .saving-condition-grid strong{overflow-wrap:anywhere;word-break:break-word}
+#saving .saving-period-card,#saving .saving-equipment-report{min-width:0;max-width:100%}
+#saving .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:600px){
+ #saving .saving-equipment-selector{grid-template-columns:minmax(0,1fr)}
+ #saving .discount-date-controls{grid-template-columns:minmax(0,1fr) auto}
+ #saving .discount-date-controls .checkline{grid-column:1/-1;grid-row:2}
+ #saving .saving-condition-grid{grid-template-columns:minmax(0,1fr)}
+ #saving .saving-period-head{gap:8px;flex-wrap:wrap}
+}
