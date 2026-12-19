@@ -963,7 +963,7 @@ function initSaving(){
   $('addEquip').addEventListener('click', addEquipment);
   $('clearEquipInput').addEventListener('click', clearEquipmentInput);
   $('calcSaving').addEventListener('click', ()=>{if(!equipmentItems.length) return alert('설비를 먼저 등록하세요.'); renderSavingReport(); });
-  $('resetSaving').addEventListener('click', ()=>{equipmentItems=[]; editingEquipmentIndex=null; renderEquipmentList(); $('savingResult').classList.add('hidden'); clearEquipmentInput(); setSavingStep(1);});
+  $('resetSaving').addEventListener('click', ()=>{if(!confirm('등록된 설비와 검토 결과를 모두 초기화할까요?')) return; equipmentItems=[]; editingEquipmentIndex=null; renderEquipmentList(); $('savingResult').classList.add('hidden'); clearEquipmentInput(); $('savingWizard').classList.remove('hidden'); setSavingStep(1); $('savingWizard').scrollIntoView({behavior:'smooth',block:'start'});});
   syncSameInputs(); syncPeriodMode();
   $('savingPrev').addEventListener('click', ()=>setSavingStep(savingStep-1));
   $('savingNext').addEventListener('click', ()=>{if(validateSavingStep(savingStep)) setSavingStep(savingStep+1);});
@@ -1002,26 +1002,36 @@ function validateSavingStep(step){
 }
 function reviewTimeText(key){
   const ranges=timeRanges[key]||[];
-  if(!ranges.length) return '미선택 (기존 계산 방식: 24시간 운전)';
-  return ranges.map(rangeLabel).join(' · ');
+  if(!ranges.length) return '미선택 · 24시간 운전 적용';
+  return ranges.map(rangeLabel).join(' / ');
+}
+function reviewPanel(title, load, count, run, extraClass=''){
+  return `<section class="saving-review-panel ${extraClass}"><h4>${title}</h4><div class="saving-review-metric"><span>부하 용량</span><strong>${esc(String(load))}kW</strong></div><div class="saving-review-metric"><span>운전 대수</span><strong>${esc(String(count))}대</strong></div><div class="saving-review-metric"><span>시간당 가동</span><strong>${esc(String(run))}분 / 시간</strong></div></section>`;
 }
 function renderSavingInputReview(){
   syncSameInputs(); syncSameTimes();
   const name=$('eqName').value.trim()||'설비';
-  const newKw=$('sameKw').checked?$('oldKw').value:$('newKw').value;
-  const newCount=$('sameCount').checked?$('oldCount').value:$('newCount').value;
-  const newRun=$('sameRunMin').checked?$('oldRunMin').value:$('newRunMin').value;
-  const rows=[
-    ['01. 설비명',name],['02. 계약종별',$('saveTariff').selectedOptions[0]?.textContent||'-'],
-    ['03. 기존 운전 조건',`${$('oldKw').value||0}kW × ${$('oldCount').value||1}대 · ${$('oldRunMin').value||0}분/시간`],
-    ['04. 변경 운전 조건',`${newKw||0}kW × ${newCount||1}대 · ${newRun||0}분/시간${$('sameKw').checked&&$('sameCount').checked&&$('sameRunMin').checked?' (변경 없음)':''}`],
-    ['05. 기존 가동시간 · 봄~가을',reviewTimeText('oldNonWinter')],['06. 기존 가동시간 · 겨울',reviewTimeText('oldWinter')],
-    ['07. 변경 가동시간 · 봄~가을',$('sameTimeNonWinter').checked?'기존과 동일':reviewTimeText('newNonWinter')],['08. 변경 가동시간 · 겨울',$('sameTimeWinter').checked?'기존과 동일':reviewTimeText('newWinter')],
-    ['09. 산정기간',$('eqAllYear').checked?'연중운전 365일':`${$('eqCalcDays').value}일 · ${$('eqSeason').selectedOptions[0]?.textContent||''}`],
-    ['10. 개선 내용',$('eqNote').value.trim()||'미입력']
-  ];
-  $('savingInputReview').innerHTML=rows.map(([k,v])=>`<div class="saving-review-row"><span>${k}</span><strong>${esc(String(v))}</strong></div>`).join('');
+  const oldKw=$('oldKw').value||'0', oldCount=$('oldCount').value||'1', oldRun=$('oldRunMin').value||'0';
+  const newKw=$('sameKw').checked?oldKw:$('newKw').value;
+  const newCount=$('sameCount').checked?oldCount:$('newCount').value;
+  const newRun=$('sameRunMin').checked?oldRun:$('newRunMin').value;
+  const newNonWinter=$('sameTimeNonWinter').checked?'기존과 동일':reviewTimeText('newNonWinter');
+  const newWinter=$('sameTimeWinter').checked?'기존과 동일':reviewTimeText('newWinter');
+  const period=$('eqAllYear').checked?'연중운전 365일':`${$('eqCalcDays').value}일 · ${$('eqSeason').selectedOptions[0]?.textContent||''}`;
+  $('savingInputReview').innerHTML=`
+    <div class="saving-review-identity"><span>설비명</span><strong>${esc(name)}</strong><span>계약종별</span><strong>${esc($('saveTariff').selectedOptions[0]?.textContent||'-')}</strong></div>
+    <div class="saving-review-columns">
+      ${reviewPanel('기존 운전 조건',oldKw,oldCount,oldRun,'saving-review-old')}
+      ${reviewPanel('변경 운전 조건',newKw,newCount,newRun,'saving-review-new')}
+    </div>
+    <section class="saving-review-times"><h4>계절별 가동시간 비교</h4>
+      <div class="saving-review-time-head"><span>계절</span><span>기존 가동시간</span><span>변경 가동시간</span></div>
+      <div class="saving-review-time-row"><b>봄·가을·여름</b><span>${esc(reviewTimeText('oldNonWinter'))}</span><span>${esc(newNonWinter)}</span></div>
+      <div class="saving-review-time-row"><b>겨울</b><span>${esc(reviewTimeText('oldWinter'))}</span><span>${esc(newWinter)}</span></div>
+    </section>
+    <div class="saving-review-foot"><div><span>산정기간</span><strong>${esc(period)}</strong></div><div><span>개선 내용</span><strong>${esc($('eqNote').value.trim()||'미입력')}</strong></div></div>`;
 }
+
 function syncSameInputs(){
   if($('sameKw').checked){$('newKw').value=$('oldKw').value; $('newKwWrap').classList.add('hidden');} else {$('newKwWrap').classList.remove('hidden');}
   if($('sameCount').checked){$('newCount').value=$('oldCount').value; $('newCountWrap').classList.add('hidden');} else {$('newCountWrap').classList.remove('hidden');}
@@ -1085,17 +1095,25 @@ function addEquipment(){
   if(!item.oldKw||item.oldKw<=0) return alert('기존 부하를 입력하세요.');
   if(!item.newKw||item.newKw<=0) return alert('변경 부하를 입력하세요.');
   if(!item.oldCount||item.oldCount<=0||!item.newCount||item.newCount<=0) return alert('대수를 입력하세요.');
-  if(editingEquipmentIndex!==null){equipmentItems[editingEquipmentIndex]=item; editingEquipmentIndex=null;}else{equipmentItems.push(item);} renderEquipmentList(); clearEquipmentInput({preserveTariff:true}); setSavingStep(1); $('savingStepHelp').textContent='설비가 저장되었습니다. 위의 설비 목록에서 수정하거나 새 설비를 추가할 수 있습니다.'; $('equipmentList').scrollIntoView({behavior:'smooth',block:'start'});
+  if(editingEquipmentIndex!==null){equipmentItems[editingEquipmentIndex]=item; editingEquipmentIndex=null;}else{equipmentItems.push(item);}
+  renderEquipmentList();
+  clearEquipmentInput({preserveTariff:true});
+  $('savingWizard').classList.add('hidden');
+  renderSavingReport();
+  $('equipmentManagement').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function clearEquipmentInput(options={}){ const selectedTariff=$('saveTariff').value; $('eqName').value=''; $('oldKw').value=''; $('newKw').value=''; $('oldCount').value='1'; $('newCount').value='1'; $('oldRunMin').value='60'; $('newRunMin').value='60'; $('sameKw').checked=true; $('sameCount').checked=true; $('sameRunMin').checked=true; $('sameTimeNonWinter').checked=true; $('sameTimeWinter').checked=true; sameTimeSelections.nonWinter=true; sameTimeSelections.winter=true; $('eqAllYear').checked=true; $('eqCalcDays').value='90'; $('eqSeason').value='springAutumn'; if($('eqNote')) $('eqNote').value=''; ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>timeRanges[k]=[]); renderTimeSelectors(); syncSameInputs(); syncPeriodMode(); if(options.preserveTariff) $('saveTariff').value=selectedTariff; }
 function renderEquipmentList(){
-  const box=$('equipmentList'); if(!equipmentItems.length){box.classList.add('hidden'); box.innerHTML=''; return;}
-  box.classList.remove('hidden'); box.innerHTML=`<div class="equipment-list-head"><h3>등록된 설비 (${equipmentItems.length})</h3><button class="primary mini equipment-add-next" type="button" onclick="startNewEquipment()">+ 설비 추가</button></div>${equipmentItems.map((it,i)=>`<div class="equipment-item"><div class="equipment-item-info"><b>${i+1}. ${esc(it.name)}</b><div class="small">기존 ${num(it.oldKw,2)}kW × ${it.oldCount}대 → 변경 ${powerChanged(it)?`${num(it.newKw,2)}kW × ${it.newCount}대`:'변경 없음'} · ${classifyItem(it)} · ${periodLabel(it)}${it.note?' · '+esc(it.note):''}</div></div><div class="equipment-item-actions"><button class="equipment-action-edit" type="button" onclick="editEquipment(${i})" aria-label="${esc(it.name)} 수정">수정</button><button class="equipment-action-delete" type="button" onclick="removeEquipment(${i})" aria-label="${esc(it.name)} 삭제">삭제</button></div></div>`).join('')}`;
+  const panel=$('equipmentManagement'), box=$('equipmentList'), count=$('equipmentCount');
+  if(!equipmentItems.length){panel.classList.add('hidden'); box.innerHTML=''; count.textContent='등록된 설비가 없습니다.'; return;}
+  panel.classList.remove('hidden');
+  count.textContent=`총 ${equipmentItems.length}개 설비가 등록되어 있습니다. 설비별 수정·삭제가 가능합니다.`;
+  box.innerHTML=equipmentItems.map((it,i)=>`<div class="equipment-item"><div class="equipment-item-info"><b>${String(i+1).padStart(2,'0')}. ${esc(it.name)}</b><div class="small">기존 ${num(it.oldKw,2)}kW × ${it.oldCount}대 → 변경 ${powerChanged(it)?`${num(it.newKw,2)}kW × ${it.newCount}대`:'변경 없음'} · ${classifyItem(it)} · ${periodLabel(it)}${it.note?' · '+esc(it.note):''}</div></div><div class="equipment-item-actions"><button class="equipment-action-edit" type="button" onclick="editEquipment(${i})" aria-label="${esc(it.name)} 수정">수정</button><button class="equipment-action-delete" type="button" onclick="removeEquipment(${i})" aria-label="${esc(it.name)} 삭제">삭제</button></div></div>`).join('');
 }
-function startNewEquipment(){editingEquipmentIndex=null; clearEquipmentInput({preserveTariff:true}); setSavingStep(1); $('eqName').focus(); document.querySelector('[data-saving-step="1"]').scrollIntoView({behavior:'smooth',block:'start'});}
-function editEquipment(i){const it=equipmentItems[i]; if(!it)return; editingEquipmentIndex=i; $('eqName').value=it.name||''; $('oldKw').value=it.oldKw; $('newKw').value=it.newKw; $('oldCount').value=it.oldCount; $('newCount').value=it.newCount; $('oldRunMin').value=it.oldRunMin; $('newRunMin').value=it.newRunMin; $('sameKw').checked=it.oldKw===it.newKw; $('sameCount').checked=it.oldCount===it.newCount; $('sameRunMin').checked=it.oldRunMin===it.newRunMin; $('eqAllYear').checked=!!it.allYear; $('eqCalcDays').value=it.calcDays||365; $('eqSeason').value=it.season||'springAutumn'; $('eqNote').value=it.note||''; $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); sameTimeSelections.nonWinter=$('sameTimeNonWinter').checked; sameTimeSelections.winter=$('sameTimeWinter').checked; timeRanges.oldNonWinter=(it.oldNonWinter||[]).map(h=>h); timeRanges.newNonWinter=(it.newNonWinter||[]).map(h=>h); timeRanges.oldWinter=(it.oldWinter||[]).map(h=>h); timeRanges.newWinter=(it.newWinter||[]).map(h=>h); ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>{timeRanges[k]=hoursToRanges(timeRanges[k]);}); renderTimeSelectors(); $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); sameTimeSelections.nonWinter=$('sameTimeNonWinter').checked; sameTimeSelections.winter=$('sameTimeWinter').checked; syncSameInputs(); syncSameTimes(false); syncPeriodMode(); setSavingStep(1); $('savingStepHelp').textContent='선택한 설비의 입력값을 불러왔습니다. 수정 후 마지막 단계에서 다시 등록하세요.'; document.querySelector('[data-saving-step="1"]').scrollIntoView({behavior:'smooth',block:'start'});}
+function startNewEquipment(){editingEquipmentIndex=null; clearEquipmentInput({preserveTariff:true}); $('savingWizard').classList.remove('hidden'); $('savingResult').classList.add('hidden'); setSavingStep(1); $('eqName').focus(); $('savingWizard').scrollIntoView({behavior:'smooth',block:'start'});}
+function editEquipment(i){const it=equipmentItems[i]; if(!it)return; $('savingWizard').classList.remove('hidden'); $('savingResult').classList.add('hidden'); editingEquipmentIndex=i; $('eqName').value=it.name||''; $('oldKw').value=it.oldKw; $('newKw').value=it.newKw; $('oldCount').value=it.oldCount; $('newCount').value=it.newCount; $('oldRunMin').value=it.oldRunMin; $('newRunMin').value=it.newRunMin; $('sameKw').checked=it.oldKw===it.newKw; $('sameCount').checked=it.oldCount===it.newCount; $('sameRunMin').checked=it.oldRunMin===it.newRunMin; $('eqAllYear').checked=!!it.allYear; $('eqCalcDays').value=it.calcDays||365; $('eqSeason').value=it.season||'springAutumn'; $('eqNote').value=it.note||''; $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); sameTimeSelections.nonWinter=$('sameTimeNonWinter').checked; sameTimeSelections.winter=$('sameTimeWinter').checked; timeRanges.oldNonWinter=(it.oldNonWinter||[]).map(h=>h); timeRanges.newNonWinter=(it.newNonWinter||[]).map(h=>h); timeRanges.oldWinter=(it.oldWinter||[]).map(h=>h); timeRanges.newWinter=(it.newWinter||[]).map(h=>h); ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>{timeRanges[k]=hoursToRanges(timeRanges[k]);}); renderTimeSelectors(); $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); sameTimeSelections.nonWinter=$('sameTimeNonWinter').checked; sameTimeSelections.winter=$('sameTimeWinter').checked; syncSameInputs(); syncSameTimes(false); syncPeriodMode(); setSavingStep(1); $('savingStepHelp').textContent='선택한 설비의 입력값을 불러왔습니다. 수정 후 마지막 단계에서 다시 등록하세요.'; document.querySelector('[data-saving-step="1"]').scrollIntoView({behavior:'smooth',block:'start'});}
 function hoursToRanges(hours){const a=[...new Set(hours)].sort((x,y)=>x-y),out=[]; for(const h of a){const last=out[out.length-1]; if(last&&h===last.end)last.end++; else out.push({start:h,end:h+1});} return out;}
-function removeEquipment(i){equipmentItems.splice(i,1); renderEquipmentList();}
+function removeEquipment(i){equipmentItems.splice(i,1); renderEquipmentList(); if(equipmentItems.length) renderSavingReport(); else $('savingResult').classList.add('hidden');}
 function hoursChanged(it){return selectedComparable(it.oldNonWinter)!==selectedComparable(it.newNonWinter) || selectedComparable(it.oldWinter)!==selectedComparable(it.newWinter) || it.oldRunMin!==it.newRunMin}
 function selectedComparable(arr){return (arr && arr.length ? arr : []).join(',')}
 function powerChanged(it){return it.oldKw!==it.newKw || it.oldCount!==it.newCount}

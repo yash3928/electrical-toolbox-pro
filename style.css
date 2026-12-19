@@ -831,7 +831,7 @@ h4{margin:8px 0 6px;font-size:14px}
 @media(max-width:380px){.saving-condition-grid{grid-template-columns:1fr}}
 
 
-/* v10.60.0: power-saving wizard step separation and mobile form clarity */
+/* v10.60.1: power-saving wizard step separation and mobile form clarity */
 #saving #saveTariff{height:52px;min-height:52px;line-height:normal;padding:0 38px 0 13px;font-size:16px;white-space:normal;text-overflow:clip;-webkit-appearance:menulist}
 #saving .saving-progress{grid-template-columns:repeat(7,minmax(0,1fr))}
 #saving .saving-step .compare-col{display:grid;grid-template-columns:1fr;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
@@ -849,4 +849,42 @@ h4{margin:8px 0 6px;font-size:14px}
  #saving .saving-step-actions button{min-height:46px}
  #saving .equipment-list-head{align-items:center;flex-wrap:nowrap}
  #saving .equipment-list-head .equipment-add-next{font-size:13px;padding:8px 10px}
+}
+
+/* v10.60.1: structured review and separate equipment/result workspace */
+#savingWizard{min-width:0}
+#saving .saving-input-review{border:0;overflow:visible;display:grid;gap:12px}
+.saving-review-identity,.saving-review-panel,.saving-review-times,.saving-review-foot{border:1px solid var(--line);border-radius:13px;background:#fff;padding:13px;min-width:0}
+.saving-review-identity{display:grid;grid-template-columns:1fr;gap:4px}
+.saving-review-identity span,.saving-review-foot span{font-size:12px;color:var(--muted);font-weight:700}
+.saving-review-identity strong{font-size:16px;margin-bottom:8px;overflow-wrap:anywhere}
+.saving-review-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.saving-review-panel h4,.saving-review-times h4{margin:0 0 10px;font-size:15px}
+.saving-review-panel{background:#f8fafc}
+.saving-review-new{background:#eff6ff;border-color:#bfdbfe}
+.saving-review-metric{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-top:1px solid var(--line)}
+.saving-review-metric span{font-size:12px;color:var(--muted)}
+.saving-review-metric strong{font-size:15px;color:var(--text);overflow-wrap:anywhere}
+.saving-review-time-head,.saving-review-time-row{display:grid;grid-template-columns: minmax(74px,.72fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:start}
+.saving-review-time-head{font-weight:800;color:var(--muted);font-size:11px}
+.saving-review-time-row:last-child{border-bottom:0}
+.saving-review-time-row b{font-weight:800}
+.saving-review-time-row span{font-weight:700;overflow-wrap:anywhere;line-height:1.45}
+.saving-review-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.saving-review-foot div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.saving-review-foot strong{font-size:14px;overflow-wrap:anywhere}
+#saving #equipmentManagement{margin-top:14px}
+#saving #equipmentManagement .equipment-list-head{align-items:center}
+#saving #equipmentManagement .equipment-list-head>div{min-width:0;flex:1}
+#saving #equipmentManagement .equipment-list-head .help{margin:4px 0 0}
+#saving #equipmentList .equipment-item{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0}
+#saving #equipmentList .equipment-item-info b{font-size:15px}
+#saving #savingResult{margin-top:14px}
+@media(max-width:600px){
+ .saving-review-columns{grid-template-columns:1fr}
+ .saving-review-time-head,.saving-review-time-row{grid-template-columns: minmax(64px,.62fr) minmax(0,1fr) minmax(0,1fr);gap:5px;font-size:12px}
+ .saving-review-time-head{font-size:10px}
+ .saving-review-foot{grid-template-columns:1fr}
+ #saving #equipmentManagement .equipment-list-head{align-items:center;flex-wrap:nowrap}
+ #saving #equipmentList .equipment-item{align-items:flex-start}
 }
