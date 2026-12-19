@@ -968,6 +968,7 @@ function initSaving(){
   $('savingPrev').addEventListener('click', ()=>setSavingStep(savingStep-1));
   $('savingNext').addEventListener('click', ()=>{if(validateSavingStep(savingStep)) setSavingStep(savingStep+1);});
   setSavingStep(1);
+  renderSavingArchive();
 }
 let savingStep=1;
 let editingEquipmentIndex=null;
@@ -1170,8 +1171,9 @@ function renderSavingReport(){
     const results=equipmentItems.map(it=>({item:it, calc:calcItem(it,tariff)}));
     const total=results.reduce((a,x)=>{a.oldKwh+=x.calc.oldKwh; a.newKwh+=x.calc.newKwh; a.saveKwh+=x.calc.saveKwh; a.saveMoney+=x.calc.saveMoney; return a},{oldKwh:0,newKwh:0,saveKwh:0,saveMoney:0});
     total.saveRate=total.oldKwh?total.saveKwh/total.oldKwh*100:0;
-    $('savingResult').innerHTML=`<div class="card" id="savingReport"><h3>전력절감 검토 결과</h3><div class="saving-report-summary"><div><span>연간 절감전력량</span><strong>${num(total.saveKwh,0)} kWh</strong></div><div><span>연간 절감 예상금액</span><strong>${won(total.saveMoney)}</strong></div><div><span>전체 절감률</span><strong>${num(total.saveRate,1)}%</strong></div></div><div class="actions report-actions"><button class="secondary" onclick="copyElementText('savingReport')">전체 결과 복사</button><button class="secondary" onclick="printSavingReport()">PDF로 열기/저장</button><button class="secondary" onclick="exportSavingExcel()">엑셀로 저장</button></div><div class="basis"><b>계약종별</b>: ${esc(tariff.label)}<br><b>요금표 기준</b>: ${tariffVersionText()} 시행<br><b>산정방식</b>: 설비별 산정기간 적용</div>${String(tariff.label||'').includes('산업용(을)')?'<div class="basis"><b>주말·공휴일 적용 제한:</b> 첨부 한전 요금표의 산업용(을) 봄·가을철 토요일·일요일·공휴일 할인 및 공휴일 최대부하 시간대 변경은 날짜별 운전일 정보가 없어 이 산정에 반영되지 않았습니다. 결과는 입력 시간대 기준 추정치이며 청구요금 확정값이 아닙니다.</div>':''}${rateTable(tariff)}${conditionTable(results)}${effectTable(results,total)}${basisDetails(results)}</div>`;
+    $('savingResult').innerHTML=`<div class="card" id="savingReport"><h3>전력절감 검토 결과</h3><div class="saving-report-summary"><div><span>연간 절감전력량</span><strong>${num(total.saveKwh,0)} kWh</strong></div><div><span>연간 절감 예상금액</span><strong>${won(total.saveMoney)}</strong></div><div><span>전체 절감률</span><strong>${num(total.saveRate,1)}%</strong></div></div><div class="basis"><b>계약종별</b>: ${esc(tariff.label)}<br><b>요금표 기준</b>: ${tariffVersionText()} 시행<br><b>산정방식</b>: 설비별 산정기간 적용</div>${String(tariff.label||'').includes('산업용(을)')?'<div class="basis"><b>주말·공휴일 적용 제한:</b> 첨부 한전 요금표의 산업용(을) 봄·가을철 토요일·일요일·공휴일 할인 및 공휴일 최대부하 시간대 변경은 날짜별 운전일 정보가 없어 이 산정에 반영되지 않았습니다. 결과는 입력 시간대 기준 추정치이며 청구요금 확정값이 아닙니다.</div>':''}${rateTable(tariff)}${conditionTable(results)}${effectTable(results,total)}${basisDetails(results)}</div><div class="actions report-actions saving-pdf-action"><button class="primary" id="savingPdfButton" type="button">PDF 열기 / 저장</button></div>`;
     $('savingResult').classList.remove('hidden');
+    $('savingPdfButton')?.addEventListener('click', printSavingReport);
   }catch(e){alert(e.message)}
 }
 function conditionText(kw,count){return `${num(kw,2)}kW × ${count}대 = ${num(kw*count,2)}kW`}
@@ -1482,5 +1484,68 @@ async function analyzeTariffPdf(){
 
 function copyElementText(id){const el=$(id); if(!el) return; navigator.clipboard?.writeText(el.innerText).then(()=>alert('복사했습니다.')).catch(()=>alert('복사에 실패했습니다.'));}
 function copySection(btn){const h=btn.closest('h4'); let txt=h.innerText.replace('복사','').trim(); let next=h.nextElementSibling; if(next) txt+='\n'+next.innerText; navigator.clipboard?.writeText(txt).then(()=>alert('복사했습니다.')).catch(()=>alert('복사에 실패했습니다.'));}
-function printSavingReport(){window.print();}
-function exportSavingExcel(){const report=$('savingReport'); if(!report) return alert('먼저 결과를 산출하세요.'); const html=`<html><head><meta charset="utf-8"></head><body>${report.innerHTML}</body></html>`; const blob=new Blob([html],{type:'application/vnd.ms-excel'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='전력절감_검토보고서.xls'; a.click(); URL.revokeObjectURL(a.href);}
+const SAVING_ARCHIVE_KEY='electricalToolboxSavingPdfArchiveV1';
+function readSavingArchive(){
+  try{const raw=localStorage.getItem(SAVING_ARCHIVE_KEY); const parsed=raw?JSON.parse(raw):[]; return Array.isArray(parsed)?parsed:[];}
+  catch(e){return [];}
+}
+function writeSavingArchive(items){
+  try{localStorage.setItem(SAVING_ARCHIVE_KEY,JSON.stringify(items)); return true;}
+  catch(e){alert('보고서 보관 공간이 부족하거나 브라우저 저장이 차단되어 보관하지 못했습니다. 기존 보관 보고서를 일부 삭제한 뒤 다시 시도해 주세요.'); return false;}
+}
+function renderSavingArchive(){
+  const host=$('savingArchiveList'); if(!host) return;
+  const items=readSavingArchive();
+  if(!items.length){host.innerHTML='<p class="small">보관된 보고서가 없습니다.</p>'; return;}
+  host.innerHTML=items.map(item=>`<div class="saving-archive-item"><div class="saving-archive-info"><b>${esc(item.title||'전력절감 검토 보고서')}</b><span>${esc(item.savedAt||'')}</span></div><div class="saving-archive-actions"><button type="button" class="primary" onclick="printArchivedSavingReport('${item.id}')">PDF 열기 / 저장</button><button type="button" class="secondary" onclick="deleteSavingArchive('${item.id}')">삭제</button></div></div>`).join('');
+}
+function saveCurrentSavingArchive(){
+  const report=$('savingReport'); if(!report) return null;
+  const copy=report.cloneNode(true);
+  copy.querySelectorAll('.report-actions,button').forEach(el=>el.remove());
+  const titleNode=copy.querySelector('h3');
+  const title=(titleNode?.textContent||'전력절감 검토 보고서').trim();
+  const items=readSavingArchive();
+  const now=new Date();
+  const savedAt=now.toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const id=`${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+  const entry={id,title,savedAt,html:copy.innerHTML};
+  items.unshift(entry);
+  if(items.length>30) items.length=30;
+  if(!writeSavingArchive(items)) return null;
+  renderSavingArchive();
+  return entry;
+}
+function ensureSavingPrintStage(){
+  let stage=$('savingPrintStage');
+  if(!stage){stage=document.createElement('main'); stage.id='savingPrintStage'; document.body.appendChild(stage);}
+  return stage;
+}
+function printSavingArchiveEntry(entry){
+  if(!entry?.html) return alert('보관된 보고서 내용을 찾을 수 없습니다.');
+  const stage=ensureSavingPrintStage();
+  stage.innerHTML=`<article class="card" id="savingPrintReport">${entry.html}</article>`;
+  document.body.classList.add('printing-saving-report');
+  const cleanup=()=>{document.body.classList.remove('printing-saving-report');};
+  window.addEventListener('afterprint',cleanup,{once:true});
+  try{window.focus(); window.print();}
+  catch(e){cleanup(); alert('인쇄 창을 열지 못했습니다. Safari에서 페이지 메뉴의 프린트를 이용해 주세요.');}
+}
+function printSavingReport(){
+  const entry=saveCurrentSavingArchive();
+  if(!entry) return;
+  printSavingArchiveEntry(entry);
+}
+function printArchivedSavingReport(id){
+  const entry=readSavingArchive().find(x=>x.id===id);
+  if(!entry) return alert('보관된 보고서를 찾을 수 없습니다.');
+  printSavingArchiveEntry(entry);
+}
+function deleteSavingArchive(id){
+  const items=readSavingArchive();
+  const entry=items.find(x=>x.id===id);
+  if(!entry) return;
+  if(!confirm(`'${entry.title||'전력절감 검토 보고서'}' 보관 자료를 삭제할까요?`)) return;
+  writeSavingArchive(items.filter(x=>x.id!==id));
+  renderSavingArchive();
+}

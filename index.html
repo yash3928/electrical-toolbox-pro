@@ -19,7 +19,7 @@
 <link href="./apple-touch-icon.png?v=10.59.6" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
 <link href="./manifest.json?v=10.59.6" rel="manifest"/>
-<link href="style.css?v=10.60.1" rel="stylesheet"/>
+<link href="style.css?v=10.60.2" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -208,11 +208,16 @@
 <div class="saving-step-actions"><button class="secondary" id="savingPrev" type="button" disabled>이전</button><button class="primary" id="savingNext" type="button">다음 단계</button></div>
 </div>
 <div class="card hidden" id="equipmentManagement">
- <div class="equipment-list-head"><div><h3>등록된 설비 관리</h3><p class="help" id="equipmentCount">등록된 설비가 없습니다.</p></div><button class="primary mini equipment-add-next" type="button" onclick="startNewEquipment()">+ 설비 추가</button></div>
+ <div class="equipment-list-head"><div><h3>등록된 설비 관리</h3><p class="help" id="equipmentCount">등록된 설비가 없습니다.</p></div></div>
+ <button class="primary equipment-add-next" type="button" onclick="startNewEquipment()">＋ 새 설비 입력하기</button>
  <div id="equipmentList"></div>
  <div class="actions"><button class="primary" id="calcSaving" type="button">전력절감 검토 결과 산출</button><button class="secondary" id="resetSaving" type="button">전체 초기화</button></div>
 </div>
 <div class="result hidden" id="savingResult"></div>
+<div class="card" id="savingArchivePanel">
+ <div class="equipment-list-head"><div><h3>PDF 보고서 보관함</h3><p class="help">저장한 검토 보고서는 설비 목록을 수정하거나 삭제해도 별도로 보관됩니다.</p></div></div>
+ <div id="savingArchiveList"><p class="small">보관된 보고서가 없습니다.</p></div>
+</div>
 </section>
 <section class="panel" id="materialIndividual">
 <div class="card">
@@ -640,7 +645,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="database.js?v=10.53.4"></script>
-<script src="script.js?v=10.60.1"></script>
+<script src="script.js?v=10.60.2"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {
