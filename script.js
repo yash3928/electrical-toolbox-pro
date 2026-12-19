@@ -959,7 +959,9 @@ function initSaving(){
   $('saveTariff').innerHTML=getTariffs().map(t=>`<option value="${t.id}">${t.label}</option>`).join(''); $('saveTariff').value='industrial_b_highA_1';
   renderTimeSelectors();
   $('sameKw').addEventListener('change', syncSameInputs); $('sameCount').addEventListener('change', syncSameInputs); $('sameRunMin').addEventListener('change', syncSameInputs); $('eqAllYear').addEventListener('change', syncPeriodMode);
-  ['oldKw','oldCount','oldRunMin'].forEach(id=>$(id).addEventListener('input', syncSameInputs));
+  ['oldKw','oldCount','oldRunMin','newKw','newCount','newRunMin','motorRated','motorUnit','motorEfficiency','oldLoadFactor','newLoadFactor','loadMode','inverterEnabled','baseHz','oldHz','newHz','loadCurve'].forEach(id=>$(id)?.addEventListener('input', updateLoadCalculation));
+  ['loadMode','motorUnit','inverterEnabled','loadCurve'].forEach(id=>$(id)?.addEventListener('change', updateLoadCalculation));
+  $('eqCalcDays')?.addEventListener('input', syncDayTypeDefaults); ['weekdayDays','saturdayDays','holidayDays','discountSaturdayDays','discountHolidayDays'].forEach(id=>$(id)?.addEventListener('input', updateDayTypeHint));
   $('addEquip').addEventListener('click', addEquipment);
   $('clearEquipInput').addEventListener('click', clearEquipmentInput);
   $('calcSaving').addEventListener('click', ()=>{if(!equipmentItems.length) return alert('설비를 먼저 등록하세요.'); renderSavingReport(); });
@@ -978,7 +980,7 @@ const savingStepInfo=[
   ['03. 변경 운전 조건','개선 후 부하·대수·가동시간을 입력하세요. 변경하지 않는 항목은 변경 없음을 선택하세요.'],
   ['04. 기존 가동시간','개선 전 계절별 실제 가동 시간대를 입력하세요.'],
   ['05. 변경 가동시간','개선 후 계절별 실제 가동 시간대를 입력하세요.'],
-  ['06. 산정기간 및 개선 내용','운전 기간과 개선 내용을 입력하세요.'],
+  ['06. 산정기간 및 운전일 구분','산정기간과 평일·토요일·일요일 및 공휴일 일수를 구분하세요.'],
   ['07. 입력 확인 및 설비 등록','입력값을 확인하고 설비를 등록한 뒤 절감 결과를 산출하세요.']
 ];
 function setSavingStep(step){
@@ -997,8 +999,9 @@ function setSavingStep(step){
 }
 function validateSavingStep(step){
   if(step===1){if(!$('saveTariff').value) return alert('계약종별을 선택하세요.'),false; return true;}
-  if(step===2){if(!(Number($('oldKw').value)>0)) return alert('기존 부하(kW)를 입력하세요.'),false; if(!(Number($('oldCount').value)>0)) return alert('기존 대수를 입력하세요.'),false; return true;}
-  if(step===3){syncSameInputs(); if(!$('sameKw').checked&&!(Number($('newKw').value)>0)) return alert('변경 부하(kW)를 입력하거나 변경 없음을 선택하세요.'),false; if(!$('sameCount').checked&&!(Number($('newCount').value)>0)) return alert('변경 대수를 입력하거나 변경 없음을 선택하세요.'),false; return true;}
+  if(step===2){updateLoadCalculation(); if(!(Number($('oldKw').value)>0)) return alert('기존 부하전력을 확인하세요. 모터 입력은 정격용량·효율·부하율을 확인하세요.'),false; if(!(Number($('oldCount').value)>0)) return alert('기존 대수를 입력하세요.'),false; if($('loadMode').value==='motor' && (!(Number($('motorRated').value)>0)||!(Number($('motorEfficiency').value)>0)||Number($('motorEfficiency').value)>100||!(Number($('oldLoadFactor').value)>0)||Number($('oldLoadFactor').value)>150)) return alert('모터 정격용량·효율·기존 부하율을 확인하세요.'),false; return true;}
+  if(step===3){syncSameInputs(); updateLoadCalculation(); if(!(Number($('newKw').value)>0)) return alert('변경 부하전력을 확인하세요.'),false; if(!$('sameCount').checked&&!(Number($('newCount').value)>0)) return alert('변경 대수를 입력하거나 변경 없음을 선택하세요.'),false; if($('inverterEnabled').checked && (!(Number($('oldHz').value)>0)||!(Number($('newHz').value)>0)||!(Number($('baseHz').value)>0))) return alert('인버터 기준·기존·변경 주파수를 확인하세요.'),false; if($('loadMode').value==='motor' && !$('inverterEnabled').checked && (!(Number($('newLoadFactor').value)>0)||Number($('newLoadFactor').value)>150)) return alert('변경 부하율을 입력하세요.'),false; return true;}
+  if(step===6){const vals=['weekdayDays','saturdayDays','holidayDays','discountSaturdayDays','discountHolidayDays'].map(id=>Number($(id).value)); if(vals.some(v=>!Number.isInteger(v)||v<0)) return alert('운전일수는 0 이상의 정수로 입력하세요.'),false; const total=vals.slice(0,3).reduce((a,b)=>a+b,0); const expected=$('eqAllYear').checked?365:Math.max(1,Math.floor(Number($('eqCalcDays').value)||0)); if(total!==expected) return alert(`평일·토요일·일요일/공휴일 합계(${total}일)가 산정일수(${expected}일)와 일치해야 합니다.`),false; const temp={allYear:$('eqAllYear').checked,calcDays:expected,season:$('eqSeason').value,weekdayDays:vals[0],saturdayDays:vals[1],holidayDays:vals[2]}; const springDays=itemSeasonDays(temp).springAutumn||0, mix=itemDayMix(temp,springDays); if(vals[3]>Math.ceil(mix.saturday)||vals[4]>Math.ceil(mix.holiday)) return alert('할인 대상일수는 봄·가을철에 산정된 토요일 및 일요일·공휴일 일수를 초과할 수 없습니다.'),false; if(!springDays&&(vals[3]+vals[4]>0)) return alert('주말·공휴일 할인은 봄·가을철에만 적용됩니다.'),false; return true;}
   return true;
 }
 function reviewTimeText(key){
@@ -1013,7 +1016,7 @@ function renderSavingInputReview(){
   syncSameInputs(); syncSameTimes();
   const name=$('eqName').value.trim()||'설비';
   const oldKw=$('oldKw').value||'0', oldCount=$('oldCount').value||'1', oldRun=$('oldRunMin').value||'0';
-  const newKw=$('sameKw').checked?oldKw:$('newKw').value;
+  const newKw=$('newKw').value;
   const newCount=$('sameCount').checked?oldCount:$('newCount').value;
   const newRun=$('sameRunMin').checked?oldRun:$('newRunMin').value;
   const newNonWinter=$('sameTimeNonWinter').checked?'기존과 동일':reviewTimeText('newNonWinter');
@@ -1030,18 +1033,69 @@ function renderSavingInputReview(){
       <div class="saving-review-time-row"><b>봄·가을·여름</b><span>${esc(reviewTimeText('oldNonWinter'))}</span><span>${esc(newNonWinter)}</span></div>
       <div class="saving-review-time-row"><b>겨울</b><span>${esc(reviewTimeText('oldWinter'))}</span><span>${esc(newWinter)}</span></div>
     </section>
-    <div class="saving-review-foot"><div><span>산정기간</span><strong>${esc(period)}</strong></div><div><span>개선 내용</span><strong>${esc($('eqNote').value.trim()||'미입력')}</strong></div></div>`;
+    <div class="saving-review-foot"><div><span>산정기간</span><strong>${esc(period)}</strong></div><div><span>운전일 구분</span><strong>평일 ${$('weekdayDays').value}일 · 토요일 ${$('saturdayDays').value}일 · 일요일/공휴일 ${$('holidayDays').value}일 · 할인대상 토/휴일 ${Number($('discountSaturdayDays').value)+Number($('discountHolidayDays').value)}일</strong></div><div><span>부하 산정</span><strong>${$('loadMode').value==='motor'?'모터 정격용량 기반':'직접 입력'}${$('inverterEnabled').checked?` · 인버터 ${$('oldHz').value}→${$('newHz').value}Hz`:''}</strong></div></div>`;
 }
 
+function updateDayTypeHint(){
+  const all=$('eqAllYear')?.checked;
+  const expected=all?365:Math.max(1,Math.floor(Number($('eqCalcDays')?.value)||1));
+  const total=['weekdayDays','saturdayDays','holidayDays'].reduce((a,id)=>a+Math.max(0,Math.floor(Number($(id)?.value)||0)),0); const discountSat=Number($('discountSaturdayDays')?.value)||0, discountHol=Number($('discountHolidayDays')?.value)||0;
+  const hint=$('dayTypeHint');
+  if(hint) hint.textContent=`입력 합계 ${total}일 / 산정일수 ${expected}일 · 할인 대상일 ${discountSat+discountHol}일(토 ${discountSat}일, 휴일 ${discountHol}일). 할인 대상일은 봄·가을철 2026.04.16~2030.12.31 기간의 토요일·일요일·관공서 공휴일만 입력하세요. 임시공휴일은 공휴일 계량 기준에서 제외됩니다. 연중운전은 운전일 유형 비율을 계절별 산정일수에 비례 배분합니다.`;
+}
+function syncDayTypeDefaults(){
+  const all=$('eqAllYear')?.checked;
+  const days=all?365:Math.max(1,Math.floor(Number($('eqCalcDays')?.value)||90));
+  let w,s,h;
+  if(all){w=250;s=52;h=63;} else {w=Math.floor(days*5/7);s=Math.floor(days/7);h=days-w-s;}
+  $('weekdayDays').value=w; $('saturdayDays').value=s; $('holidayDays').value=h; $('discountSaturdayDays').value=0; $('discountHolidayDays').value=0; updateDayTypeHint();
+}
+function updateLoadCalculation(){
+  if(!$('loadMode')||!$('oldKw')) return;
+  const mode=$('loadMode').value, inverter=$('inverterEnabled').checked;
+  if(inverter){$('sameKw').checked=true; $('sameKw').disabled=true;} else $('sameKw').disabled=false;
+  const sameKwLabel=$('sameKw').parentElement; if(sameKwLabel?.lastChild) sameKwLabel.lastChild.textContent=inverter?' 인버터 자동 산정':' 변경 없음';
+  $('motorInputFields').classList.toggle('hidden',mode!=='motor');
+  $('oldKwWrap').classList.toggle('hidden',mode==='motor');
+  $('motorNewLoadFields').classList.toggle('hidden',mode!=='motor'||inverter||$('sameKw').checked);
+  $('newKwWrap').classList.toggle('hidden',mode==='direct' && $('sameKw').checked && !inverter);
+  $('inverterFields').classList.toggle('hidden',!inverter);
+  const oldKw=$('oldKw'), newKw=$('newKw');
+  const rated=Number($('motorRated').value)||0;
+  const ratedKw=$('motorUnit').value==='HP'?rated*0.746:rated;
+  const eff=Math.max(1,Number($('motorEfficiency').value)||90)/100;
+  const oldFactor=Math.max(0,Number($('oldLoadFactor').value)||0)/100;
+  const newFactor=($('sameKw').checked?oldFactor:Math.max(0,Number($('newLoadFactor').value)||0)/100);
+  const baseHz=Math.max(0.1,Number($('baseHz').value)||60), oldHz=Math.max(0.1,Number($('oldHz').value)||60), newHz=Math.max(0.1,Number($('newHz').value)||60), exponent=Number($('loadCurve').value)||0;
+  if(mode==='motor') oldKw.value=(ratedKw*oldFactor/eff*(inverter?Math.pow(oldHz/baseHz,exponent):1)).toFixed(3);
+  const oldValue=Number(oldKw.value)||0;
+  if(inverter){
+    newKw.value=(mode==='motor' ? ratedKw*newFactor/eff*Math.pow(newHz/baseHz,exponent) : oldValue*Math.pow(newHz/oldHz,exponent)).toFixed(3);
+    newKw.readOnly=true;
+    $('newKwWrap').classList.remove('hidden');
+    $('inverterCalcHint').textContent=`주파수 ${oldHz}Hz → ${newHz}Hz · 동력비 ${(Math.pow(newHz/oldHz,exponent)*100).toFixed(1)}% · 변경 부하 ${newKw.value}kW (근사 계산)`;
+  }else{
+    if(mode==='motor') newKw.value=(ratedKw*newFactor/eff).toFixed(3);
+    else if($('sameKw').checked) newKw.value=oldKw.value;
+    newKw.readOnly=mode==='motor';
+    $('inverterCalcHint').textContent='인버터를 선택하지 않았습니다. 주파수에 따른 자동 부하 계산은 적용하지 않습니다.';
+  }
+  if(mode==='motor') $('oldPowerCalcHint').textContent=`모터 입력전력 근사(효율은 입력값 적용, 실제 효율은 부하율에 따라 변동): 정격출력 ${ratedKw.toFixed(3)}kW × 부하율 ${Number($('oldLoadFactor').value)||0}% ÷ 효율 ${Number($('motorEfficiency').value)||0}%${inverter?` × (${oldHz}/${baseHz})^${exponent}`:''} = ${oldKw.value}kW`;
+  else $('oldPowerCalcHint').textContent='직접 입력한 부하전력을 기준으로 계산합니다. 가능하면 전력계 실측 유효전력(kW)을 입력하세요.';
+  updateDayTypeHint();
+}
 function syncSameInputs(){
-  if($('sameKw').checked){$('newKw').value=$('oldKw').value; $('newKwWrap').classList.add('hidden');} else {$('newKwWrap').classList.remove('hidden');}
+  if($('sameKw').checked && $('loadMode').value==='direct' && !$('inverterEnabled').checked) $('newKw').value=$('oldKw').value;
+  if($('sameKw').checked && $('loadMode').value==='motor') $('newLoadFactor').value=$('oldLoadFactor').value;
   if($('sameCount').checked){$('newCount').value=$('oldCount').value; $('newCountWrap').classList.add('hidden');} else {$('newCountWrap').classList.remove('hidden');}
   if($('sameRunMin').checked){$('newRunMin').value=$('oldRunMin').value; $('newRunMinWrap').classList.add('hidden');} else {$('newRunMinWrap').classList.remove('hidden');}
+  updateLoadCalculation();
 }
 
 function syncPeriodMode(){
   const allYear = $('eqAllYear')?.checked;
   $('eqPeriodCustom')?.classList.toggle('hidden', !!allYear);
+  syncDayTypeDefaults();
 }
 function renderTimeSelectors(group='all'){
   const defs=[
@@ -1086,12 +1140,14 @@ function addEquipment(){
   syncSameInputs(); syncSameTimes();
   const item={
     name:$('eqName').value.trim()||'설비',
+    loadMode:$('loadMode').value, motorRated:Number($('motorRated').value)||0, motorUnit:$('motorUnit').value, motorEfficiency:Number($('motorEfficiency').value)||90, oldLoadFactor:Number($('oldLoadFactor').value)||100, newLoadFactor:Number($('newLoadFactor').value)||100,
+    inverterEnabled:$('inverterEnabled').checked, baseHz:Number($('baseHz').value)||60, oldHz:Number($('oldHz').value)||60, newHz:Number($('newHz').value)||60, loadCurve:Number($('loadCurve').value)||0,
     oldKw:Number($('oldKw').value), newKw:Number($('newKw').value),
+    weekdayDays:Number($('weekdayDays').value)||0, saturdayDays:Number($('saturdayDays').value)||0, holidayDays:Number($('holidayDays').value)||0, discountSaturdayDays:Number($('discountSaturdayDays').value)||0, discountHolidayDays:Number($('discountHolidayDays').value)||0,
     oldCount:Number($('oldCount').value), newCount:Number($('newCount').value),
     oldRunMin:Math.min(60,Math.max(0,Number($('oldRunMin').value)||0)), newRunMin:Math.min(60,Math.max(0,Number($('newRunMin').value)||0)),
     oldNonWinter:selectedHoursRaw('oldNonWinter'), newNonWinter:selectedHoursRaw('newNonWinter'), oldWinter:selectedHoursRaw('oldWinter'), newWinter:selectedHoursRaw('newWinter'),
-    allYear: !!$('eqAllYear')?.checked, calcDays:Math.max(1,Math.floor(Number($('eqCalcDays').value)||365)), season:$('eqSeason').value,
-    note:$('eqNote') ? $('eqNote').value.trim() : ''
+    allYear: !!$('eqAllYear')?.checked, calcDays:Math.max(1,Math.floor(Number($('eqCalcDays').value)||365)), season:$('eqSeason').value
   };
   if(!item.oldKw||item.oldKw<=0) return alert('기존 부하를 입력하세요.');
   if(!item.newKw||item.newKw<=0) return alert('변경 부하를 입력하세요.');
@@ -1103,22 +1159,22 @@ function addEquipment(){
   renderSavingReport();
   $('equipmentManagement').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function clearEquipmentInput(options={}){ const selectedTariff=$('saveTariff').value; $('eqName').value=''; $('oldKw').value=''; $('newKw').value=''; $('oldCount').value='1'; $('newCount').value='1'; $('oldRunMin').value='60'; $('newRunMin').value='60'; $('sameKw').checked=true; $('sameCount').checked=true; $('sameRunMin').checked=true; $('sameTimeNonWinter').checked=true; $('sameTimeWinter').checked=true; sameTimeSelections.nonWinter=true; sameTimeSelections.winter=true; $('eqAllYear').checked=true; $('eqCalcDays').value='90'; $('eqSeason').value='springAutumn'; if($('eqNote')) $('eqNote').value=''; ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>timeRanges[k]=[]); renderTimeSelectors(); syncSameInputs(); syncPeriodMode(); if(options.preserveTariff) $('saveTariff').value=selectedTariff; }
+function clearEquipmentInput(options={}){ const selectedTariff=$('saveTariff').value; $('eqName').value=''; $('oldKw').value=''; $('newKw').value=''; $('oldCount').value='1'; $('newCount').value='1'; $('oldRunMin').value='60'; $('newRunMin').value='60'; $('sameKw').checked=true; $('sameCount').checked=true; $('sameRunMin').checked=true; $('loadMode').value='direct'; $('motorRated').value='5.5'; $('motorUnit').value='kW'; $('motorEfficiency').value='90'; $('oldLoadFactor').value='100'; $('newLoadFactor').value='100'; $('inverterEnabled').checked=false; $('baseHz').value='60'; $('oldHz').value='60'; $('newHz').value='45'; $('loadCurve').value='3'; $('sameTimeNonWinter').checked=true; $('sameTimeWinter').checked=true; sameTimeSelections.nonWinter=true; sameTimeSelections.winter=true; $('eqAllYear').checked=true; $('eqCalcDays').value='90'; $('eqSeason').value='springAutumn'; ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>timeRanges[k]=[]); renderTimeSelectors(); syncSameInputs(); syncPeriodMode(); updateLoadCalculation(); if(options.preserveTariff) $('saveTariff').value=selectedTariff; }
 function renderEquipmentList(){
   const panel=$('equipmentManagement'), box=$('equipmentList'), count=$('equipmentCount');
   if(!equipmentItems.length){panel.classList.add('hidden'); box.innerHTML=''; count.textContent='등록된 설비가 없습니다.'; return;}
   panel.classList.remove('hidden');
   count.textContent=`총 ${equipmentItems.length}개 설비가 등록되어 있습니다. 설비별 수정·삭제가 가능합니다.`;
-  box.innerHTML=equipmentItems.map((it,i)=>`<div class="equipment-item"><div class="equipment-item-info"><b>${String(i+1).padStart(2,'0')}. ${esc(it.name)}</b><div class="small">기존 ${num(it.oldKw,2)}kW × ${it.oldCount}대 → 변경 ${powerChanged(it)?`${num(it.newKw,2)}kW × ${it.newCount}대`:'변경 없음'} · ${classifyItem(it)} · ${periodLabel(it)}${it.note?' · '+esc(it.note):''}</div></div><div class="equipment-item-actions"><button class="equipment-action-edit" type="button" onclick="editEquipment(${i})" aria-label="${esc(it.name)} 수정">수정</button><button class="equipment-action-delete" type="button" onclick="removeEquipment(${i})" aria-label="${esc(it.name)} 삭제">삭제</button></div></div>`).join('');
+  box.innerHTML=equipmentItems.map((it,i)=>`<div class="equipment-item"><div class="equipment-item-info"><b>${String(i+1).padStart(2,'0')}. ${esc(it.name)}</b><div class="small">기존 ${num(it.oldKw,2)}kW × ${it.oldCount}대 → 변경 ${powerChanged(it)?`${num(it.newKw,2)}kW × ${it.newCount}대`:'변경 없음'} · ${classifyItem(it)} · ${periodLabel(it)}${it.inverterEnabled?` · 인버터 ${it.oldHz}→${it.newHz}Hz`:''}</div></div><div class="equipment-item-actions"><button class="equipment-action-edit" type="button" onclick="editEquipment(${i})" aria-label="${esc(it.name)} 수정">수정</button><button class="equipment-action-delete" type="button" onclick="removeEquipment(${i})" aria-label="${esc(it.name)} 삭제">삭제</button></div></div>`).join('');
 }
 function startNewEquipment(){editingEquipmentIndex=null; clearEquipmentInput({preserveTariff:true}); $('savingWizard').classList.remove('hidden'); $('savingResult').classList.add('hidden'); setSavingStep(1); $('eqName').focus(); $('savingWizard').scrollIntoView({behavior:'smooth',block:'start'});}
-function editEquipment(i){const it=equipmentItems[i]; if(!it)return; $('savingWizard').classList.remove('hidden'); $('savingResult').classList.add('hidden'); editingEquipmentIndex=i; $('eqName').value=it.name||''; $('oldKw').value=it.oldKw; $('newKw').value=it.newKw; $('oldCount').value=it.oldCount; $('newCount').value=it.newCount; $('oldRunMin').value=it.oldRunMin; $('newRunMin').value=it.newRunMin; $('sameKw').checked=it.oldKw===it.newKw; $('sameCount').checked=it.oldCount===it.newCount; $('sameRunMin').checked=it.oldRunMin===it.newRunMin; $('eqAllYear').checked=!!it.allYear; $('eqCalcDays').value=it.calcDays||365; $('eqSeason').value=it.season||'springAutumn'; $('eqNote').value=it.note||''; $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); sameTimeSelections.nonWinter=$('sameTimeNonWinter').checked; sameTimeSelections.winter=$('sameTimeWinter').checked; timeRanges.oldNonWinter=(it.oldNonWinter||[]).map(h=>h); timeRanges.newNonWinter=(it.newNonWinter||[]).map(h=>h); timeRanges.oldWinter=(it.oldWinter||[]).map(h=>h); timeRanges.newWinter=(it.newWinter||[]).map(h=>h); ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>{timeRanges[k]=hoursToRanges(timeRanges[k]);}); renderTimeSelectors(); $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); sameTimeSelections.nonWinter=$('sameTimeNonWinter').checked; sameTimeSelections.winter=$('sameTimeWinter').checked; syncSameInputs(); syncSameTimes(false); syncPeriodMode(); setSavingStep(1); $('savingStepHelp').textContent='선택한 설비의 입력값을 불러왔습니다. 수정 후 마지막 단계에서 다시 등록하세요.'; document.querySelector('[data-saving-step="1"]').scrollIntoView({behavior:'smooth',block:'start'});}
+function editEquipment(i){const it=equipmentItems[i]; if(!it)return; $('savingWizard').classList.remove('hidden'); $('savingResult').classList.add('hidden'); editingEquipmentIndex=i; $('eqName').value=it.name||''; $('loadMode').value=it.loadMode||'direct'; $('motorRated').value=it.motorRated||5.5; $('motorUnit').value=it.motorUnit||'kW'; $('motorEfficiency').value=it.motorEfficiency||90; $('oldLoadFactor').value=it.oldLoadFactor||100; $('newLoadFactor').value=it.newLoadFactor||100; $('inverterEnabled').checked=!!it.inverterEnabled; $('baseHz').value=it.baseHz||60; $('oldHz').value=it.oldHz||60; $('newHz').value=it.newHz||45; $('loadCurve').value=String(it.loadCurve??3); $('oldKw').value=it.oldKw; $('newKw').value=it.newKw; $('weekdayDays').value=it.weekdayDays??Math.floor((it.allYear?365:it.calcDays||90)*5/7); $('saturdayDays').value=it.saturdayDays??Math.floor((it.allYear?365:it.calcDays||90)/7); $('holidayDays').value=it.holidayDays??((it.allYear?365:it.calcDays||90)-Number($('weekdayDays').value)-Number($('saturdayDays').value)); $('discountSaturdayDays').value=it.discountSaturdayDays||0; $('discountHolidayDays').value=it.discountHolidayDays||0; $('oldCount').value=it.oldCount; $('newCount').value=it.newCount; $('oldRunMin').value=it.oldRunMin; $('newRunMin').value=it.newRunMin; $('sameKw').checked=it.oldKw===it.newKw; $('sameCount').checked=it.oldCount===it.newCount; $('sameRunMin').checked=it.oldRunMin===it.newRunMin; $('eqAllYear').checked=!!it.allYear; $('eqCalcDays').value=it.calcDays||365; $('eqSeason').value=it.season||'springAutumn'; $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); sameTimeSelections.nonWinter=$('sameTimeNonWinter').checked; sameTimeSelections.winter=$('sameTimeWinter').checked; timeRanges.oldNonWinter=(it.oldNonWinter||[]).map(h=>h); timeRanges.newNonWinter=(it.newNonWinter||[]).map(h=>h); timeRanges.oldWinter=(it.oldWinter||[]).map(h=>h); timeRanges.newWinter=(it.newWinter||[]).map(h=>h); ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>{timeRanges[k]=hoursToRanges(timeRanges[k]);}); renderTimeSelectors(); $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); sameTimeSelections.nonWinter=$('sameTimeNonWinter').checked; sameTimeSelections.winter=$('sameTimeWinter').checked; syncSameInputs(); syncSameTimes(false); $('eqPeriodCustom').classList.toggle('hidden',!!$('eqAllYear').checked); updateDayTypeHint(); updateLoadCalculation(); setSavingStep(1); $('savingStepHelp').textContent='선택한 설비의 입력값을 불러왔습니다. 수정 후 마지막 단계에서 다시 등록하세요.'; document.querySelector('[data-saving-step="1"]').scrollIntoView({behavior:'smooth',block:'start'});}
 function hoursToRanges(hours){const a=[...new Set(hours)].sort((x,y)=>x-y),out=[]; for(const h of a){const last=out[out.length-1]; if(last&&h===last.end)last.end++; else out.push({start:h,end:h+1});} return out;}
 function removeEquipment(i){equipmentItems.splice(i,1); renderEquipmentList(); if(equipmentItems.length) renderSavingReport(); else $('savingResult').classList.add('hidden');}
 function hoursChanged(it){return selectedComparable(it.oldNonWinter)!==selectedComparable(it.newNonWinter) || selectedComparable(it.oldWinter)!==selectedComparable(it.newWinter) || it.oldRunMin!==it.newRunMin}
 function selectedComparable(arr){return (arr && arr.length ? arr : []).join(',')}
-function powerChanged(it){return it.oldKw!==it.newKw || it.oldCount!==it.newCount}
-function classifyItem(it){const p=powerChanged(it), h=hoursChanged(it); if(p&&h) return '복합 절감'; if(p) return '전력량 절감'; if(h) return '운전시간 변경'; return '변경 없음'}
+function powerChanged(it){return it.oldKw!==it.newKw || it.oldCount!==it.newCount || (!!it.inverterEnabled && it.oldHz!==it.newHz)}
+function classifyItem(it){const p=powerChanged(it), h=hoursChanged(it); if(p&&h) return '복합 절감'; if(p) return it.inverterEnabled?'인버터 운전조건 변경':'전력량 절감'; if(h) return '운전시간 변경'; return '변경 없음'}
 
 function seasonOfDate(d){const m=d.getMonth()+1; if([6,7,8].includes(m)) return 'summer'; if([3,4,5,9,10].includes(m)) return 'springAutumn'; return 'winter'}
 function opGroupOfSeason(season){return season==='winter'?'winter':'nonWinter'}
@@ -1151,16 +1207,48 @@ function tariffSeasonBasisText(){return '일반·산업용 기준: 여름철 6~8
 function rateFor(tariff,season,kind){ if(tariff.type==='tou') return tariff.energy[season][kind]; return tariff.energy[season]; }
 function itemHours(item,changed,opGroup){const raw=changed?(opGroup==='winter'?item.newWinter:item.newNonWinter):(opGroup==='winter'?item.oldWinter:item.oldNonWinter); return raw && raw.length ? raw : Array.from({length:24},(_,i)=>i)}
 function itemRunFactor(item,changed){const min=changed?item.newRunMin:item.oldRunMin; return (Number(min)||0)/60}
-function kwhBySeasonAndKind(item,changed,season,opGroup){ const hours=itemHours(item,changed,opGroup); const kw=(changed?item.newKw:item.oldKw)*(changed?item.newCount:item.oldCount); const f=itemRunFactor(item,changed); const out={light:0,mid:0,peak:0,total:0}; hours.forEach(h=>{const kind=touKind(season,h); out[kind]+=kw*f; out.total+=kw*f;}); return out; }
+function itemDayMix(item,seasonDays){
+  let w=Number(item.weekdayDays)||0, s=Number(item.saturdayDays)||0, h=Number(item.holidayDays)||0;
+  if(w+s+h<=0){const totalDays=item.allYear?365:getItemDays(item); if(item.allYear){w=250;s=52;h=63;}else{w=Math.floor(totalDays*5/7);s=Math.floor(totalDays/7);h=totalDays-w-s;}}
+  const total=Math.max(1,w+s+h);
+  const sat=seasonDays*(s/total), holiday=seasonDays*(h/total); return {weekday:seasonDays*(w/total),saturday:sat,holiday,discountSaturdayRatio:sat>0?Math.min(1,(Number(item.discountSaturdayDays)||0)/sat):0,discountHolidayRatio:holiday>0?Math.min(1,(Number(item.discountHolidayDays)||0)/holiday):0};
+}
+function isIndustrialB(tariff){return /산업용\s*\(을\)/.test(String(tariff?.label||''));}
+function kwhBySeasonAndKind(item,changed,season,opGroup,dayType='weekday'){
+  const hours=itemHours(item,changed,opGroup), kw=(changed?item.newKw:item.oldKw)*(changed?item.newCount:item.oldCount), f=itemRunFactor(item,changed);
+  const out={light:0,mid:0,peak:0,total:0,discount_light:0,discount_mid:0,discount_peak:0};
+  hours.forEach(h=>{
+    let kind=touKind(season,h);
+    if(dayType==='holiday') kind='light';
+    else if(dayType==='saturday' && kind==='peak') kind='mid';
+    const kwh=kw*f; out[kind]+=kwh; out.total+=kwh;
+    if(season==='springAutumn' && dayType!=='weekday' && h>=11 && h<14) out['discount_'+kind]+=kwh;
+  });
+  return out;
+}
 function calcItem(item,tariff){
   const r={oldKwh:0,newKwh:0,oldMoney:0,newMoney:0,bySeason:{summer:0,springAutumn:0,winter:0}};
-  const daysBySeason=itemSeasonDays(item);
+  const daysBySeason=itemSeasonDays(item), hasWeekendDiscount=isIndustrialB(tariff);
   Object.entries(daysBySeason).forEach(([season,days])=>{
     if(!days) return;
-    const opGroup=opGroupOfSeason(season);
-    const old=kwhBySeasonAndKind(item,false,season,opGroup), neu=kwhBySeasonAndKind(item,true,season,opGroup);
-    ['light','mid','peak'].forEach(k=>{r.oldMoney+=old[k]*rateFor(tariff,season,k)*days; r.newMoney+=neu[k]*rateFor(tariff,season,k)*days});
-    r.oldKwh+=old.total*days; r.newKwh+=neu.total*days; r.bySeason[season]+=days;
+    const opGroup=opGroupOfSeason(season), mix=itemDayMix(item,days);
+    ['weekday','saturday','holiday'].forEach(dayType=>{
+      const dayCount=mix[dayType]; if(!dayCount) return;
+      const old=kwhBySeasonAndKind(item,false,season,opGroup,dayType), neu=kwhBySeasonAndKind(item,true,season,opGroup,dayType);
+      ['light','mid','peak'].forEach(k=>{
+        const rate=rateFor(tariff,season,k);
+        r.oldMoney+=old[k]*rate*dayCount; r.newMoney+=neu[k]*rate*dayCount;
+      });
+      if(hasWeekendDiscount && season==='springAutumn' && dayType!=='weekday'){
+        const eligibleRatio=dayType==='saturday'?mix.discountSaturdayRatio:mix.discountHolidayRatio;
+        ['light','mid','peak'].forEach(k=>{
+          r.oldMoney-=old['discount_'+k]*rateFor(tariff,season,k)*0.5*dayCount*eligibleRatio;
+          r.newMoney-=neu['discount_'+k]*rateFor(tariff,season,k)*0.5*dayCount*eligibleRatio;
+        });
+      }
+      r.oldKwh+=old.total*dayCount; r.newKwh+=neu.total*dayCount;
+    });
+    r.bySeason[season]+=days;
   });
   r.saveKwh=r.oldKwh-r.newKwh; r.saveMoney=r.oldMoney-r.newMoney; r.saveRate=r.oldKwh>0?r.saveKwh/r.oldKwh*100:0; return r;
 }
@@ -1171,13 +1259,13 @@ function renderSavingReport(){
     const results=equipmentItems.map(it=>({item:it, calc:calcItem(it,tariff)}));
     const total=results.reduce((a,x)=>{a.oldKwh+=x.calc.oldKwh; a.newKwh+=x.calc.newKwh; a.saveKwh+=x.calc.saveKwh; a.saveMoney+=x.calc.saveMoney; return a},{oldKwh:0,newKwh:0,saveKwh:0,saveMoney:0});
     total.saveRate=total.oldKwh?total.saveKwh/total.oldKwh*100:0;
-    $('savingResult').innerHTML=`<div class="card" id="savingReport"><h3>전력절감 검토 결과</h3><div class="saving-report-summary"><div><span>연간 절감전력량</span><strong>${num(total.saveKwh,0)} kWh</strong></div><div><span>연간 절감 예상금액</span><strong>${won(total.saveMoney)}</strong></div><div><span>전체 절감률</span><strong>${num(total.saveRate,1)}%</strong></div></div><div class="basis"><b>계약종별</b>: ${esc(tariff.label)}<br><b>요금표 기준</b>: ${tariffVersionText()} 시행<br><b>산정방식</b>: 설비별 산정기간 적용</div>${String(tariff.label||'').includes('산업용(을)')?'<div class="basis"><b>주말·공휴일 적용 제한:</b> 첨부 한전 요금표의 산업용(을) 봄·가을철 토요일·일요일·공휴일 할인 및 공휴일 최대부하 시간대 변경은 날짜별 운전일 정보가 없어 이 산정에 반영되지 않았습니다. 결과는 입력 시간대 기준 추정치이며 청구요금 확정값이 아닙니다.</div>':''}${rateTable(tariff)}${conditionTable(results)}${effectTable(results,total)}${basisDetails(results)}</div><div class="actions report-actions saving-pdf-action"><button class="primary" id="savingPdfButton" type="button">PDF 열기 / 저장</button></div>`;
+    $('savingResult').innerHTML=`<div class="card" id="savingReport"><h3>전력절감 검토 결과</h3><div class="saving-report-summary"><div><span>산정기간 절감전력량</span><strong>${num(total.saveKwh,0)} kWh</strong></div><div><span>산정기간 절감 예상금액</span><strong>${won(total.saveMoney)}</strong></div><div><span>전체 절감률</span><strong>${num(total.saveRate,1)}%</strong></div></div><div class="basis"><b>계약종별</b>: ${esc(tariff.label)}<br><b>요금표 기준</b>: ${tariffVersionText()} 시행<br><b>산정방식</b>: 설비별 산정기간 적용</div><div class="basis"><b>운전일 구분 적용:</b> 설비별로 입력한 평일·토요일·일요일/공휴일 일수를 기준으로 계산합니다. 토요일 최대부하 사용량은 중간부하, 일요일·공휴일 사용량은 경부하로 계량합니다.${isIndustrialB(tariff)?' 봄·가을철 11~14시 50% 할인은 별도 입력한 할인 대상 토요일·일요일·공휴일 일수에만 적용했습니다.':''} 실제 청구액과 차이가 있을 수 있습니다.</div>${rateTable(tariff)}${conditionTable(results)}${effectTable(results,total)}${basisDetails(results)}</div><div class="actions report-actions saving-pdf-action"><button class="primary" id="savingPdfButton" type="button">PDF 열기 / 저장</button></div>`;
     $('savingResult').classList.remove('hidden');
     $('savingPdfButton')?.addEventListener('click', printSavingReport);
   }catch(e){alert(e.message)}
 }
 function conditionText(kw,count){return `${num(kw,2)}kW × ${count}대 = ${num(kw*count,2)}kW`}
-function installTable(results){return `<h4>1. 설치현황</h4><div class="table-wrap"><table class="report-table mobile-card-table"><thead><tr><th>No</th><th>설비명</th><th>산정기간</th><th>기존 조건</th><th>변경 조건</th><th>절감 구분</th><th>비고</th></tr></thead><tbody>${results.map((x,i)=>{const same=!powerChanged(x.item); const oldTxt=conditionText(x.item.oldKw,x.item.oldCount); const newTxt=same?'변경 없음':conditionText(x.item.newKw,x.item.newCount); return `<tr><td data-label="번호" class="center">${i+1}</td><td data-label="설비명">${esc(x.item.name)}</td><td data-label="산정기간">${periodLabel(x.item)}</td><td data-label="기존 조건" class="right">${oldTxt}</td><td data-label="변경 조건" class="right">${newTxt}</td><td data-label="절감 구분">${classifyItem(x.item)}</td><td data-label="비고">${x.item.note?esc(x.item.note):'-'}</td></tr>`}).join('')}</tbody></table></div>`}
+function installTable(results){return `<h4>1. 설치현황</h4><div class="table-wrap"><table class="report-table mobile-card-table"><thead><tr><th>No</th><th>설비명</th><th>산정기간</th><th>기존 조건</th><th>변경 조건</th><th>절감 구분</th></tr></thead><tbody>${results.map((x,i)=>{const same=!powerChanged(x.item); const oldTxt=conditionText(x.item.oldKw,x.item.oldCount); const newTxt=same?'변경 없음':conditionText(x.item.newKw,x.item.newCount); return `<tr><td data-label="번호" class="center">${i+1}</td><td data-label="설비명">${esc(x.item.name)}</td><td data-label="산정기간">${periodLabel(x.item)}</td><td data-label="기존 조건" class="right">${oldTxt}</td><td data-label="변경 조건" class="right">${newTxt}</td><td data-label="절감 구분">${classifyItem(x.item)}</td></tr>`}).join('')}</tbody></table></div>`}
 function operationText(item,group,changed,season){
   const raw=changed?(group==='winter'?item.newWinter:item.newNonWinter):(group==='winter'?item.oldWinter:item.oldNonWinter);
   const hours=itemHours(item,changed,group);
@@ -1193,9 +1281,9 @@ function operationText(item,group,changed,season){
 }
 function actualRunHours(item,group,changed){return itemHours(item,changed,group).length*itemRunFactor(item,changed)}
 function groupSaveKwh(item,season,group,days){
-  const old=kwhBySeasonAndKind(item,false,season,group);
-  const neu=kwhBySeasonAndKind(item,true,season,group);
-  return (old.total-neu.total)*days;
+  const mix=itemDayMix(item,days); let saved=0;
+  ['weekday','saturday','holiday'].forEach(dayType=>{const count=mix[dayType]; if(!count)return; const old=kwhBySeasonAndKind(item,false,season,group,dayType); const neu=kwhBySeasonAndKind(item,true,season,group,dayType); saved+=(old.total-neu.total)*count;});
+  return saved;
 }
 function conditionTable(results){
   const cards=[];
@@ -1213,14 +1301,14 @@ function conditionTable(results){
       const saved=groupSaveKwh(it,g.season,g.group,g.days);
       const powerDiff=powerChanged(it);
       const timeDiff=hoursChanged(it) && (g.group==='winter'?selectedComparable(it.oldWinter)!==selectedComparable(it.newWinter):selectedComparable(it.oldNonWinter)!==selectedComparable(it.newNonWinter) || it.oldRunMin!==it.newRunMin);
-      const oldPower=conditionText(it.oldKw,it.oldCount), newPower=conditionText(it.newKw,it.newCount);
-      return `<div class="saving-period-card"><div class="saving-period-head"><b>${g.label}</b><span>${g.days}일 적용</span></div><div class="saving-condition-grid"><div><small>기존 운전조건</small><strong>${oldPower}</strong><p>${esc(oldOp)}</p></div><div class="saving-condition-new"><small>변경 운전조건 ${powerDiff||timeDiff?'<em class="change-tag">변경</em>':''}</small><strong>${powerDiff?`<b class="changed-value">${newPower}</b>`:'부하 변경 없음'}</strong><p>${timeDiff?`<b class="changed-value">${esc(newOp)}</b>`:esc(newOp)}</p></div></div><div class="saving-change-summary">${powerDiff?`<span><b>부하 변경:</b> ${esc(oldPower)} → <strong>${esc(newPower)}</strong></span>`:''}${timeDiff?`<span><b>운전시간 변경:</b> ${esc(oldOp)} → <strong>${esc(newOp)}</strong></span>`:''}${!powerDiff&&!timeDiff?'<span>기존 운전조건과 동일</span>':''}</div><div class="saving-period-foot"><span>가동시간 변화 <b>${dec>0?'-':''}${num(Math.abs(dec),2)}시간/일</b></span><span>절감량 <b>${num(saved,0)} kWh</b></span></div></div>`;
+      const oldPower=conditionText(it.oldKw,it.oldCount)+(it.inverterEnabled?` · ${it.oldHz}Hz`:''), newPower=conditionText(it.newKw,it.newCount)+(it.inverterEnabled?` · ${it.newHz}Hz`: '');
+      return `<div class="saving-period-card"><div class="saving-period-head"><b>${g.label}</b><span>${g.days.toFixed(1)}일 적용</span></div><div class="saving-condition-grid"><div><small>기존 운전조건</small><strong>${oldPower}</strong><p>${esc(oldOp)}</p></div><div class="saving-condition-new"><small>변경 운전조건 ${powerDiff||timeDiff?'<em class="change-tag">변경</em>':''}</small><strong>${powerDiff?`<b class="changed-value">${newPower}</b>`:'부하 변경 없음'}</strong><p>${timeDiff?`<b class="changed-value">${esc(newOp)}</b>`:esc(newOp)}</p></div></div><div class="saving-change-summary">${powerDiff?`<span><b>부하 변경:</b> ${esc(oldPower)} → <strong>${esc(newPower)}</strong></span>`:''}${timeDiff?`<span><b>운전시간 변경:</b> ${esc(oldOp)} → <strong>${esc(newOp)}</strong></span>`:''}${!powerDiff&&!timeDiff?'<span>기존 운전조건과 동일</span>':''}</div><div class="saving-period-foot"><span>가동시간 변화 <b>${dec>0?'-':''}${num(Math.abs(dec),2)}시간/일</b></span><span>절감량 <b>${num(saved,0)} kWh</b></span></div></div>`;
     }).join('');
-    cards.push(`<article class="saving-equipment-report"><div class="saving-equipment-title"><span>${i+1}</span><div><b>${esc(it.name)}</b><small>${periodLabel(it)} · ${classifyItem(it)}</small></div></div>${groupCards}${it.note?`<p class="saving-report-note">개선 내용: ${esc(it.note)}</p>`:''}</article>`);
+    cards.push(`<article class="saving-equipment-report"><div class="saving-equipment-title"><span>${i+1}</span><div><b>${esc(it.name)}</b><small>${periodLabel(it)} · ${classifyItem(it)} · 운전일 평일 ${it.weekdayDays??'-'} / 토 ${it.saturdayDays??'-'} / 휴일 ${it.holidayDays??'-'}</small></div></div>${groupCards}</article>`);
   });
   return `<section class="saving-condition-report"><h4>설비별 운전조건 비교</h4><p class="saving-report-intro">기존 조건과 변경 조건을 비교하고, 실제 변경된 항목만 강조 표시합니다.</p>${cards.join('')}</section>`;
 }
-function effectTable(results,total){return `<h4>2. 절감효과</h4><div class="table-wrap"><table class="report-table mobile-card-table"><thead><tr><th>설비명</th><th>기존 사용전력</th><th>변경 사용전력</th><th>연 절감전력</th><th>절감률</th><th>연 절감금액</th></tr></thead><tbody>${results.map(x=>`<tr><td data-label="설비명">${esc(x.item.name)}</td><td data-label="기존 사용전력">${num(x.calc.oldKwh,0)}kWh</td><td data-label="변경 사용전력">${num(x.calc.newKwh,0)}kWh</td><td data-label="연 절감전력" class="bold">${num(x.calc.saveKwh,0)}kWh</td><td data-label="절감률">${num(x.calc.saveRate,1)}%</td><td data-label="연 절감금액" class="bold">${won(x.calc.saveMoney)}</td></tr>`).join('')}</tbody></table></div>`}
+function effectTable(results,total){return `<h4>2. 절감효과</h4><div class="table-wrap"><table class="report-table mobile-card-table"><thead><tr><th>설비명</th><th>기존 사용전력</th><th>변경 사용전력</th><th>산정기간 절감전력</th><th>절감률</th><th>산정기간 절감금액</th></tr></thead><tbody>${results.map(x=>`<tr><td data-label="설비명">${esc(x.item.name)}</td><td data-label="기존 사용전력">${num(x.calc.oldKwh,0)}kWh</td><td data-label="변경 사용전력">${num(x.calc.newKwh,0)}kWh</td><td data-label="산정기간 절감전력" class="bold">${num(x.calc.saveKwh,0)}kWh</td><td data-label="절감률">${num(x.calc.saveRate,1)}%</td><td data-label="산정기간 절감금액" class="bold">${won(x.calc.saveMoney)}</td></tr>`).join('')}</tbody></table></div>`}
 function seasonPeriod(s){return s==='summer'?'6월~8월':s==='springAutumn'?'3월~5월, 9월~10월':s==='springSummerAutumn'?'3월~10월':'11월~2월'}
 function rateTable(tariff){
   const rows=['summer','springAutumn','winter'].map(s=>{
@@ -1230,9 +1318,10 @@ function rateTable(tariff){
     }
     return `<tr><td>${seasonsShortKo[s]}</td><td>${seasonPeriod(s)}</td><td colspan="3">${tariff.energy[s]}</td></tr>`
   }).join('');
-  return `<h4>적용 전력량요금표</h4><div class="basis">요금표 기준: ${tariffVersionText()} 시행 · ${tariffSeasonBasisText()}</div><div class="table-wrap"><table class="report-table"><thead><tr><th rowspan="2">계절</th><th rowspan="2">적용기간</th><th colspan="3">전력량요금 (원/kWh)</th></tr><tr><th>경부하</th><th>중간부하</th><th>최대부하</th></tr></thead><tbody>${rows}</tbody></table></div>`
+  return `<h4>적용 전력량요금표</h4><div class="basis">요금표 기준: ${tariffVersionText()} 시행 · ${tariffSeasonBasisText()}${isIndustrialB(tariff)?' · 산업용(을) 봄·가을철 주말·공휴일 11~14시 50% 할인은 별도 반영':''}</div><div class="table-wrap"><table class="report-table"><thead><tr><th rowspan="2">계절</th><th rowspan="2">적용기간</th><th colspan="3">전력량요금 (원/kWh)</th></tr><tr><th>경부하</th><th>중간부하</th><th>최대부하</th></tr></thead><tbody>${rows}</tbody></table></div>`
 }
-function basisDetails(results){const basisRows=results.map(x=>`<tr><td>${esc(x.item.name)}</td><td>${periodLabel(x.item)}</td><td>${x.item.note?esc(x.item.note):'-'}</td><td>부하(kW) × 대수 × 가동시간(h) × 가동분/60 × 산정일수</td></tr>`).join(''); return `<details><summary>계산근거 및 산정기준 보기</summary><div class="table-wrap"><table class="report-table"><thead><tr><th>설비명</th><th>산정기준</th><th>비고</th><th>계산식</th></tr></thead><tbody>${basisRows}</tbody></table></div><div class="basis">연 절감전력 = 기존 사용량 - 변경 사용량<br>연 절감금액 = 시간대별 절감전력량 × 한전 전력량요금 단가</div></details>`}
+function loadCurveName(item){return Number(item.loadCurve)===3?'팬·펌프형(세제곱)':Number(item.loadCurve)===1?'정토크형(선형)':'정출력형(일정)'}
+function basisDetails(results){const basisRows=results.map(x=>`<tr><td>${esc(x.item.name)}</td><td>${periodLabel(x.item)}</td><td>${x.item.loadMode==='motor'?'모터 정격출력 × 부하율 ÷ 효율':'실측 유효전력(kW) 직접 입력'}</td><td>${x.item.inverterEnabled?`${loadCurveName(x.item)} · ${x.item.loadMode==='motor'?`(${x.item.oldHz}/${x.item.baseHz})^${x.item.loadCurve} → (${x.item.newHz}/${x.item.baseHz})^${x.item.loadCurve}`:`(${x.item.newHz}/${x.item.oldHz})^${x.item.loadCurve}`}`:'인버터 주파수 보정 미적용'} · 할인대상 토 ${x.item.discountSaturdayDays||0}일 / 휴일 ${x.item.discountHolidayDays||0}일 · 대수 × 가동시간 × 일수</td></tr>`).join(''); return `<details><summary>계산근거 및 산정기준 보기</summary><div class="table-wrap"><table class="report-table"><thead><tr><th>설비명</th><th>산정기간</th><th>부하 산정</th><th>계산 조건</th></tr></thead><tbody>${basisRows}</tbody></table></div><div class="basis">연 절감전력량 = 기존 사용량 - 변경 사용량<br>연 절감 예상금액 = 시간대별 사용전력량 × 적용 전력량요금 단가<br>모터 효율과 부하율은 입력값을 사용하며, 인버터 주파수별 부하는 선택한 부하특성 비례식으로 산정한 근사치입니다. 실제 절감량은 전력계 실측으로 확인해야 합니다.</div></details>}`}
 function compressHours(hours){ if(!hours.length) return ''; const sorted=[...hours].sort((a,b)=>a-b); const ranges=[]; let start=sorted[0], prev=sorted[0]; for(let i=1;i<=sorted.length;i++){ if(sorted[i]===prev+1){prev=sorted[i]; continue;} ranges.push(`${String(start).padStart(2,'0')}:00~${String((prev+1)%24).padStart(2,'0')}:00`); start=prev=sorted[i]; } return ranges.join(', '); }
 
 
@@ -1513,7 +1602,7 @@ function saveCurrentSavingArchive(){
   const savedAt=now.toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
   const id=`${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
   const equipmentNames=Array.isArray(equipmentItems)?equipmentItems.map(x=>x.name).filter(Boolean):[];
-  const meta=Array.isArray(equipmentItems)?equipmentItems.map(x=>x.allYear?'연중운전 365일':`${seasonsShortKo[x.season]||'계절 미지정'} ${getItemDays(x)}일`).filter(Boolean).join(' · '):'';
+  const meta=Array.isArray(equipmentItems)?equipmentItems.map(x=>`${x.allYear?'연중운전 365일':`${seasonsShortKo[x.season]||'계절 미지정'} ${getItemDays(x)}일`} · 평일 ${x.weekdayDays??'-'} / 토 ${x.saturdayDays??'-'} / 휴일 ${x.holidayDays??'-'}`).filter(Boolean).join(' · '):'';
   const entry={id,title,equipmentNames,meta,savedAt,html:copy.innerHTML};
   items.unshift(entry);
   if(items.length>30) items.length=30;

@@ -1,0 +1,26 @@
+Electrical Toolbox Pro v10.60.4 patch
+
+Replace these five files in the existing project:
+- index.html
+- script.js
+- style.css
+- service-worker.js
+- manifest.json
+
+Keep database.js, tariff.json, assets, Firebase settings, and all existing data unchanged.
+
+Changes:
+1) Split operating days into weekdays, Saturdays, and Sundays/public holidays.
+   - Saturday maximum-load energy is priced at the middle-load rate.
+   - Sunday/public-holiday energy is priced at the light-load rate.
+   - Temporary public holidays are excluded from the KEPCO public-holiday metering definition.
+2) For Industrial B only, apply the 50% energy-charge discount from 11:00 to 14:00 in spring/autumn to the separately entered eligible Saturday and Sunday/public-holiday counts. The eligible period begins 2026-04-16 and ends 2030-12-31; exclude days under an approved deferral.
+3) Add direct measured-kW and motor kW/HP input modes. Motor mode uses rated output, load factor, and entered efficiency to estimate electrical input.
+4) Add optional inverter frequency modeling with fan/pump cubic, constant-torque linear, and constant-power models.
+5) Remove the improvement-note field and change savings labels to the actual calculation period rather than calling every result annual.
+
+Important calculation note:
+- Initial weekday/Saturday/holiday day counts are estimates. Adjust them to the actual period.
+- Industrial B spring/autumn discount-eligible Saturday and holiday counts must be entered separately.
+- For year-round estimates, day-type proportions are allocated across seasons in proportion to season days; this is an estimate, not a date-by-date holiday calendar.
+- Inverter frequency calculations use idealized load laws. Confirm actual kW with a power meter; real pump curves, static head, motor efficiency, and inverter losses can change the result.

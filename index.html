@@ -19,7 +19,7 @@
 <link href="./apple-touch-icon.png?v=10.59.6" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
 <link href="./manifest.json?v=10.59.6" rel="manifest"/>
-<link href="style.css?v=10.60.3" rel="stylesheet"/>
+<link href="style.css?v=10.60.4" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -170,19 +170,38 @@
 </div>
 <div class="saving-step" data-saving-step="2">
  <div class="card"><h3>기존 운전 조건</h3><p class="help">현재 설비의 실제 운전 조건을 입력하세요.</p>
+  <label class="full">부하 산정 방식<select id="loadMode"><option value="direct">직접 입력 (실측·계측 kW)</option><option value="motor">모터 정격용량 (kW / HP)</option></select></label>
+  <div class="grid hidden" id="motorInputFields">
+   <label>모터 정격용량<input id="motorRated" min="0.01" step="0.01" type="number" value="5.5"/></label>
+   <label>용량 단위<select id="motorUnit"><option value="kW">kW</option><option value="HP">HP</option></select></label>
+   <label>모터 효율 (%)<input id="motorEfficiency" min="1" max="100" step="0.1" type="number" value="90"/></label>
+   <label>기존 부하율 (%)<input id="oldLoadFactor" min="1" max="150" step="1" type="number" value="100"/></label>
+  </div>
   <div class="compare-col">
-   <label>기존 부하(kW)<input id="oldKw" min="0" placeholder="예: 5.5" step="0.01" type="number"/></label>
+   <label id="oldKwWrap">기존 부하전력 (kW)<input id="oldKw" min="0" placeholder="예: 5.5" step="0.01" type="number"/></label>
    <label>기존 대수<input id="oldCount" min="0" step="1" type="number" value="1"/></label>
    <label>기존 가동시간(분/시간)<input id="oldRunMin" max="60" min="0" step="1" type="number" value="60"/></label>
   </div>
+  <p class="help" id="oldPowerCalcHint">직접 입력한 부하전력을 기준으로 계산합니다.</p>
  </div>
 </div>
 <div class="saving-step" data-saving-step="3">
  <div class="card"><h3>변경 운전 조건</h3><p class="help">개선 후 변경할 조건을 입력하세요. 변경하지 않는 항목은 ‘변경 없음’을 선택하세요.</p>
+  <div class="grid hidden" id="motorNewLoadFields"><label>변경 부하율 (%)<input id="newLoadFactor" min="1" max="150" step="1" type="number" value="100"/></label></div>
   <div class="compare-col">
    <label class="field-title">변경 부하(kW) <span class="same-inline"><input checked id="sameKw" type="checkbox"/> 변경 없음</span></label><label id="newKwWrap"><input id="newKw" min="0" placeholder="예: 5.5" step="0.01" type="number"/></label>
    <label class="field-title">변경 대수 <span class="same-inline"><input checked id="sameCount" type="checkbox"/> 변경 없음</span></label><label id="newCountWrap"><input id="newCount" min="0" step="1" type="number" value="1"/></label>
    <label class="field-title">변경 가동시간(분/시간) <span class="same-inline"><input checked id="sameRunMin" type="checkbox"/> 변경 없음</span></label><label id="newRunMinWrap"><input id="newRunMin" max="60" min="0" step="1" type="number" value="60"/></label>
+  </div>
+  <div class="period-box" style="margin-top:12px">
+   <label class="checkline"><input id="inverterEnabled" type="checkbox"/> 인버터 운전조건 적용</label>
+   <div id="inverterFields" class="grid hidden">
+    <label>기준 주파수 (Hz)<input id="baseHz" type="number" min="1" max="120" step="0.1" value="60"/></label>
+    <label>기존 운전 주파수 (Hz)<input id="oldHz" type="number" min="1" max="120" step="0.1" value="60"/></label>
+    <label>변경 운전 주파수 (Hz)<input id="newHz" type="number" min="1" max="120" step="0.1" value="45"/></label>
+    <label class="full">부하 특성<select id="loadCurve"><option value="3">팬·펌프형 (토크 ∝ Hz² / 동력 ∝ Hz³)</option><option value="1">정토크형 (동력 ∝ Hz)</option><option value="0">정출력형 (동력 일정)</option></select></label>
+   </div>
+   <p class="help" id="inverterCalcHint">인버터를 선택하면 주파수와 부하 특성에 따라 변경 부하를 자동 산정합니다.</p>
   </div>
  </div>
 </div>
@@ -193,11 +212,19 @@
  <div class="card"><h3>변경 가동시간 선택</h3><p class="help">개선 후 가동 시간대를 계절별로 입력하세요. 기존과 동일한 계절은 ‘변경 없음’을 선택하세요.</p><div class="time-selectors" id="timeSelectorsNew"></div></div>
 </div>
 <div class="saving-step" data-saving-step="6">
- <div class="card"><h3>산정기간 및 개선 내용</h3>
+ <div class="card"><h3>산정기간 및 운전일 구분</h3>
   <div class="period-box"><label class="checkline"><input checked id="eqAllYear" type="checkbox"/> 연중운전(365일)</label>
    <div class="grid hidden" id="eqPeriodCustom"><label>산정일수<input id="eqCalcDays" min="1" step="1" type="number" value="90"/></label><label class="season-select-label">계절 기준<select id="eqSeason"><option selected value="springAutumn">봄·가을철 (150일)</option><option value="summer">여름철 (90일)</option><option value="springSummerAutumn">봄·여름·가을철 (245일)</option><option value="winter">겨울철 (120일)</option></select></label></div>
   </div>
-  <label class="full note-label">개선 내용 및 비고<input id="eqNote" placeholder="예: 인버터 제어(60Hz→45Hz), LED 교체, 대수 조정(4→3대)" type="text"/></label>
+  <p class="help">주말·공휴일 요금 적용을 위해 산정기간의 운전일수를 구분해 입력하세요. 세 항목의 합계는 산정일수와 같아야 합니다. 초기 입력값은 참고용이므로 실제 달력 기준으로 조정하세요.</p>
+  <div class="grid" id="savingDayTypeFields">
+   <label>평일 (공휴일 제외)<input id="weekdayDays" type="number" min="0" step="1" value="64"/></label>
+   <label>토요일<input id="saturdayDays" type="number" min="0" step="1" value="13"/></label>
+   <label>일요일·공휴일<input id="holidayDays" type="number" min="0" step="1" value="13"/></label>
+   <label>할인 대상 토요일 (봄·가을철)<input id="discountSaturdayDays" type="number" min="0" step="1" value="0"/></label>
+   <label>할인 대상 일요일·공휴일 (봄·가을철)<input id="discountHolidayDays" type="number" min="0" step="1" value="0"/></label>
+  </div>
+  <p class="help" id="dayTypeHint">일요일과 관공서 공휴일은 휴일로 입력합니다. 임시공휴일은 한전 약관상 공휴일 계량 기준에서 제외됩니다. 산업용(을) 봄·가을철 11~14시 50% 할인은 2026.04.16~2030.12.31의 대상일수만 별도 입력하세요.</p>
  </div>
 </div>
 <div class="saving-step" data-saving-step="7">
@@ -645,7 +672,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="database.js?v=10.53.4"></script>
-<script src="script.js?v=10.60.3"></script>
+<script src="script.js?v=10.60.4"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {

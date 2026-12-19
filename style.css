@@ -926,7 +926,7 @@ h4{margin:8px 0 6px;font-size:14px}
  body.printing-saving-report #savingPrintStage .saving-equipment-report,body.printing-saving-report #savingPrintStage .saving-period-card{break-inside:avoid}
 }
 
-/* v10.60.3: savings report clarity and mobile-safe season selector */
+/* v10.60.4: savings report clarity and mobile-safe season selector */
 #saving .period-box{min-width:0;overflow:visible}
 #saving #eqPeriodCustom{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:10px;align-items:end}
 #saving #eqPeriodCustom>label{min-width:0}
@@ -940,3 +940,10 @@ h4{margin:8px 0 6px;font-size:14px}
 .saving-archive-info small{font-size:11px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:420px){#saving #eqPeriodCustom{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:7px}#saving #eqSeason{font-size:13px;padding-left:8px;padding-right:23px}}
 @media print{.saving-change-summary{background:#f1f5f9!important;color:#333!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}.changed-value{color:#111!important;font-weight:900!important}.change-tag{border:1px solid #777;color:#111!important;background:#eee!important}}
+
+/* v10.60.4 saving load-model and calendar controls */
+#saving #motorInputFields,#saving #motorNewLoadFields,#saving #inverterFields,#saving #savingDayTypeFields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+#saving #motorInputFields label,#saving #motorNewLoadFields label,#saving #inverterFields label,#saving #savingDayTypeFields label{min-width:0}
+#saving #inverterFields .full{grid-column:1/-1}
+.saving-review-foot{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){#saving #motorInputFields,#saving #motorNewLoadFields,#saving #inverterFields,#saving #savingDayTypeFields{grid-template-columns:1fr}.saving-review-foot{grid-template-columns:1fr}}
