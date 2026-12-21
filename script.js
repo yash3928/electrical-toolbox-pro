@@ -1647,68 +1647,86 @@ function savingPdfFileName(entry){
   const safe=String(raw).replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,'_').slice(0,70)||'전력절감_검토보고서';
   return `${safe}_${new Date().toISOString().slice(0,10)}.pdf`;
 }
+function buildProfessionalSavingReport(entry){
+  const parser=new DOMParser();
+  const source=parser.parseFromString(`<div id="sourceReport">${entry.html||''}</div>`,'text/html');
+  const root=source.querySelector('#sourceReport');
+  const title=root.querySelector('h3')?.textContent?.trim()||'전력절감 검토 보고서';
+  const summary=root.querySelector('.saving-report-summary');
+  const metrics=[...(summary?.children||[])].map(el=>({label:el.querySelector('span')?.textContent?.trim()||'',value:el.querySelector('strong')?.textContent?.trim()||''}));
+  const basis=[...root.querySelectorAll(':scope > .basis')].map(el=>el.textContent.trim());
+  const rateHeading=[...root.querySelectorAll('h4')].find(el=>el.textContent.includes('적용 전력량요금표'));
+  const rateParts=[];
+  if(rateHeading){let n=rateHeading.nextElementSibling;while(n&&n.tagName!=='H4'&&!n.classList.contains('saving-condition-report')){rateParts.push(n.outerHTML);n=n.nextElementSibling;}}
+  const conditions=root.querySelector('.saving-condition-report')?.innerHTML||'';
+  const effectHeading=[...root.querySelectorAll('h4')].find(el=>el.textContent.includes('절감효과'));
+  let effectRows=[];
+  if(effectHeading){const table=effectHeading.nextElementSibling?.querySelector('table');if(table)effectRows=[...table.querySelectorAll('tbody tr')].map(tr=>[...tr.children].map(td=>td.textContent.trim()));}
+  const basisDetailsNode=root.querySelector('details');
+  const basisDetails=basisDetailsNode?[...basisDetailsNode.children].filter(el=>el.tagName!=='SUMMARY').map(el=>el.outerHTML).join(''):'';
+  const equipmentNames=[...new Set([...root.querySelectorAll('.saving-equipment-title b')].map(el=>el.textContent.trim()).filter(Boolean))];
+  const today=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});
+  const metricCards=metrics.map((m,i)=>`<div class="pr-metric ${i===0?'primary':''}"><span>${m.label}</span><strong>${m.value}</strong></div>`).join('');
+  const effectCards=effectRows.map((r,i)=>`<article class="pr-result-card"><div class="pr-result-title"><b>${String(i+1).padStart(2,'0')} · ${r[0]||'설비'}</b><span>설비별 산출 결과</span></div><div class="pr-result-grid">${r.slice(1).map((v,j)=>`<div><small>${['기존 사용전력','변경 사용전력','산정기간 절감전력','절감률','산정기간 절감금액'][j]||`항목 ${j+1}`}</small><strong>${v}</strong></div>`).join('')}</div></article>`).join('');
+  const overviewRows=[
+    ['검토 목적','운전조건 변경에 따른 전력사용량 및 전기요금 절감 가능성 검토'],
+    ['검토 대상',equipmentNames.length?equipmentNames.join(', '):'입력된 설비 정보 확인 필요'],
+    ['검토 기간',basisDetails.match(/\d{4}-\d{2}-\d{2}\s*~\s*\d{4}-\d{2}-\d{2}/)?.[0]||'설비별 산정기간 참조'],
+    ['적용 계약종별',basis[0]?.match(/계약종별\s*:\s*([^\n]+)/)?.[1]||'입력값 참조'],
+    ['산정 방법','설비별 부하·대수·가동시간·운전일수 및 시간대별 요금단가 적용'],
+    ['검토 장소 / 작성자','입력 정보 없음 (현장 확인 후 기재)']
+  ];
+  const overview=overviewRows.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('');
+  return `<div class="professional-saving-report">
+    <header class="pr-header"><div class="pr-brand">ELECTRICAL TOOLBOX <span>KEC EDITION</span></div><div class="pr-doc-type">TECHNICAL REVIEW REPORT</div><h1>전력절감 검토 보고서</h1><p>설비 운전조건 개선에 따른 전력사용량 및 전기요금 절감 검토</p><div class="pr-header-meta"><span>작성일 ${today}</span><span>문서구분 사전 기술검토</span></div></header>
+    <section class="pr-executive"><div class="pr-section-kicker">EXECUTIVE SUMMARY</div><h2>검토 결과 요약</h2><div class="pr-metrics">${metricCards}</div><p>본 보고서는 입력된 설비 정격·부하율·운전조건·운전일수 및 적용 요금표를 기준으로 산정한 검토 결과입니다. 실제 절감 실적은 현장 계측값과 운전 이력으로 확인해야 합니다.</p></section>
+    <section class="pr-section pr-overview-section"><div class="pr-section-title"><span>01</span><div><h2>검토 개요</h2><p>검토 대상과 목적, 적용 기간 및 산정 방법</p></div></div><table class="pr-overview"><tbody>${overview}</tbody></table></section>
+    <section class="pr-section"><div class="pr-section-title"><span>02</span><div><h2>기존·개선 운전조건 비교</h2><p>설비별 기존 조건과 변경 조건, 적용 운전시간</p></div></div><div class="pr-condition-content">${conditions||'<p>설비별 운전조건 자료가 없습니다.</p>'}</div></section>
+    <section class="pr-section"><div class="pr-section-title"><span>03</span><div><h2>적용 요금 및 산정 기준</h2><p>계약종별, 요금표 시행일, 계절·시간대별 적용 단가</p></div></div><div class="pr-rate-content">${rateParts.join('')||'<p>적용 요금표 자료가 없습니다.</p>'}</div>${basis[1]?`<div class="pr-note"><b>운전일 및 할인 적용 기준</b><p>${basis[1]}</p></div>`:''}</section>
+    <section class="pr-section"><div class="pr-section-title"><span>04</span><div><h2>설비별 절감 성과</h2><p>기존 사용량과 변경 사용량의 차이를 기준으로 산출</p></div></div><div class="pr-result-list">${effectCards||'<p>설비별 절감 결과가 없습니다.</p>'}</div></section>
+    <section class="pr-section"><div class="pr-section-title"><span>05</span><div><h2>계산 근거 및 산출 방법</h2><p>산정식과 설비별 적용 조건</p></div></div><div class="pr-basis-content">${basisDetails||'<p>상세 계산근거가 없습니다.</p>'}</div></section>
+    <section class="pr-section pr-conclusion"><div class="pr-section-title"><span>06</span><div><h2>종합 검토 의견 및 후속 확인</h2><p>산출 결과의 적용 범위와 현장 확인 사항</p></div></div><ol><li>본 결과는 입력된 운전조건 및 요금단가를 적용한 사전 검토값이며, 실제 청구요금 또는 확정 절감액을 보증하지 않습니다.</li><li>개선 운전조건 적용 전 모터·인버터의 허용 운전범위, 최소 주파수, 냉각 성능 및 공정 요구량을 확인해야 합니다.</li><li>적용 후에는 전력량계 또는 인버터 모니터링 값으로 운전 주파수별 유효전력(kW)과 운전시간을 측정해 절감효과를 재검증해야 합니다.</li><li>공정 수질·처리량·DO 등 운전 품질에 영향이 없는지 확인하고, 이상 발생 시 기존 운전조건으로 복귀할 수 있도록 관리해야 합니다.</li></ol><div class="pr-signoff"><div><span>작성</span><b>　　　　　　　　　</b></div><div><span>검토</span><b>　　　　　　　　　</b></div><div><span>승인</span><b>　　　　　　　　　</b></div></div></section>
+    <footer class="pr-footer"><b>전기 실무 Toolbox · 전력절감 검토 보고서</b><span>본 문서는 입력 자료에 근거한 기술 검토용 산출물입니다.</span></footer>
+  </div>`;
+}
 function prepareSavingPdfStage(entry){
   const stage=ensureSavingPrintStage();
   stage.className='saving-pdf-render-stage';
-  stage.style.cssText='display:block!important;position:fixed!important;left:-12000px!important;top:0!important;width:1080px!important;max-width:none!important;min-height:100px!important;z-index:-1!important;overflow:visible!important;background:#fff!important;color:#111!important;pointer-events:none!important;';
-  stage.innerHTML=`<div class="saving-pdf-header"><strong>⚡ 전기 실무 Toolbox</strong><span>전력절감 검토 보고서</span></div><article class="card" id="savingPrintReport">${entry.html}</article>`;
-  const report=$('savingPrintReport');
-  report.style.cssText='display:block;box-sizing:border-box;width:1040px;max-width:1040px;min-width:0;margin:0;padding:28px 32px 34px;background:#fff;color:#172033;border:1px solid #d9e0ea;border-radius:0;box-shadow:none;overflow:visible;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;';
-  report.querySelectorAll('*').forEach(el=>{
-    el.style.boxSizing='border-box';
-    el.style.maxWidth='100%';
-    el.style.minWidth='0';
-    el.style.overflowWrap='anywhere';
-  });
-  report.querySelectorAll('.table-wrap').forEach(wrap=>{wrap.style.overflow='visible';wrap.style.width='100%';});
-  report.querySelectorAll('table').forEach(table=>{
-    table.style.cssText+=';width:100%!important;max-width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important;';
-  });
-  report.querySelectorAll('th,td').forEach(cell=>{
-    cell.style.whiteSpace='normal';
-    cell.style.wordBreak='break-word';
-    cell.style.overflowWrap='anywhere';
-    cell.style.padding='7px 6px';
-    cell.style.fontSize='11px';
-    cell.style.lineHeight='1.45';
-    cell.style.verticalAlign='middle';
-  });
-  report.querySelectorAll('.saving-report-summary').forEach(el=>{el.style.display='grid';el.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';el.style.gap='10px';});
-  report.querySelectorAll('.saving-condition-grid').forEach(el=>{el.style.display='grid';el.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';el.style.gap='10px';});
-  report.querySelectorAll('.saving-equipment-title,.saving-period-card, tr, h3, h4').forEach(el=>{el.style.breakInside='avoid';el.style.pageBreakInside='avoid';});
-  report.querySelectorAll('.saving-equipment-report').forEach(el=>{el.style.margin='12px 0';el.style.padding='14px';});
-  report.querySelectorAll('h3').forEach(el=>{el.style.fontSize='22px';el.style.margin='0 0 14px';});
-  report.querySelectorAll('h4').forEach(el=>{el.style.fontSize='16px';el.style.margin='18px 0 9px';});
+  stage.style.cssText='display:block!important;position:fixed!important;left:-12000px!important;top:0!important;width:794px!important;max-width:none!important;min-height:100px!important;z-index:-1!important;overflow:visible!important;background:#fff!important;color:#172033!important;pointer-events:none!important;';
+  stage.innerHTML=buildProfessionalSavingReport(entry);
+  const report=stage.querySelector('.professional-saving-report');
   void report.offsetHeight;
   return {stage,report};
 }
 function openSavingPdfBlob(blob,entry,popup){
   const url=URL.createObjectURL(blob);
-  if(popup&&!popup.closed){
-    popup.location.replace(url);
-  }else{
-    const link=document.createElement('a');
-    link.href=url; link.download=savingPdfFileName(entry); link.rel='noopener';
-    document.body.appendChild(link); link.click(); link.remove();
+  if(popup&&!popup.closed){popup.location.replace(url);}else{
+    const link=document.createElement('a');link.href=url;link.download=savingPdfFileName(entry);link.rel='noopener';document.body.appendChild(link);link.click();link.remove();
   }
-  // Keep the object URL alive while the iOS PDF viewer is using it.
   window.setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
 }
 async function generateSavingPdf(entry,popup){
-  if(typeof window.html2pdf!=='function') throw new Error('PDF 변환 모듈을 불러오지 못했습니다. 인터넷 연결 후 다시 시도하거나 인쇄 메뉴를 이용해 주세요.');
+  if(typeof window.html2pdf!=='function') throw new Error('PDF 변환 모듈을 불러오지 못했습니다. 인터넷 연결 후 다시 시도해 주세요.');
   const {report}=prepareSavingPdfStage(entry);
   const options={
-    margin:[10,9,12,9],
+    margin:[12,12,16,12],
     filename:savingPdfFileName(entry),
-    image:{type:'jpeg',quality:0.96},
-    html2canvas:{scale:1.6,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0,windowWidth:1080,windowHeight:Math.max(1400,report.scrollHeight)},
-    jsPDF:{unit:'mm',format:'a4',orientation:'landscape',compress:true},
-    pagebreak:{mode:['css','legacy'],avoid:['.saving-equipment-title','.saving-period-card','tr','h3','h4']}
+    image:{type:'jpeg',quality:0.99},
+    html2canvas:{scale:2.4,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0,windowWidth:794,windowHeight:Math.max(1123,report.scrollHeight),letterRendering:true},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
+    pagebreak:{mode:['css','legacy'],before:['.pr-section'],avoid:['.pr-section-title','.pr-metric','.pr-result-card','.saving-period-card','tr']}
   };
-  const blob=await window.html2pdf().set(options).from(report).outputPdf('blob');
-  if(!(blob instanceof Blob)||blob.size<1000) throw new Error('생성된 PDF 파일이 비어 있거나 올바르지 않습니다.');
+  const worker=window.html2pdf().set(options).from(report).toPdf();
+  const pdf=await worker.get('pdf');
+  const pageCount=pdf.internal.getNumberOfPages();
+  for(let page=1;page<=pageCount;page++){
+    pdf.setPage(page);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(105,116,132);
+    pdf.text(`${page} / ${pageCount}`,pdf.internal.pageSize.getWidth()-14,pdf.internal.pageSize.getHeight()-7,{align:'right'});
+  }
+  const blob=await worker.outputPdf('blob');
+  if(!(blob instanceof Blob)||blob.size<5000) throw new Error('PDF 파일이 비정상적으로 작습니다. 생성 결과를 저장하지 않았습니다.');
   const signature=await blob.slice(0,5).text();
-  if(signature!=='%PDF-') throw new Error('PDF 파일 서명 검증에 실패했습니다. 파일이 정상적으로 생성되지 않았습니다.');
+  if(signature!=='%PDF-') throw new Error('PDF 파일 서명 검증에 실패했습니다.');
   openSavingPdfBlob(blob,entry,popup);
   return blob;
 }
