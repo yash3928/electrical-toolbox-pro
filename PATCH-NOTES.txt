@@ -1,26 +1,21 @@
-Electrical Toolbox Pro v10.63.1 — PDF generation hang fix
+Electrical Toolbox Pro v10.63.2 — PDF dependency and cache-loading correction
 
-Changed files only:
-- script.js
-- service-worker.js
-- style.css (unchanged, included for patch compatibility)
-
-Root cause addressed:
-- The PDF renderer was rasterizing the complete report at scale 2, creating a very large canvas on iPhone Safari.
-- The process had no timeout, so a stalled canvas/render operation could leave the popup showing "PDF 보고서를 생성하고 있습니다" indefinitely.
+Root cause found in the inspected app shell:
+- The active index.html loaded script.js but did not load html2pdf.bundle.min.js.
+- The PDF function explicitly requires window.html2pdf. Reducing canvas scale cannot fix a missing renderer dependency.
+- The app script URL was still versioned as script.js?v=10.60.6, which also made it difficult to ensure the updated code was the one being executed.
 
 Changes:
-1. Reduced html2canvas scale from 2 to 1 to reduce iPhone memory pressure while retaining the single-page layout.
-2. Reduced JPEG quality to 0.88 to reduce output size.
-3. Separated PDF generation from Blob serialization and uses jsPDF output('blob') directly.
-4. Added a 45-second timeout with a clear failure message instead of leaving the loading popup indefinitely.
-5. Bumped the service-worker cache name to v10.63.1 so updated files can be fetched.
-6. Kept the custom 210 mm wide, single tall-page PDF layout and existing archive storage key.
+1. Add html2pdf.js 0.10.1 bundle synchronously before script.js.
+2. Bump script URL to script.js?v=10.63.1 to avoid stale browser script references.
+3. Include the v10.63.1 script.js and service-worker.js plus unchanged style.css.
+4. Preserve existing saving report archive key and report data structure.
 
-Validation performed:
-- node --check script.js: passed
-- node --check service-worker.js: passed
-- ZIP integrity test: passed
+Validation:
+- Confirmed index.html contains html2pdf bundle before script.js.
+- Confirmed script.js version query is v10.63.1.
+- node --check script.js and service-worker.js passed.
+- ZIP integrity passed.
 
-Not verified:
-- Actual iPhone Safari PDF rendering and download require testing on the user's device. The patch reduces the identified risk but cannot be represented as device-verified.
+Device validation:
+- Actual iPhone Safari PDF open/save still requires user-device testing. This patch corrects the missing dependency and cache reference identified in the inspected source; it is not represented as device-verified.
