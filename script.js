@@ -1304,7 +1304,7 @@ function groupSaveKwh(item,season,group,days){
   return saved;
 }
 function conditionTable(results){
-  const cards=[];
+  const rows=[];
   results.forEach((x,i)=>{
     const it=x.item;
     const dayMap=itemSeasonDays(it);
@@ -1312,19 +1312,25 @@ function conditionTable(results){
     const nonWinterDays=(dayMap.springAutumn||0)+(dayMap.summer||0);
     if(nonWinterDays>0) groups.push({label:'봄·여름·가을',season:'springAutumn',group:'nonWinter',days:nonWinterDays});
     if((dayMap.winter||0)>0) groups.push({label:'겨울철',season:'winter',group:'winter',days:dayMap.winter});
-    const groupCards=groups.map(g=>{
-      const oldOp=operationText(it,g.group,false,g.season).replace(/<br>/g,' · ');
-      const newOp=operationText(it,g.group,true,g.season).replace(/<br>/g,' · ');
-      const dec=actualRunHours(it,g.group,false)-actualRunHours(it,g.group,true);
+    groups.forEach(g=>{
+      const oldOp=operationText(it,g.group,false,g.season).replace(/<br>/g,' / ');
+      const newOp=operationText(it,g.group,true,g.season).replace(/<br>/g,' / ');
+      const oldPower=conditionText(it.oldKw,it.oldCount)+(it.inverterEnabled?` · ${it.oldHz}Hz`:'' );
+      const newPower=conditionText(it.newKw,it.newCount)+(it.inverterEnabled?` · ${it.newHz}Hz`:'' );
+      const oldHours=actualRunHours(it,g.group,false), newHours=actualRunHours(it,g.group,true);
+      const delta=oldHours-newHours;
       const saved=groupSaveKwh(it,g.season,g.group,g.days);
-      const powerDiff=powerChanged(it);
-      const timeDiff=hoursChanged(it) && (g.group==='winter'?selectedComparable(it.oldWinter)!==selectedComparable(it.newWinter):selectedComparable(it.oldNonWinter)!==selectedComparable(it.newNonWinter) || it.oldRunMin!==it.newRunMin);
-      const oldPower=conditionText(it.oldKw,it.oldCount)+(it.inverterEnabled?` · ${it.oldHz}Hz`:''), newPower=conditionText(it.newKw,it.newCount)+(it.inverterEnabled?` · ${it.newHz}Hz`: '');
-      return `<div class="saving-period-card"><div class="saving-period-head"><b>${g.label}</b><span>${g.days.toFixed(1)}일 적용</span></div><div class="saving-condition-grid"><div><small>기존 운전조건</small><strong>${oldPower}</strong><p>${esc(oldOp)}</p></div><div class="saving-condition-new"><small>변경 운전조건</small><strong>${powerDiff?`<b class="changed-value">${newPower}</b>`:'부하 변경 없음'}</strong><p>${timeDiff?`<b class="changed-value">${esc(newOp)}</b>`:esc(newOp)}</p></div></div><div class="saving-period-foot"><span>가동시간 변화 <b>${dec>0?'-':''}${num(Math.abs(dec),2)}시간/일</b></span><span>절감량 <b>${num(saved,0)} kWh</b></span></div></div>`;
-    }).join('');
-    cards.push(`<article class="saving-equipment-report"><div class="saving-equipment-title"><span>${i+1}</span><div><b>${esc(it.name)}</b><small>${periodLabel(it)} · ${classifyItem(it)} · 운전일 평일 ${it.weekdayDays??'-'} / 토 ${it.saturdayDays??'-'} / 휴일 ${it.holidayDays??'-'}</small></div></div>${groupCards}</article>`);
+      rows.push(`<tr>
+        <td class="center">${i+1}</td>
+        <td><b>${esc(it.name)}</b><small class="condition-sub">${g.label} · ${g.days.toFixed(1)}일 적용</small></td>
+        <td><b>기존 운전</b><strong>${oldPower}</strong><span>${esc(oldOp)}</span></td>
+        <td class="condition-new"><b>변경 운전</b><strong>${powerChanged(it)?`<em>${newPower}</em>`:'부하 변경 없음'}</strong><span>${hoursChanged(it)?`<em>${esc(newOp)}</em>`:esc(newOp)}</span></td>
+        <td class="center">${delta>0?'-':''}${num(Math.abs(delta),2)} h/일</td>
+        <td class="right"><b>${num(saved,0)} kWh</b></td>
+      </tr>`);
+    });
   });
-  return `<section class="saving-condition-report"><h4>설비별 운전조건 비교</h4><p class="saving-report-intro">기존 조건과 변경 조건을 비교하고, 실제 변경된 항목만 강조 표시합니다.</p>${cards.join('')}</section>`;
+  return `<section class="saving-condition-report"><h4>1. 설비별 기존·변경 운전조건 비교</h4><p class="saving-report-intro">기존 운전조건과 변경 운전조건을 동일한 표에서 비교합니다. 변경된 값은 파란색으로 표시합니다.</p><div class="table-wrap condition-table-wrap"><table class="report-table condition-comparison-table"><thead><tr><th>No.</th><th>설비 / 계절</th><th>기존 운전조건</th><th>변경 운전조건</th><th>가동시간 변화</th><th>절감량</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`;
 }
 function effectTable(results,total){return `<h4>2. 절감효과</h4><div class="table-wrap"><table class="report-table mobile-card-table"><thead><tr><th>설비명</th><th>기존 사용전력</th><th>변경 사용전력</th><th>산정기간 절감전력</th><th>절감률</th><th>산정기간 절감금액</th></tr></thead><tbody>${results.map(x=>`<tr><td data-label="설비명">${esc(x.item.name)}</td><td data-label="기존 사용전력">${num(x.calc.oldKwh,0)}kWh</td><td data-label="변경 사용전력">${num(x.calc.newKwh,0)}kWh</td><td data-label="산정기간 절감전력" class="bold">${num(x.calc.saveKwh,0)}kWh</td><td data-label="절감률">${num(x.calc.saveRate,1)}%</td><td data-label="산정기간 절감금액" class="bold">${won(x.calc.saveMoney)}</td></tr>`).join('')}</tbody></table></div>`}
 function seasonPeriod(s){return s==='summer'?'6월~8월':s==='springAutumn'?'3월~5월, 9월~10월':s==='springSummerAutumn'?'3월~10월':'11월~2월'}
@@ -1694,7 +1700,7 @@ function prepareSavingPdfStage(entry){
   stage.className='saving-pdf-render-stage';
   stage.style.cssText='display:block!important;position:fixed!important;left:-12000px!important;top:0!important;width:794px!important;max-width:none!important;min-height:100px!important;z-index:-1!important;overflow:visible!important;background:#f5f7fb!important;color:#172033!important;pointer-events:none!important;';
   // Render the exact saved web report markup. Do not rebuild it into a second, different PDF template.
-  stage.innerHTML=`<div id="savingPrintReport" class="card">${entry.html||''}</div>`;
+  stage.innerHTML=`<div id="savingPrintReport" class="card">${buildProfessionalSavingReport(entry)}</div>`;
   const report=$('savingPrintReport');
   if(!report) throw new Error('저장된 검토 결과를 찾을 수 없습니다. 보고서를 다시 생성해 주세요.');
   report.style.cssText='display:block!important;box-sizing:border-box!important;width:794px!important;max-width:794px!important;min-width:0!important;margin:0!important;padding:22px!important;background:#fff!important;color:#172033!important;border:1px solid #d9e0ea!important;border-radius:14px!important;box-shadow:none!important;overflow:visible!important;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important;';
@@ -1713,10 +1719,10 @@ function prepareSavingPdfStage(entry){
 }
 function openSavingPdfBlob(blob,entry,popup){
   const url=URL.createObjectURL(blob);
-  if(popup&&!popup.closed){popup.location.replace(url);}else{
+  if(popup&&!popup.closed){popup.location.href=url;}else{
     const link=document.createElement('a');link.href=url;link.download=savingPdfFileName(entry);link.rel='noopener';document.body.appendChild(link);link.click();link.remove();
   }
-  window.setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
+  window.setTimeout(()=>URL.revokeObjectURL(url),30*60*1000);
 }
 async function generateSavingPdf(entry,popup){
   const html2canvasFn=window.html2canvas;
@@ -1725,19 +1731,21 @@ async function generateSavingPdf(entry,popup){
     throw new Error('PDF 변환 모듈을 불러오지 못했습니다. 페이지를 새로고침한 뒤 인터넷 연결을 확인해 주세요.');
   }
   const {report}=prepareSavingPdfStage(entry);
+  // A4 portrait, 794px content width. Split the report into normal A4 pages;
+  // never create a single extremely tall PDF page (iOS Safari preview can hang on it).
   const contentWidthPx=794;
   const contentHeightPx=Math.ceil(Math.max(report.scrollHeight,report.getBoundingClientRect().height));
-  // A PDF page is limited by the PDF specification (14,400 pt ~= 5,080 mm).
-  // Keep one long page, but reject impossible sizes before allocating a canvas.
-  const pageHeightMm=Math.ceil(contentHeightPx*25.4/96)+4;
-  if(!Number.isFinite(contentHeightPx)||contentHeightPx<100||pageHeightMm>5000){
-    throw new Error(`보고서 길이(${contentHeightPx}px)가 단일 PDF 페이지의 지원 범위를 초과합니다. 보고서 내용을 줄여 다시 시도해 주세요.`);
+  const pageSlicePx=1048; // 277mm content height at 96dpi; 10mm top/bottom margins
+  if(!Number.isFinite(contentHeightPx)||contentHeightPx<100||contentHeightPx>60000){
+    throw new Error(`보고서 길이(${contentHeightPx}px)를 확인할 수 없습니다. 보고서 내용을 확인해 주세요.`);
   }
-  const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:[210,pageHeightMm],compress:true});
-  const chunkHeightPx=850; // iPhone Safari 메모리 사용량을 줄이기 위해 세로 구간별 캡처
-  const pxToMm=25.4/96;
-  for(let top=0;top<contentHeightPx;top+=chunkHeightPx){
-    const currentHeight=Math.min(chunkHeightPx,contentHeightPx-top);
+  const pageCount=Math.ceil(contentHeightPx/pageSlicePx);
+  if(pageCount<1||pageCount>60) throw new Error(`보고서가 ${pageCount}페이지로 예상되어 PDF 생성 한도를 초과했습니다.`);
+  const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
+  const pxToMm=210/contentWidthPx;
+  for(let page=0;page<pageCount;page++){
+    const top=page*pageSlicePx;
+    const currentHeight=Math.min(pageSlicePx,contentHeightPx-top);
     let canvas=null;
     try{
       canvas=await html2canvasFn(report,{
@@ -1747,31 +1755,31 @@ async function generateSavingPdf(entry,popup){
         width:contentWidthPx,
         height:currentHeight,
         windowWidth:contentWidthPx,
-        windowHeight:contentHeightPx,
+        windowHeight:Math.max(contentHeightPx, pageSlicePx),
         scrollX:0,
         scrollY:0,
         useCORS:true,
         allowTaint:false,
         backgroundColor:'#ffffff',
         logging:false,
-        imageTimeout:10000
+        imageTimeout:8000
       });
-      if(!canvas||canvas.width<100||canvas.height<1) throw new Error(`${top}px 구간의 화면 캡처에 실패했습니다.`);
-      const imageData=canvas.toDataURL('image/jpeg',0.86);
-      const yMm=top*pxToMm;
-      const hMm=currentHeight*pxToMm;
-      pdf.addImage(imageData,'JPEG',0,yMm,210,hMm,undefined,'FAST');
+      if(!canvas||canvas.width!==contentWidthPx||canvas.height<1) throw new Error(`${page+1}페이지 화면 변환에 실패했습니다.`);
+      const imageData=canvas.toDataURL('image/jpeg',0.88);
+      const imageHeightMm=currentHeight*pxToMm;
+      if(page>0) pdf.addPage('a4','portrait');
+      pdf.addImage(imageData,'JPEG',0,10,210,Math.min(277,imageHeightMm),`report-page-${page+1}`,'FAST');
     }finally{
       if(canvas){canvas.width=1;canvas.height=1;canvas=null;}
     }
-    // Give Safari a rendering turn between chunks so temporary image memory can be released.
-    await new Promise(resolve=>window.requestAnimationFrame(()=>resolve()));
+    // Yield to Safari between pages to release temporary canvas memory.
+    await new Promise(resolve=>window.setTimeout(resolve,40));
   }
-  const pageCount=pdf.internal.getNumberOfPages();
+  const actualPages=pdf.internal.getNumberOfPages();
   const pageWidth=pdf.internal.pageSize.getWidth();
   const pageHeight=pdf.internal.pageSize.getHeight();
-  if(pageCount!==1||Math.abs(pageWidth-210)>0.5||pageHeight<pageHeightMm-1){
-    throw new Error('PDF 페이지 크기 또는 1페이지 구성 검증에 실패했습니다. 파일을 열지 않았습니다.');
+  if(actualPages!==pageCount||Math.abs(pageWidth-210)>0.5||Math.abs(pageHeight-297)>0.5){
+    throw new Error('PDF A4 페이지 구성 검증에 실패했습니다. 파일을 열지 않았습니다.');
   }
   const blob=pdf.output('blob');
   if(!(blob instanceof Blob)||blob.size<3000) throw new Error('PDF 파일 검증에 실패했습니다. 생성 결과를 저장하지 않았습니다.');

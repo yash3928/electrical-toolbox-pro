@@ -1,19 +1,20 @@
-Electrical Toolbox Pro v10.63.3 - PDF generation replacement
+Electrical Toolbox Pro v10.63.4 - PDF / 설비명 입력 수정
 
-Changes
-- Replaced the html2pdf bundle workflow with separately loaded html2canvas 1.4.1 and jsPDF 2.5.1.
-- Captures the report in 850 CSS-pixel vertical strips to reduce peak canvas memory on iPhone Safari.
-- Places all strips on one custom-height PDF page at a fixed 210 mm width.
-- Validates supported page height, generated page count, page width, Blob size, and %PDF- signature before opening.
-- Updates script cache-busting version and service-worker cache name to v10.63.3.
-- Keeps the saved report HTML and archive data structure unchanged.
+수정 파일
+- index.html
+- script.js
+- style.css
+- service-worker.js
 
-Deployment
-Replace index.html, script.js, and service-worker.js in the GitHub Pages repository.
-Keep style.css, database.js, tariff.json, assets, and all existing data unchanged.
-After deployment, fully close the iPhone Safari tab/app, reopen the site, and test PDF 열기 / 저장.
+반영 사항
+1. 설비명 입력란의 기본 value를 제거하고 placeholder 예시만 표시합니다.
+   실제 입력값·설비 등록 데이터·보관함 데이터는 변경하지 않습니다.
+2. PDF는 기존 간이 화면 복제 대신 기존 보고서 데이터를 이용한 전문 보고서 구성으로 출력합니다.
+3. 기존 운전조건과 변경 운전조건을 동일 표의 좌우 열로 비교하고 변경값을 파란색으로 구분합니다.
+4. 비정상적으로 긴 단일 PDF 페이지를 폐기하고 A4 세로 페이지로 나눠 생성합니다.
+5. PDF의 A4 크기, 페이지 수, 파일 서명(%PDF-) 검증을 유지합니다.
+6. iOS Safari에서 Blob URL을 더 오래 유지해 PDF 미리보기 전환 시간을 확보합니다.
+7. 서비스워커 캐시 버전을 10.63.4로 갱신합니다.
 
-Validation performed here
-- JavaScript syntax check passed for script.js and service-worker.js.
-- Confirmed the old html2pdf invocation is removed and the two required CDN scripts are referenced.
-- Real iPhone Safari rendering/opening has not been tested in this environment.
+적용 시 위 4개 파일만 기존 저장소의 같은 경로에 교체하십시오.
+주의: 실제 iPhone Safari에서의 열기/저장은 배포 후 기기 검증이 필요합니다. 본 패치만으로 실기기 검증 완료를 주장하지 않습니다.
