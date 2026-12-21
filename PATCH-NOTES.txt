@@ -1,4 +1,4 @@
-Electrical Toolbox Pro v10.62.0 — Professional Power Saving Report
+Electrical Toolbox Pro v10.63.0 — On-screen report PDF output
 
 Changed files only:
 - script.js
@@ -6,21 +6,18 @@ Changed files only:
 - service-worker.js
 
 Changes:
-1. Rebuilt the PDF report as a sequential technical report rather than printing the mobile result UI.
-2. Added report title, document metadata, executive summary, review overview, equipment operating-condition comparison, tariff basis, equipment savings results, calculation basis, review notes, and sign-off fields.
-3. Added explicit 01–06 section numbering and a clear reading order.
-4. Replaced the wide six-column savings table with readable per-equipment result cards.
-5. Changed PDF layout to A4 portrait with larger typography, controlled table widths, wrapping, and section-aware page breaks.
-6. Increased raster capture quality and added page numbering.
-7. Preserved existing archive storage key and archived report HTML compatibility.
+1. Removed the separate professional PDF template from the active PDF output path.
+2. PDF now renders the exact saved web report HTML, retaining the on-screen report's headings, summary cards, equipment cards, tariff table, savings results, and calculation details.
+3. Uses a fixed 210 mm portrait page width with a custom height based on the complete report content. The report is one tall page, not multiple A4 pages and not a shrunk-to-fit page.
+4. Sets table and card widths to the report container, wraps long content, and blocks PDF generation if horizontal overflow is detected.
+5. Verifies PDF signature, exactly one page, and page width before opening the PDF.
+6. Preserves the existing PDF archive key and archived HTML format.
 
 Validation performed:
 - node --check script.js
-- HTML source parsed and duplicate ID check
 - ZIP integrity check
-- PDF output flow and report template source inspection
+- Source inspection of the one-page custom-size PDF flow
 
 Limitations:
-- iPhone Safari rendering and final PDF visual output cannot be directly verified in this environment.
-- html2pdf.js remains a required CDN dependency.
-- Business/site name and report author are shown as not entered; no missing facts are invented.
+- iOS Safari actual PDF viewer rendering is not available for direct device validation here.
+- Very long reports create a correspondingly tall PDF page; some third-party PDF viewers may display or print long custom-size pages differently.

@@ -1692,10 +1692,23 @@ function buildProfessionalSavingReport(entry){
 function prepareSavingPdfStage(entry){
   const stage=ensureSavingPrintStage();
   stage.className='saving-pdf-render-stage';
-  stage.style.cssText='display:block!important;position:fixed!important;left:-12000px!important;top:0!important;width:794px!important;max-width:none!important;min-height:100px!important;z-index:-1!important;overflow:visible!important;background:#fff!important;color:#172033!important;pointer-events:none!important;';
-  stage.innerHTML=buildProfessionalSavingReport(entry);
-  const report=stage.querySelector('.professional-saving-report');
+  stage.style.cssText='display:block!important;position:fixed!important;left:-12000px!important;top:0!important;width:794px!important;max-width:none!important;min-height:100px!important;z-index:-1!important;overflow:visible!important;background:#f5f7fb!important;color:#172033!important;pointer-events:none!important;';
+  // Render the exact saved web report markup. Do not rebuild it into a second, different PDF template.
+  stage.innerHTML=`<div id="savingPrintReport" class="card">${entry.html||''}</div>`;
+  const report=$('savingPrintReport');
+  if(!report) throw new Error('저장된 검토 결과를 찾을 수 없습니다. 보고서를 다시 생성해 주세요.');
+  report.style.cssText='display:block!important;box-sizing:border-box!important;width:794px!important;max-width:794px!important;min-width:0!important;margin:0!important;padding:22px!important;background:#fff!important;color:#172033!important;border:1px solid #d9e0ea!important;border-radius:14px!important;box-shadow:none!important;overflow:visible!important;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important;';
+  report.querySelectorAll('*').forEach(el=>{el.style.boxSizing='border-box';el.style.maxWidth='100%';el.style.minWidth='0';el.style.overflowWrap='anywhere';});
+  report.querySelectorAll('.table-wrap').forEach(el=>{el.style.width='100%';el.style.maxWidth='100%';el.style.overflow='visible';});
+  report.querySelectorAll('table').forEach(el=>{el.style.width='100%';el.style.maxWidth='100%';el.style.minWidth='0';el.style.tableLayout='fixed';el.style.borderCollapse='collapse';});
+  report.querySelectorAll('th,td').forEach(el=>{el.style.whiteSpace='normal';el.style.wordBreak='break-word';el.style.overflowWrap='anywhere';});
+  report.querySelectorAll('.saving-report-summary').forEach(el=>{el.style.display='grid';el.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';el.style.gap='10px';});
+  const firstMetric=report.querySelector('.saving-report-summary>div:first-child');
+  if(firstMetric){firstMetric.style.gridColumn='1/-1';firstMetric.style.background='#eff6ff';firstMetric.style.borderColor='#bfdbfe';}
+  report.querySelectorAll('.saving-equipment-report,.saving-period-card,.saving-condition-grid,.basis,table tr').forEach(el=>{el.style.breakInside='avoid';el.style.pageBreakInside='avoid';});
   void report.offsetHeight;
+  const overflowWidth=report.scrollWidth-report.clientWidth;
+  if(overflowWidth>2) throw new Error(`보고서 가로 폭 초과(${overflowWidth}px)가 감지되어 PDF 생성을 중단했습니다.`);
   return {stage,report};
 }
 function openSavingPdfBlob(blob,entry,popup){
@@ -1708,23 +1721,27 @@ function openSavingPdfBlob(blob,entry,popup){
 async function generateSavingPdf(entry,popup){
   if(typeof window.html2pdf!=='function') throw new Error('PDF 변환 모듈을 불러오지 못했습니다. 인터넷 연결 후 다시 시도해 주세요.');
   const {report}=prepareSavingPdfStage(entry);
+  // A single custom-height page: fixed A4-width canvas, full report height, no horizontal crop or page splitting.
+  const contentHeightPx=Math.max(report.scrollHeight,report.getBoundingClientRect().height);
+  const pageHeightMm=Math.max(120,Math.ceil(contentHeightPx*25.4/96)+4);
+  if(!Number.isFinite(pageHeightMm)||pageHeightMm>20000) throw new Error('보고서 길이가 비정상적입니다. 설비 수와 입력 내용을 확인해 주세요.');
   const options={
-    margin:[12,12,16,12],
+    margin:0,
     filename:savingPdfFileName(entry),
-    image:{type:'jpeg',quality:0.99},
-    html2canvas:{scale:2.4,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0,windowWidth:794,windowHeight:Math.max(1123,report.scrollHeight),letterRendering:true},
-    jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
-    pagebreak:{mode:['css','legacy'],before:['.pr-section'],avoid:['.pr-section-title','.pr-metric','.pr-result-card','.saving-period-card','tr']}
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#f5f7fb',logging:false,scrollX:0,scrollY:0,windowWidth:794,windowHeight:contentHeightPx+20,letterRendering:true},
+    jsPDF:{unit:'mm',format:[210,pageHeightMm],orientation:'portrait',compress:true},
+    pagebreak:{mode:[]}
   };
   const worker=window.html2pdf().set(options).from(report).toPdf();
   const pdf=await worker.get('pdf');
   const pageCount=pdf.internal.getNumberOfPages();
-  for(let page=1;page<=pageCount;page++){
-    pdf.setPage(page);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(105,116,132);
-    pdf.text(`${page} / ${pageCount}`,pdf.internal.pageSize.getWidth()-14,pdf.internal.pageSize.getHeight()-7,{align:'right'});
-  }
+  if(pageCount!==1) throw new Error(`단일 페이지 검증 실패: ${pageCount}페이지가 생성되었습니다. PDF를 열지 않았습니다.`);
+  const pageWidth=pdf.internal.pageSize.getWidth();
+  const pageHeight=pdf.internal.pageSize.getHeight();
+  if(Math.abs(pageWidth-210)>0.5||pageHeight<pageHeightMm-1) throw new Error('PDF 페이지 크기 검증에 실패했습니다.');
   const blob=await worker.outputPdf('blob');
-  if(!(blob instanceof Blob)||blob.size<5000) throw new Error('PDF 파일이 비정상적으로 작습니다. 생성 결과를 저장하지 않았습니다.');
+  if(!(blob instanceof Blob)||blob.size<3000) throw new Error('PDF 파일이 비정상적으로 작습니다. 생성 결과를 저장하지 않았습니다.');
   const signature=await blob.slice(0,5).text();
   if(signature!=='%PDF-') throw new Error('PDF 파일 서명 검증에 실패했습니다.');
   openSavingPdfBlob(blob,entry,popup);

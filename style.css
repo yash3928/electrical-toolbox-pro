@@ -1189,3 +1189,19 @@ h4{margin:8px 0 6px;font-size:14px}
 #savingPrintStage .pr-signoff span{color:#68788f;font-weight:800}
 #savingPrintStage .pr-signoff b{flex:1;border-bottom:1px solid #9aa8ba;height:18px}
 #savingPrintStage .pr-footer{display:flex;justify-content:space-between;gap:10px;margin-top:30px;padding-top:10px;border-top:1px solid #d8e0e9;color:#718096;font-size:9px}
+
+/* v10.63.0 — print the exact on-screen savings result as one tall, width-safe PDF page */
+#savingPrintStage.saving-pdf-render-stage{display:block!important;position:fixed!important;left:-12000px!important;top:0!important;width:794px!important;max-width:794px!important;min-width:794px!important;overflow:visible!important;background:#f5f7fb!important}
+#savingPrintStage #savingPrintReport{display:block!important;width:794px!important;max-width:794px!important;min-width:794px!important;margin:0!important;padding:22px!important;background:#fff!important;border:1px solid #d9e0ea!important;border-radius:14px!important;box-shadow:none!important;overflow:visible!important;color:#172033!important}
+#savingPrintStage #savingPrintReport .saving-report-summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#savingPrintStage #savingPrintReport .saving-report-summary>div:first-child{grid-column:1/-1!important;background:#eff6ff!important;border-color:#bfdbfe!important}
+#savingPrintStage #savingPrintReport .saving-report-summary>div:first-child strong{font-size:24px!important;color:#175cd3!important}
+#savingPrintStage #savingPrintReport .saving-equipment-report{border:1px solid #d9e0ea!important;border-radius:12px!important;padding:13px!important;margin:12px 0!important;background:#fff!important;min-width:0!important}
+#savingPrintStage #savingPrintReport .saving-period-card{min-width:0!important;max-width:100%!important}
+#savingPrintStage #savingPrintReport .saving-condition-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#savingPrintStage #savingPrintReport .saving-condition-grid>div{min-width:0!important;overflow-wrap:anywhere!important}
+#savingPrintStage #savingPrintReport .table-wrap{width:100%!important;max-width:100%!important;overflow:visible!important}
+#savingPrintStage #savingPrintReport table{width:100%!important;max-width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important}
+#savingPrintStage #savingPrintReport th,#savingPrintStage #savingPrintReport td{white-space:normal!important;word-break:break-word!important;overflow-wrap:anywhere!important}
+#savingPrintStage #savingPrintReport .report-actions,#savingPrintStage #savingPrintReport button{display:none!important}
+#savingPrintStage #savingPrintReport h3,#savingPrintStage #savingPrintReport h4{break-after:avoid!important;page-break-after:avoid!important}
