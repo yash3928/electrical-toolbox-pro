@@ -1719,38 +1719,62 @@ function openSavingPdfBlob(blob,entry,popup){
   window.setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
 }
 async function generateSavingPdf(entry,popup){
-  if(typeof window.html2pdf!=='function') throw new Error('PDF 변환 모듈을 불러오지 못했습니다. 인터넷 연결 후 다시 시도해 주세요.');
+  const html2canvasFn=window.html2canvas;
+  const JsPDF=window.jspdf?.jsPDF;
+  if(typeof html2canvasFn!=='function'||typeof JsPDF!=='function'){
+    throw new Error('PDF 변환 모듈을 불러오지 못했습니다. 페이지를 새로고침한 뒤 인터넷 연결을 확인해 주세요.');
+  }
   const {report}=prepareSavingPdfStage(entry);
-  // A single custom-height page: fixed A4-width canvas, full report height, no horizontal crop or page splitting.
-  const contentHeightPx=Math.max(report.scrollHeight,report.getBoundingClientRect().height);
-  const pageHeightMm=Math.max(120,Math.ceil(contentHeightPx*25.4/96)+4);
-  if(!Number.isFinite(pageHeightMm)||pageHeightMm>20000) throw new Error('보고서 길이가 비정상적입니다. 설비 수와 입력 내용을 확인해 주세요.');
-  const options={
-    margin:0,
-    filename:savingPdfFileName(entry),
-    // iPhone Safari에서 긴 단일 페이지를 만들 때 2배 캔버스는 메모리 부족으로
-    // 변환이 끝나지 않을 수 있어 1배로 낮추고 JPEG 용량도 제한합니다.
-    image:{type:'jpeg',quality:0.88},
-    html2canvas:{scale:1,useCORS:true,allowTaint:false,backgroundColor:'#f5f7fb',logging:false,scrollX:0,scrollY:0,windowWidth:794,windowHeight:contentHeightPx+20,letterRendering:true},
-    jsPDF:{unit:'mm',format:[210,pageHeightMm],orientation:'portrait',compress:true},
-    pagebreak:{mode:[]}
-  };
-  // html2pdf 변환 단계와 PDF 직렬화 단계를 분리해 어느 단계에서든 멈춤을 감지합니다.
-  const renderPromise=(async()=>{
-    const worker=window.html2pdf().set(options).from(report).toPdf();
-    const pdf=await worker.get('pdf');
-    const pageCount=pdf.internal.getNumberOfPages();
-    if(pageCount!==1) throw new Error(`단일 페이지 검증 실패: ${pageCount}페이지가 생성되었습니다. PDF를 열지 않았습니다.`);
-    const pageWidth=pdf.internal.pageSize.getWidth();
-    const pageHeight=pdf.internal.pageSize.getHeight();
-    if(Math.abs(pageWidth-210)>0.5||pageHeight<pageHeightMm-1) throw new Error('PDF 페이지 크기 검증에 실패했습니다.');
-    return pdf.output('blob');
-  })();
-  let timeoutId;
-  const timeoutPromise=new Promise((_,reject)=>{timeoutId=window.setTimeout(()=>reject(new Error('아이폰에서 PDF 변환 시간이 초과되었습니다. 보고서가 너무 길거나 브라우저 메모리가 부족할 수 있습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.')),45000);});
-  let blob;
-  try{blob=await Promise.race([renderPromise,timeoutPromise]);}finally{window.clearTimeout(timeoutId);}
-  if(!(blob instanceof Blob)||blob.size<3000) throw new Error('PDF 파일이 비정상적으로 작습니다. 생성 결과를 저장하지 않았습니다.');
+  const contentWidthPx=794;
+  const contentHeightPx=Math.ceil(Math.max(report.scrollHeight,report.getBoundingClientRect().height));
+  // A PDF page is limited by the PDF specification (14,400 pt ~= 5,080 mm).
+  // Keep one long page, but reject impossible sizes before allocating a canvas.
+  const pageHeightMm=Math.ceil(contentHeightPx*25.4/96)+4;
+  if(!Number.isFinite(contentHeightPx)||contentHeightPx<100||pageHeightMm>5000){
+    throw new Error(`보고서 길이(${contentHeightPx}px)가 단일 PDF 페이지의 지원 범위를 초과합니다. 보고서 내용을 줄여 다시 시도해 주세요.`);
+  }
+  const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:[210,pageHeightMm],compress:true});
+  const chunkHeightPx=850; // iPhone Safari 메모리 사용량을 줄이기 위해 세로 구간별 캡처
+  const pxToMm=25.4/96;
+  for(let top=0;top<contentHeightPx;top+=chunkHeightPx){
+    const currentHeight=Math.min(chunkHeightPx,contentHeightPx-top);
+    let canvas=null;
+    try{
+      canvas=await html2canvasFn(report,{
+        scale:1,
+        x:0,
+        y:top,
+        width:contentWidthPx,
+        height:currentHeight,
+        windowWidth:contentWidthPx,
+        windowHeight:contentHeightPx,
+        scrollX:0,
+        scrollY:0,
+        useCORS:true,
+        allowTaint:false,
+        backgroundColor:'#ffffff',
+        logging:false,
+        imageTimeout:10000
+      });
+      if(!canvas||canvas.width<100||canvas.height<1) throw new Error(`${top}px 구간의 화면 캡처에 실패했습니다.`);
+      const imageData=canvas.toDataURL('image/jpeg',0.86);
+      const yMm=top*pxToMm;
+      const hMm=currentHeight*pxToMm;
+      pdf.addImage(imageData,'JPEG',0,yMm,210,hMm,undefined,'FAST');
+    }finally{
+      if(canvas){canvas.width=1;canvas.height=1;canvas=null;}
+    }
+    // Give Safari a rendering turn between chunks so temporary image memory can be released.
+    await new Promise(resolve=>window.requestAnimationFrame(()=>resolve()));
+  }
+  const pageCount=pdf.internal.getNumberOfPages();
+  const pageWidth=pdf.internal.pageSize.getWidth();
+  const pageHeight=pdf.internal.pageSize.getHeight();
+  if(pageCount!==1||Math.abs(pageWidth-210)>0.5||pageHeight<pageHeightMm-1){
+    throw new Error('PDF 페이지 크기 또는 1페이지 구성 검증에 실패했습니다. 파일을 열지 않았습니다.');
+  }
+  const blob=pdf.output('blob');
+  if(!(blob instanceof Blob)||blob.size<3000) throw new Error('PDF 파일 검증에 실패했습니다. 생성 결과를 저장하지 않았습니다.');
   const signature=await blob.slice(0,5).text();
   if(signature!=='%PDF-') throw new Error('PDF 파일 서명 검증에 실패했습니다.');
   openSavingPdfBlob(blob,entry,popup);

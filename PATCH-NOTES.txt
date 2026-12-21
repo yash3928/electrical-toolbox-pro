@@ -1,21 +1,19 @@
-Electrical Toolbox Pro v10.63.2 — PDF dependency and cache-loading correction
+Electrical Toolbox Pro v10.63.3 - PDF generation replacement
 
-Root cause found in the inspected app shell:
-- The active index.html loaded script.js but did not load html2pdf.bundle.min.js.
-- The PDF function explicitly requires window.html2pdf. Reducing canvas scale cannot fix a missing renderer dependency.
-- The app script URL was still versioned as script.js?v=10.60.6, which also made it difficult to ensure the updated code was the one being executed.
+Changes
+- Replaced the html2pdf bundle workflow with separately loaded html2canvas 1.4.1 and jsPDF 2.5.1.
+- Captures the report in 850 CSS-pixel vertical strips to reduce peak canvas memory on iPhone Safari.
+- Places all strips on one custom-height PDF page at a fixed 210 mm width.
+- Validates supported page height, generated page count, page width, Blob size, and %PDF- signature before opening.
+- Updates script cache-busting version and service-worker cache name to v10.63.3.
+- Keeps the saved report HTML and archive data structure unchanged.
 
-Changes:
-1. Add html2pdf.js 0.10.1 bundle synchronously before script.js.
-2. Bump script URL to script.js?v=10.63.1 to avoid stale browser script references.
-3. Include the v10.63.1 script.js and service-worker.js plus unchanged style.css.
-4. Preserve existing saving report archive key and report data structure.
+Deployment
+Replace index.html, script.js, and service-worker.js in the GitHub Pages repository.
+Keep style.css, database.js, tariff.json, assets, and all existing data unchanged.
+After deployment, fully close the iPhone Safari tab/app, reopen the site, and test PDF 열기 / 저장.
 
-Validation:
-- Confirmed index.html contains html2pdf bundle before script.js.
-- Confirmed script.js version query is v10.63.1.
-- node --check script.js and service-worker.js passed.
-- ZIP integrity passed.
-
-Device validation:
-- Actual iPhone Safari PDF open/save still requires user-device testing. This patch corrects the missing dependency and cache reference identified in the inspected source; it is not represented as device-verified.
+Validation performed here
+- JavaScript syntax check passed for script.js and service-worker.js.
+- Confirmed the old html2pdf invocation is removed and the two required CDN scripts are referenced.
+- Real iPhone Safari rendering/opening has not been tested in this environment.
