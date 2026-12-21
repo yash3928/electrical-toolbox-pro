@@ -1,23 +1,26 @@
-Electrical Toolbox Pro v10.63.0 — On-screen report PDF output
+Electrical Toolbox Pro v10.63.1 — PDF generation hang fix
 
 Changed files only:
 - script.js
-- style.css
 - service-worker.js
+- style.css (unchanged, included for patch compatibility)
+
+Root cause addressed:
+- The PDF renderer was rasterizing the complete report at scale 2, creating a very large canvas on iPhone Safari.
+- The process had no timeout, so a stalled canvas/render operation could leave the popup showing "PDF 보고서를 생성하고 있습니다" indefinitely.
 
 Changes:
-1. Removed the separate professional PDF template from the active PDF output path.
-2. PDF now renders the exact saved web report HTML, retaining the on-screen report's headings, summary cards, equipment cards, tariff table, savings results, and calculation details.
-3. Uses a fixed 210 mm portrait page width with a custom height based on the complete report content. The report is one tall page, not multiple A4 pages and not a shrunk-to-fit page.
-4. Sets table and card widths to the report container, wraps long content, and blocks PDF generation if horizontal overflow is detected.
-5. Verifies PDF signature, exactly one page, and page width before opening the PDF.
-6. Preserves the existing PDF archive key and archived HTML format.
+1. Reduced html2canvas scale from 2 to 1 to reduce iPhone memory pressure while retaining the single-page layout.
+2. Reduced JPEG quality to 0.88 to reduce output size.
+3. Separated PDF generation from Blob serialization and uses jsPDF output('blob') directly.
+4. Added a 45-second timeout with a clear failure message instead of leaving the loading popup indefinitely.
+5. Bumped the service-worker cache name to v10.63.1 so updated files can be fetched.
+6. Kept the custom 210 mm wide, single tall-page PDF layout and existing archive storage key.
 
 Validation performed:
-- node --check script.js
-- ZIP integrity check
-- Source inspection of the one-page custom-size PDF flow
+- node --check script.js: passed
+- node --check service-worker.js: passed
+- ZIP integrity test: passed
 
-Limitations:
-- iOS Safari actual PDF viewer rendering is not available for direct device validation here.
-- Very long reports create a correspondingly tall PDF page; some third-party PDF viewers may display or print long custom-size pages differently.
+Not verified:
+- Actual iPhone Safari PDF rendering and download require testing on the user's device. The patch reduces the identified risk but cannot be represented as device-verified.

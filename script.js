@@ -1728,19 +1728,28 @@ async function generateSavingPdf(entry,popup){
   const options={
     margin:0,
     filename:savingPdfFileName(entry),
-    image:{type:'jpeg',quality:0.98},
-    html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#f5f7fb',logging:false,scrollX:0,scrollY:0,windowWidth:794,windowHeight:contentHeightPx+20,letterRendering:true},
+    // iPhone Safari에서 긴 단일 페이지를 만들 때 2배 캔버스는 메모리 부족으로
+    // 변환이 끝나지 않을 수 있어 1배로 낮추고 JPEG 용량도 제한합니다.
+    image:{type:'jpeg',quality:0.88},
+    html2canvas:{scale:1,useCORS:true,allowTaint:false,backgroundColor:'#f5f7fb',logging:false,scrollX:0,scrollY:0,windowWidth:794,windowHeight:contentHeightPx+20,letterRendering:true},
     jsPDF:{unit:'mm',format:[210,pageHeightMm],orientation:'portrait',compress:true},
     pagebreak:{mode:[]}
   };
-  const worker=window.html2pdf().set(options).from(report).toPdf();
-  const pdf=await worker.get('pdf');
-  const pageCount=pdf.internal.getNumberOfPages();
-  if(pageCount!==1) throw new Error(`단일 페이지 검증 실패: ${pageCount}페이지가 생성되었습니다. PDF를 열지 않았습니다.`);
-  const pageWidth=pdf.internal.pageSize.getWidth();
-  const pageHeight=pdf.internal.pageSize.getHeight();
-  if(Math.abs(pageWidth-210)>0.5||pageHeight<pageHeightMm-1) throw new Error('PDF 페이지 크기 검증에 실패했습니다.');
-  const blob=await worker.outputPdf('blob');
+  // html2pdf 변환 단계와 PDF 직렬화 단계를 분리해 어느 단계에서든 멈춤을 감지합니다.
+  const renderPromise=(async()=>{
+    const worker=window.html2pdf().set(options).from(report).toPdf();
+    const pdf=await worker.get('pdf');
+    const pageCount=pdf.internal.getNumberOfPages();
+    if(pageCount!==1) throw new Error(`단일 페이지 검증 실패: ${pageCount}페이지가 생성되었습니다. PDF를 열지 않았습니다.`);
+    const pageWidth=pdf.internal.pageSize.getWidth();
+    const pageHeight=pdf.internal.pageSize.getHeight();
+    if(Math.abs(pageWidth-210)>0.5||pageHeight<pageHeightMm-1) throw new Error('PDF 페이지 크기 검증에 실패했습니다.');
+    return pdf.output('blob');
+  })();
+  let timeoutId;
+  const timeoutPromise=new Promise((_,reject)=>{timeoutId=window.setTimeout(()=>reject(new Error('아이폰에서 PDF 변환 시간이 초과되었습니다. 보고서가 너무 길거나 브라우저 메모리가 부족할 수 있습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.')),45000);});
+  let blob;
+  try{blob=await Promise.race([renderPromise,timeoutPromise]);}finally{window.clearTimeout(timeoutId);}
   if(!(blob instanceof Blob)||blob.size<3000) throw new Error('PDF 파일이 비정상적으로 작습니다. 생성 결과를 저장하지 않았습니다.');
   const signature=await blob.slice(0,5).text();
   if(signature!=='%PDF-') throw new Error('PDF 파일 서명 검증에 실패했습니다.');
