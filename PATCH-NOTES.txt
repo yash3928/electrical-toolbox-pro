@@ -1,4 +1,4 @@
-Electrical Toolbox Pro v10.60.9 — PDF generation repair
+Electrical Toolbox Pro v10.61.0 — PDF layout and equipment form patch
 
 Changed files only:
 - index.html
@@ -6,19 +6,19 @@ Changed files only:
 - style.css
 - service-worker.js
 
-Root cause addressed:
-- Previous "PDF 열기 / 저장" implementation only called window.print(). It relied on the browser's print UI and did not create a PDF file. This is unreliable in iOS in-app/PWA browsing contexts and was misleadingly labelled as PDF generation.
+Changes:
+1. Equipment name is now an empty field with "예: 산기조 송풍기" as placeholder text only. It is no longer pre-filled as an actual equipment name.
+2. "설비 등록" and "초기화" controls use matched height, padding, and font sizing.
+3. PDF report layout changed to A4 landscape to accommodate multi-column electrical tables.
+4. PDF render stage uses a fixed 1080px canvas width and 1040px report width, with box-sizing and max-width constraints.
+5. Table wrappers no longer crop overflow in the PDF stage; tables use fixed layout and wrapped cells.
+6. Page-break avoidance is applied to headings, equipment headings, period cards, and table rows, rather than entire long equipment cards or basis blocks, reducing isolated headings and excessive blank areas.
+7. PDF archive key and existing archived HTML records remain unchanged.
+8. Service worker cache version updated to v10.61.0.
 
-New behavior:
-- Uses html2pdf.js 0.10.1 to render the saved report as an actual A4 PDF Blob.
-- Opens a blank tab synchronously during the tap to satisfy iOS popup/user-activation restrictions, then navigates that tab to the generated PDF Blob URL.
-- If popup opening is blocked, attempts a direct PDF download.
-- Checks the PDF Blob size and the %PDF- file signature before opening it.
-- If the PDF library is unavailable or generation fails, shows an explicit error rather than silently claiming success.
-- The PDF archive still stores the report HTML in localStorage under the existing key electricalToolboxSavingPdfArchiveV1. Existing archived records are not migrated or deleted.
-
-Validation performed:
+Validation:
 - node --check script.js: passed.
-- ZIP integrity: checked.
-- HTML parsing and required script/function references: checked.
-- Actual iPhone Safari / ChatGPT in-app browser PDF viewer and Files save flow: not testable in this environment; must be confirmed on the target iPhone. html2pdf.js is loaded from cdnjs, so first-time PDF generation requires internet access.
+- HTML parse / duplicate ID check: passed (no duplicate IDs).
+- ZIP integrity check: passed.
+- Confirmed equipment name default value removed and archive storage key retained.
+- Browser-based visual rendering and iPhone PDF viewer/Files save flow could not be executed in this environment. The uploaded PDF was inspected: its tables overflowed the right page edge and the equipment section was split awkwardly across pages. This patch specifically targets those defects; final device verification remains required.

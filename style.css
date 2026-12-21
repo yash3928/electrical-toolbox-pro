@@ -1094,3 +1094,20 @@ h4{margin:8px 0 6px;font-size:14px}
  #saving .saving-review-actions button{min-height:36px;padding:6px 10px;font-size:12px;}
  #saving .saving-review-actions #addEquip{min-width:84px;font-size:12px;}
 }
+
+/* v10.61.0: align equipment registration/reset controls and stabilize PDF report layout */
+#saving .saving-review-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+#saving .saving-review-actions button,
+#saving .saving-review-actions #addEquip,
+#saving #addEquip{min-height:40px;height:40px;min-width:0;padding:8px 14px;font-size:13px;line-height:1.2;border-radius:9px}
+#saving .saving-review-actions #addEquip{min-width:94px}
+#saving .saving-review-actions #clearEquipInput{min-width:72px}
+#saving .eq-name-label input::placeholder{color:#98a2b3;opacity:1}
+#savingPrintStage.saving-pdf-render-stage{width:1080px!important;max-width:none!important;overflow:visible!important}
+#savingPrintStage .saving-pdf-header{box-sizing:border-box;width:1040px;padding:16px 32px;margin:0;background:#111827;color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+#savingPrintStage .saving-pdf-header strong{font-size:16px;letter-spacing:-.2px}
+#savingPrintStage .saving-pdf-header span{font-size:13px;color:#dbeafe}
+#savingPrintStage #savingPrintReport{width:1040px!important;max-width:1040px!important;min-width:0!important;overflow:visible!important}
+#savingPrintStage #savingPrintReport .table-wrap{overflow:visible!important;width:100%!important;max-width:100%!important}
+#savingPrintStage #savingPrintReport table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+#savingPrintStage #savingPrintReport th,#savingPrintStage #savingPrintReport td{white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}

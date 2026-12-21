@@ -1650,13 +1650,35 @@ function savingPdfFileName(entry){
 function prepareSavingPdfStage(entry){
   const stage=ensureSavingPrintStage();
   stage.className='saving-pdf-render-stage';
-  stage.innerHTML=`<article class="card" id="savingPrintReport">${entry.html}</article>`;
-  // Force a stable A4-like layout before the renderer measures the report.
+  stage.style.cssText='display:block!important;position:fixed!important;left:-12000px!important;top:0!important;width:1080px!important;max-width:none!important;min-height:100px!important;z-index:-1!important;overflow:visible!important;background:#fff!important;color:#111!important;pointer-events:none!important;';
+  stage.innerHTML=`<div class="saving-pdf-header"><strong>⚡ 전기 실무 Toolbox</strong><span>전력절감 검토 보고서</span></div><article class="card" id="savingPrintReport">${entry.html}</article>`;
   const report=$('savingPrintReport');
-  report.style.cssText='display:block;width:770px;max-width:none;margin:0;padding:24px;background:#fff;color:#111;border:0;border-radius:0;box-shadow:none;overflow:visible;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;';
-  report.querySelectorAll('table').forEach(table=>{table.style.width='100%';table.style.maxWidth='100%';table.style.borderCollapse='collapse';});
-  report.querySelectorAll('th,td').forEach(cell=>{cell.style.overflowWrap='anywhere';cell.style.wordBreak='keep-all';});
-  // Reading layout forces style/layout calculation synchronously in the click gesture.
+  report.style.cssText='display:block;box-sizing:border-box;width:1040px;max-width:1040px;min-width:0;margin:0;padding:28px 32px 34px;background:#fff;color:#172033;border:1px solid #d9e0ea;border-radius:0;box-shadow:none;overflow:visible;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;';
+  report.querySelectorAll('*').forEach(el=>{
+    el.style.boxSizing='border-box';
+    el.style.maxWidth='100%';
+    el.style.minWidth='0';
+    el.style.overflowWrap='anywhere';
+  });
+  report.querySelectorAll('.table-wrap').forEach(wrap=>{wrap.style.overflow='visible';wrap.style.width='100%';});
+  report.querySelectorAll('table').forEach(table=>{
+    table.style.cssText+=';width:100%!important;max-width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important;';
+  });
+  report.querySelectorAll('th,td').forEach(cell=>{
+    cell.style.whiteSpace='normal';
+    cell.style.wordBreak='break-word';
+    cell.style.overflowWrap='anywhere';
+    cell.style.padding='7px 6px';
+    cell.style.fontSize='11px';
+    cell.style.lineHeight='1.45';
+    cell.style.verticalAlign='middle';
+  });
+  report.querySelectorAll('.saving-report-summary').forEach(el=>{el.style.display='grid';el.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';el.style.gap='10px';});
+  report.querySelectorAll('.saving-condition-grid').forEach(el=>{el.style.display='grid';el.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';el.style.gap='10px';});
+  report.querySelectorAll('.saving-equipment-title,.saving-period-card, tr, h3, h4').forEach(el=>{el.style.breakInside='avoid';el.style.pageBreakInside='avoid';});
+  report.querySelectorAll('.saving-equipment-report').forEach(el=>{el.style.margin='12px 0';el.style.padding='14px';});
+  report.querySelectorAll('h3').forEach(el=>{el.style.fontSize='22px';el.style.margin='0 0 14px';});
+  report.querySelectorAll('h4').forEach(el=>{el.style.fontSize='16px';el.style.margin='18px 0 9px';});
   void report.offsetHeight;
   return {stage,report};
 }
@@ -1679,9 +1701,9 @@ async function generateSavingPdf(entry,popup){
     margin:[10,9,12,9],
     filename:savingPdfFileName(entry),
     image:{type:'jpeg',quality:0.96},
-    html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0,windowWidth:820},
-    jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
-    pagebreak:{mode:['css','legacy'],avoid:['.saving-equipment-report','.saving-period-card','.basis','tr']}
+    html2canvas:{scale:1.6,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0,windowWidth:1080,windowHeight:Math.max(1400,report.scrollHeight)},
+    jsPDF:{unit:'mm',format:'a4',orientation:'landscape',compress:true},
+    pagebreak:{mode:['css','legacy'],avoid:['.saving-equipment-title','.saving-period-card','tr','h3','h4']}
   };
   const blob=await window.html2pdf().set(options).from(report).outputPdf('blob');
   if(!(blob instanceof Blob)||blob.size<1000) throw new Error('생성된 PDF 파일이 비어 있거나 올바르지 않습니다.');
