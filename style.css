@@ -1227,3 +1227,33 @@ h4{margin:8px 0 6px;font-size:14px}
 #savingPrintStage #savingPrintReport .condition-comparison-table .condition-sub{display:block;color:#667085;font-size:9px;margin-top:4px}
 #savingPrintStage #savingPrintReport .pr-section{break-inside:auto;page-break-inside:auto}
 #savingPrintStage #savingPrintReport .pr-section-title{break-after:avoid;page-break-after:avoid}
+
+/* v10.64.0: per-model keypad/group navigation manual with multi-photo gallery */
+#equipmentGuide .inv-manual-area{margin:12px 0 16px}
+#equipmentGuide .inv-manual-shell{border:1px solid #d8e0ea;border-radius:14px;background:#fff;padding:0 14px 14px}
+#equipmentGuide .inv-manual-shell>summary{padding:16px 2px;font-size:16px;font-weight:800;color:#172b4d;cursor:pointer}
+#equipmentGuide .inv-manual-help{margin:0 0 12px;color:#64748b;font-size:13px;line-height:1.55}
+#equipmentGuide .inv-manual-entry{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:10px 0;background:#fbfdff}
+#equipmentGuide .inv-manual-entry-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+#equipmentGuide .inv-manual-entry p{font-size:13px;line-height:1.65;white-space:normal;color:#334155}
+#equipmentGuide .inv-manual-delete{border:1px solid #fecaca;background:#fff7f7;color:#b42318;border-radius:8px;padding:6px 10px;font-weight:700}
+#equipmentGuide .inv-manual-thumbs{display:flex;flex-wrap:wrap;gap:8px}
+#equipmentGuide .inv-manual-thumb{position:relative;width:78px;height:78px;padding:0;border:1px solid #d7deea;border-radius:9px;overflow:hidden;background:#f8fafc}
+#equipmentGuide .inv-manual-thumb img{width:100%;height:100%;object-fit:cover}
+#equipmentGuide .inv-manual-thumb span{position:absolute;right:4px;bottom:4px;background:#172b4dcc;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px}
+#equipmentGuide .inv-photo-count,#equipmentGuide .inv-manual-empty{display:block;color:#64748b;font-size:12px;margin:8px 0}
+#equipmentGuide .inv-manual-editor{border-top:1px solid #e2e8f0;margin-top:14px;padding-top:12px}
+#equipmentGuide .inv-manual-editor h4{margin:0 0 10px;font-size:15px}
+#equipmentGuide .inv-manual-editor label{display:block;margin:9px 0;font-size:13px;font-weight:700;color:#334155}
+#equipmentGuide .inv-manual-editor input[type=text],#equipmentGuide .inv-manual-editor textarea{display:block;width:100%;margin-top:5px;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font:inherit;font-size:14px;box-sizing:border-box;background:#fff}
+#equipmentGuide .inv-photo-picker input{display:block;width:100%;margin:8px 0}
+#equipmentGuide .inv-photo-picker small{display:block;color:#64748b;font-weight:400}
+#equipmentGuide .inv-selected-files{font-size:12px;color:#64748b;margin:8px 0}
+#equipmentGuide .inv-manual-save{min-height:42px;padding:9px 16px;border-radius:9px;font-weight:800}
+.inv-gallery-modal{position:fixed;inset:0;z-index:100000;background:rgba(10,18,32,.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.inv-gallery-box{position:relative;width:min(100%,1000px);height:min(90vh,850px);display:flex;align-items:center;justify-content:center}
+.inv-gallery-image{max-width:calc(100% - 100px);max-height:calc(100% - 48px);object-fit:contain;border-radius:8px}
+.inv-gallery-close,.inv-gallery-prev,.inv-gallery-next{position:absolute;border:0;border-radius:50%;background:#fff;color:#172b4d;width:42px;height:42px;font-size:28px;font-weight:700;cursor:pointer}
+.inv-gallery-close{top:0;right:0}.inv-gallery-prev{left:0;top:50%;transform:translateY(-50%)}.inv-gallery-next{right:0;top:50%;transform:translateY(-50%)}
+.inv-gallery-caption{position:absolute;bottom:0;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;text-align:center;max-width:80%}
+@media(max-width:520px){#equipmentGuide .inv-manual-shell{padding:0 10px 12px}#equipmentGuide .inv-manual-thumb{width:68px;height:68px}.inv-gallery-image{max-width:calc(100% - 76px)}.inv-gallery-close,.inv-gallery-prev,.inv-gallery-next{width:36px;height:36px}}

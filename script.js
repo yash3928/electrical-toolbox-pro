@@ -550,7 +550,87 @@ function initEquipmentGuide(){
     renderModelPhotoDisplay(btn.dataset.guideModel);
   }));
 
-  // 사용자 사진 등록 기능은 모델별 가이드에서 제거했습니다.
+  // Model-specific keypad/group navigation notes with multi-photo IndexedDB storage.
+  const manualDbName='electricalToolboxInverterManuals_v1';
+  let manualDbPromise;
+  function openManualDb(){
+    if(manualDbPromise) return manualDbPromise;
+    manualDbPromise=new Promise((resolve,reject)=>{
+      const req=indexedDB.open(manualDbName,1);
+      req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('entries'))db.createObjectStore('entries',{keyPath:'id'});};
+      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+    });
+    return manualDbPromise;
+  }
+  async function manualDb(action,value){
+    const db=await openManualDb();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('entries',action==='getAll'?'readonly':'readwrite');
+      const store=tx.objectStore('entries');
+      const req=action==='getAll'?store.getAll():action==='put'?store.put(value):store.delete(value);
+      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+    });
+  }
+  const safeManualText=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+  const manualRoot=document.createElement('section');
+  manualRoot.className='inv-manual-area';
+  manualRoot.innerHTML=`<details class="inv-manual-shell"><summary>키패드 조작법 · 그룹 코드 이동 · 사진 매뉴얼</summary>
+    <p class="inv-manual-help">선택한 인버터 모델의 조작 순서와 그룹 이동 방법을 등록할 수 있습니다. 사진은 여러 장을 한 번에 첨부할 수 있으며, 사진을 누르면 크게 넘겨 볼 수 있습니다.</p>
+    <div class="inv-manual-list" data-manual-list></div>
+    <div class="inv-manual-editor"><h4>조작 방법 등록</h4>
+      <label>제목<input type="text" data-manual-title placeholder="예: 운전그룹에서 기능그룹으로 이동"></label>
+      <label>조작 순서 및 설명<textarea data-manual-body rows="4" placeholder="예: MODE 키를 눌러 그룹 표시를 확인한 뒤 방향키로 이동합니다. 실제 키 동작은 해당 모델의 공식 매뉴얼을 확인해 입력하세요."></textarea></label>
+      <label class="inv-photo-picker">사진 첨부 <input type="file" data-manual-files accept="image/*" multiple><small>사진 여러 장 선택 가능 · 등록 개수 제한 없음(저장 공간 범위 내)</small></label>
+      <div class="inv-selected-files" data-selected-files>선택된 사진 없음</div>
+      <button type="button" class="primary inv-manual-save" data-manual-save>매뉴얼 추가</button>
+    </div></details>`;
+  qsa('[data-guide-detail]').forEach(detail=>{
+    const heading=detail.querySelector('h3');
+    if(heading) detail.insertBefore(manualRoot.cloneNode(true),heading.nextSibling);
+  });
+  let selectedManualModel='ig5a';
+  const fileInputs=qsa('[data-manual-files]');
+  function activeManualArea(){return qs('[data-guide-detail="'+selectedManualModel+'"] .inv-manual-area');}
+  function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:file.name,type:file.type,data:r.result});r.onerror=()=>reject(r.error);r.readAsDataURL(file);});}
+  async function renderManuals(model){
+    selectedManualModel=model;
+    const area=qs('[data-guide-detail="'+model+'"] .inv-manual-area');if(!area)return;
+    const list=area.querySelector('[data-manual-list]');list.innerHTML='<p class="inv-manual-empty">등록된 조작 매뉴얼이 없습니다.</p>';
+    try{
+      const all=await manualDb('getAll');const entries=all.filter(x=>x.model===model).sort((a,b)=>a.created-b.created);
+      if(!entries.length)return;
+      list.innerHTML=entries.map(entry=>`<article class="inv-manual-entry" data-entry-id="${entry.id}"><div class="inv-manual-entry-head"><b>${safeManualText(entry.title)}</b><button type="button" data-manual-delete="${entry.id}" class="inv-manual-delete">삭제</button></div><p>${safeManualText(entry.body).replace(/\n/g,'<br>')}</p><div class="inv-manual-thumbs">${(entry.photos||[]).map((photo,i)=>`<button type="button" class="inv-manual-thumb" data-gallery-entry="${entry.id}" data-gallery-index="${i}" aria-label="${i+1}번째 사진 보기"><img src="${photo.data}" alt="${safeManualText(photo.name||'조작 사진')}"><span>${i+1}</span></button>`).join('')}</div>${entry.photos?.length?`<small class="inv-photo-count">사진 ${entry.photos.length}장 · 사진을 누르면 전체 사진 보기</small>`:''}</article>`).join('');
+    }catch(e){list.innerHTML='<p class="inv-manual-error">매뉴얼 저장소를 열 수 없습니다. 브라우저 저장 공간을 확인해 주세요.</p>';}
+  }
+  qsa('[data-guide-model]').forEach(btn=>btn.addEventListener('click',()=>renderManuals(btn.dataset.guideModel)));
+  qsa('[data-manual-files]').forEach(input=>input.addEventListener('change',()=>{
+    const area=input.closest('.inv-manual-area');const label=area?.querySelector('[data-selected-files]');
+    if(label)label.textContent=input.files.length?`사진 ${input.files.length}장 선택됨`:'선택된 사진 없음';
+  }));
+  qsa('[data-manual-save]').forEach(btn=>btn.addEventListener('click',async()=>{
+    const area=btn.closest('.inv-manual-area');const title=area.querySelector('[data-manual-title]').value.trim();const body=area.querySelector('[data-manual-body]').value.trim();const input=area.querySelector('[data-manual-files]');
+    if(!title||!body){alert('제목과 조작 순서를 입력해 주세요.');return;}
+    try{
+      const photos=await Promise.all(Array.from(input.files||[]).map(readFile));
+      await manualDb('put',{id:'invman-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),model:selectedManualModel,title,body,photos,created:Date.now()});
+      area.querySelector('[data-manual-title]').value='';area.querySelector('[data-manual-body]').value='';input.value='';area.querySelector('[data-selected-files]').textContent='선택된 사진 없음';
+      await renderManuals(selectedManualModel);
+    }catch(e){alert('저장하지 못했습니다. 사진 용량을 줄이거나 브라우저 저장 공간을 확인해 주세요.');}
+  }));
+  qsa('[data-manual-list]').forEach(list=>list.addEventListener('click',async event=>{
+    const del=event.target.closest('[data-manual-delete]');
+    if(del){if(confirm('이 매뉴얼과 첨부 사진을 삭제할까요?')){await manualDb('delete',del.dataset.manualDelete);await renderManuals(selectedManualModel);}return;}
+    const thumb=event.target.closest('[data-gallery-entry]');if(!thumb)return;
+    const entry=(await manualDb('getAll')).find(x=>x.id===thumb.dataset.galleryEntry);if(!entry||!entry.photos?.length)return;
+    let index=Number(thumb.dataset.galleryIndex)||0;
+    const modal=document.createElement('div');modal.className='inv-gallery-modal';modal.innerHTML=`<div class="inv-gallery-box" role="dialog" aria-modal="true"><button type="button" class="inv-gallery-close" aria-label="닫기">×</button><button type="button" class="inv-gallery-prev" aria-label="이전 사진">‹</button><img class="inv-gallery-image" alt="매뉴얼 사진"><button type="button" class="inv-gallery-next" aria-label="다음 사진">›</button><div class="inv-gallery-caption"></div></div>`;
+    document.body.appendChild(modal);
+    const update=()=>{const ph=entry.photos[index];modal.querySelector('img').src=ph.data;modal.querySelector('.inv-gallery-caption').textContent=`${index+1} / ${entry.photos.length} · ${ph.name||''}`;};
+    modal.querySelector('.inv-gallery-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
+    modal.querySelector('.inv-gallery-prev').onclick=()=>{index=(index-1+entry.photos.length)%entry.photos.length;update();};modal.querySelector('.inv-gallery-next').onclick=()=>{index=(index+1)%entry.photos.length;update();};
+    const keyHandler=e=>{if(e.key==='Escape'){modal.remove();document.removeEventListener('keydown',keyHandler);}if(e.key==='ArrowRight')modal.querySelector('.inv-gallery-next').click();if(e.key==='ArrowLeft')modal.querySelector('.inv-gallery-prev').click();};document.addEventListener('keydown',keyHandler);modal.querySelector('.inv-gallery-close').addEventListener('click',()=>document.removeEventListener('keydown',keyHandler));update();
+  }));
+  renderManuals('ig5a');
 }
 
 function initTabs(){
