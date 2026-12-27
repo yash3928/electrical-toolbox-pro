@@ -1257,3 +1257,22 @@ h4{margin:8px 0 6px;font-size:14px}
 .inv-gallery-close{top:0;right:0}.inv-gallery-prev{left:0;top:50%;transform:translateY(-50%)}.inv-gallery-next{right:0;top:50%;transform:translateY(-50%)}
 .inv-gallery-caption{position:absolute;bottom:0;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;text-align:center;max-width:80%}
 @media(max-width:520px){#equipmentGuide .inv-manual-shell{padding:0 10px 12px}#equipmentGuide .inv-manual-thumb{width:68px;height:68px}.inv-gallery-image{max-width:calc(100% - 76px)}.inv-gallery-close,.inv-gallery-prev,.inv-gallery-next{width:36px;height:36px}}
+
+/* v10.64.1: simple photo-only inverter keypad/group guide */
+#equipmentGuide .inv-manual-shell{padding:0 14px 14px}
+#equipmentGuide .inv-manual-shell>summary{padding:16px 2px;font-size:16px;font-weight:800;color:#172b4d;cursor:pointer}
+#equipmentGuide .inv-manual-help{display:none!important}
+#equipmentGuide .inv-manual-editor{border-top:1px solid #e2e8f0;margin-top:12px;padding-top:12px}
+#equipmentGuide .inv-manual-editor label{display:block;margin:8px 0;font-size:13px;font-weight:700;color:#334155}
+#equipmentGuide .inv-photo-picker input{display:block;width:100%;margin:8px 0;max-width:100%;font-size:14px}
+#equipmentGuide .inv-selected-files{font-size:12px;color:#64748b;margin:8px 0}
+#equipmentGuide .inv-manual-save{min-height:42px;padding:9px 16px;border-radius:9px;font-weight:800}
+#equipmentGuide .inv-manual-photo-set{margin:10px 0 14px;padding:0 0 12px;border-bottom:1px solid #e5eaf1}
+#equipmentGuide .inv-manual-entry-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;color:#64748b;font-size:12px}
+#equipmentGuide .inv-manual-delete{border:1px solid #fecaca;background:#fff7f7;color:#b42318;border-radius:8px;padding:6px 10px;font-weight:700}
+#equipmentGuide .inv-manual-photos{display:flex;flex-direction:column;gap:10px}
+#equipmentGuide .inv-manual-photo{display:block;width:100%;padding:0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;cursor:zoom-in}
+#equipmentGuide .inv-manual-photo img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;background:#f8fafc}
+#equipmentGuide .inv-manual-empty{display:block;color:#64748b;font-size:13px;margin:12px 0}
+.inv-gallery-image{max-width:calc(100% - 100px);max-height:calc(100% - 48px);width:auto;height:auto;object-fit:contain;border-radius:8px}
+@media(max-width:520px){#equipmentGuide .inv-manual-shell{padding:0 10px 12px}#equipmentGuide .inv-manual-photo img{max-height:60vh}.inv-gallery-image{max-width:calc(100% - 76px)}}
