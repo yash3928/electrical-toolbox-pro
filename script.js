@@ -575,11 +575,11 @@ function initEquipmentGuide(){
   const manualRoot=document.createElement('section');
   manualRoot.className='inv-manual-area';
   manualRoot.innerHTML=`<details class="inv-manual-shell"><summary>1. 키패드 조작법 • 그룹 코드 이동</summary>
+    <div class="inv-manual-toolbar"><span>사진 매뉴얼</span><button type="button" class="inv-manual-close" data-manual-close>닫기</button></div>
     <div class="inv-manual-list" data-manual-list></div>
     <div class="inv-manual-editor">
       <label class="inv-photo-picker">사진 첨부 <input type="file" data-manual-files accept="image/*" multiple></label>
-      <div class="inv-selected-files" data-selected-files>선택된 사진 없음</div>
-      <button type="button" class="primary inv-manual-save" data-manual-save>사진 추가</button>
+      <div class="inv-selected-files" data-selected-files aria-live="polite">사진을 선택하면 자동으로 저장됩니다.</div>
     </div></details>`;
   qsa('[data-guide-detail]').forEach(detail=>{
     const heading=detail.querySelector('h3');
@@ -602,21 +602,22 @@ function initEquipmentGuide(){
     }catch(e){list.innerHTML='<p class="inv-manual-error">사진 저장소를 열 수 없습니다. 브라우저 저장 공간을 확인해 주세요.</p>';}
   }
   qsa('[data-guide-model]').forEach(btn=>btn.addEventListener('click',()=>renderManuals(btn.dataset.guideModel)));
-  qsa('[data-manual-files]').forEach(input=>input.addEventListener('change',()=>{
-    const area=input.closest('.inv-manual-area');const label=area?.querySelector('[data-selected-files]');
-    if(label)label.textContent=input.files.length?`사진 ${input.files.length}장 선택됨`:'선택된 사진 없음';
+  qsa('[data-manual-close]').forEach(btn=>btn.addEventListener('click',()=>{
+    const panel=btn.closest('details.inv-manual-shell');if(panel)panel.open=false;
   }));
-  qsa('[data-manual-save]').forEach(btn=>btn.addEventListener('click',async()=>{
-    const area=btn.closest('.inv-manual-area');const input=area.querySelector('[data-manual-files]');
+  qsa('[data-manual-files]').forEach(input=>input.addEventListener('change',async()=>{
+    const area=input.closest('.inv-manual-area');const label=area?.querySelector('[data-selected-files]');
     const files=Array.from(input.files||[]);
-    if(!files.length){alert('첨부할 사진을 선택해 주세요.');return;}
+    if(!files.length)return;
+    if(label)label.textContent=`사진 ${files.length}장 저장 중...`;
     try{
       const photos=await Promise.all(files.map(readFile));
       const model=area.closest('[data-guide-detail]')?.dataset.guideDetail||selectedManualModel;
       await manualDb('put',{id:'invman-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),model,photos,created:Date.now()});
-      input.value='';area.querySelector('[data-selected-files]').textContent='선택된 사진 없음';
+      input.value='';
+      if(label)label.textContent=`사진 ${files.length}장 저장 완료`;
       await renderManuals(model);
-    }catch(e){alert('사진을 저장하지 못했습니다. 사진 용량을 줄이거나 브라우저 저장 공간을 확인해 주세요.');}
+    }catch(e){if(label)label.textContent='저장 실패';alert('사진을 저장하지 못했습니다. 사진 용량을 줄이거나 브라우저 저장 공간을 확인해 주세요.');}
   }));
   qsa('[data-manual-list]').forEach(list=>list.addEventListener('click',async event=>{
     const del=event.target.closest('[data-manual-delete]');
