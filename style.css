@@ -1288,3 +1288,14 @@ h4{margin:8px 0 6px;font-size:14px}
 #equipmentGuide .inv-photo-picker input{display:block;width:100%;margin:8px 0;max-width:100%;font-size:14px}
 #equipmentGuide .inv-selected-files{font-size:12px;color:#64748b;margin:8px 0}
 @media(max-width:520px){#equipmentGuide .inv-manual-photo{flex-basis:100%;width:100%}#equipmentGuide .inv-manual-photo img{height:52vh;max-height:520px}}
+
+
+/* v10.64.4: consistent bottom close control and discoverable horizontal photo swipe */
+#equipmentGuide .inv-manual-toolbar{padding:8px 0 4px}
+#equipmentGuide .inv-manual-footer{display:flex;justify-content:flex-start;margin:16px 0 2px}
+#equipmentGuide .inv-manual-close{width:206px;max-width:100%;min-height:90px;padding:12px 20px;border:2px solid #cbd5e1;border-radius:18px;background:#f8fafc;color:#2459d6;font-size:26px;font-weight:800;line-height:1.2}
+#equipmentGuide .inv-manual-swipe-hint{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 10px;padding:9px 12px;border-radius:10px;background:#eff6ff;color:#2459d6;font-size:13px;font-weight:800;text-align:center}
+#equipmentGuide .inv-manual-photos{display:flex;flex-direction:row;flex-wrap:nowrap;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:thin;padding:2px 2px 12px}
+#equipmentGuide .inv-manual-photo{flex:0 0 88%;width:88%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+#equipmentGuide .inv-manual-photo img{width:100%;height:min(58vh,560px);object-fit:contain}
+@media(max-width:520px){#equipmentGuide .inv-manual-close{width:206px;min-height:90px;font-size:26px}#equipmentGuide .inv-manual-photo{flex-basis:88%;width:88%}#equipmentGuide .inv-manual-photo img{height:52vh;max-height:520px}.inv-manual-swipe-hint{font-size:12px}}

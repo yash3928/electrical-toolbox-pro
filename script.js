@@ -575,12 +575,14 @@ function initEquipmentGuide(){
   const manualRoot=document.createElement('section');
   manualRoot.className='inv-manual-area';
   manualRoot.innerHTML=`<details class="inv-manual-shell"><summary>1. 키패드 조작법 • 그룹 코드 이동</summary>
-    <div class="inv-manual-toolbar"><span>사진 매뉴얼</span><button type="button" class="inv-manual-close" data-manual-close>닫기</button></div>
+    <div class="inv-manual-toolbar"><span>사진 매뉴얼</span></div>
     <div class="inv-manual-list" data-manual-list></div>
     <div class="inv-manual-editor">
       <label class="inv-photo-picker">사진 첨부 <input type="file" data-manual-files accept="image/*" multiple></label>
       <div class="inv-selected-files" data-selected-files aria-live="polite">사진을 선택하면 자동으로 저장됩니다.</div>
-    </div></details>`;
+    </div>
+    <div class="inv-manual-footer"><button type="button" class="inv-manual-close" data-manual-close>닫기</button></div>
+    </details>`;
   qsa('[data-guide-detail]').forEach(detail=>{
     const heading=detail.querySelector('h3');
     if(heading) detail.insertBefore(manualRoot.cloneNode(true),heading.nextSibling);
@@ -597,7 +599,8 @@ function initEquipmentGuide(){
       if(!entries.length){list.innerHTML='<p class="inv-manual-empty">등록된 사진이 없습니다.</p>';return;}
       list.innerHTML=entries.map(entry=>`<section class="inv-manual-photo-set" data-entry-id="${entry.id}">
         <div class="inv-manual-entry-head"><span>${entry.photos.length}장</span><button type="button" data-manual-delete="${entry.id}" class="inv-manual-delete">삭제</button></div>
-        <div class="inv-manual-photos">${entry.photos.map((photo,i)=>`<button type="button" class="inv-manual-photo" data-gallery-entry="${entry.id}" data-gallery-index="${i}" aria-label="${i+1}번째 사진 확대"><img src="${photo.data}" alt="${safeManualText(photo.name||'인버터 조작 사진')}" loading="lazy"></button>`).join('')}</div>
+        ${entry.photos.length>1?'<div class="inv-manual-swipe-hint" aria-label="사진을 좌우로 밀어 확인">↔ 사진을 좌우로 밀어 다음 사진 보기</div>':''}
+        <div class="inv-manual-photos" role="region" aria-label="가로로 넘기는 사진 목록">${entry.photos.map((photo,i)=>`<button type="button" class="inv-manual-photo" data-gallery-entry="${entry.id}" data-gallery-index="${i}" aria-label="${i+1}번째 사진 확대"><img src="${photo.data}" alt="${safeManualText(photo.name||'인버터 조작 사진')}" loading="lazy"></button>`).join('')}</div>
       </section>`).join('');
     }catch(e){list.innerHTML='<p class="inv-manual-error">사진 저장소를 열 수 없습니다. 브라우저 저장 공간을 확인해 주세요.</p>';}
   }
