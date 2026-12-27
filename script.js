@@ -574,7 +574,7 @@ function initEquipmentGuide(){
   const safeManualText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const manualRoot=document.createElement('section');
   manualRoot.className='inv-manual-area';
-  manualRoot.innerHTML=`<details class="inv-manual-shell"><summary>키패드 조작법 • 그룹 코드 이동</summary>
+  manualRoot.innerHTML=`<details class="inv-manual-shell"><summary>1. 키패드 조작법 • 그룹 코드 이동</summary>
     <div class="inv-manual-list" data-manual-list></div>
     <div class="inv-manual-editor">
       <label class="inv-photo-picker">사진 첨부 <input type="file" data-manual-files accept="image/*" multiple></label>
