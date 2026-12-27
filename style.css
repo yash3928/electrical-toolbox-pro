@@ -1304,3 +1304,31 @@ h4{margin:8px 0 6px;font-size:14px}
 #equipmentGuide .inv-manual-footer{display:flex;justify-content:flex-start;margin:12px 0 0}
 #equipmentGuide .inv-manual-close{width:auto;min-width:92px;max-width:100%;min-height:44px;height:44px;padding:8px 18px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#2459d6;font-size:16px;font-weight:700;line-height:1.2}
 @media(max-width:520px){#equipmentGuide .inv-manual-close{width:auto;min-width:92px;min-height:44px;height:44px;font-size:16px;padding:8px 18px}}
+
+
+/* v10.64.6: keypad photo gallery sizing, vertical page scroll and section spacing */
+#equipmentGuide .inv-manual-area{
+  margin:9px 0;
+}
+#equipmentGuide .inv-manual-shell{
+  margin:0;
+  padding:0 10px 10px;
+}
+#equipmentGuide .inv-manual-photos{
+  gap:0;
+  overflow-y:visible;
+  touch-action:pan-x pan-y;
+  overscroll-behavior-y:auto;
+}
+#equipmentGuide .inv-manual-photo{
+  flex:0 0 100%;
+  width:100%;
+  min-width:100%;
+}
+@media(max-width:520px){
+  #equipmentGuide .inv-manual-photo{
+    flex-basis:100%;
+    width:100%;
+    min-width:100%;
+  }
+}
