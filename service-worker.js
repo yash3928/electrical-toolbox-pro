@@ -1,13 +1,8 @@
-const CACHE_NAME = 'electrical-toolbox-v10.63.4-manual-photo-upload';
+const CACHE_NAME = 'electrical-toolbox-v10.63.4';
 const APP_ASSETS = [
   './',
   './index.html',
   './style.css',
-  './assets/manual/ig5a-group-move.jpg',
-  './assets/manual/ig5a-code-move.jpg',
-  './assets/manual/g100-group-code.jpg',
-  './assets/manual/g100-jump-code.jpg',
-  './assets/manual/is7-menu-groups.jpg',
   './script.js',
   './database.js',
   './tariff.json',

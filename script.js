@@ -423,7 +423,6 @@ function init(){
 document.addEventListener('DOMContentLoaded', async()=>{
   // Do not hold up touch navigation while the optional tariff file is loading.
   init();
-  initManualImageUploads();
   try { await loadTariffJson(); } catch(e) { console.warn('Tariff data fallback:', e); }
 });
 
@@ -552,74 +551,6 @@ function initEquipmentGuide(){
   }));
 
   // 사용자 사진 등록 기능은 모델별 가이드에서 제거했습니다.
-}
-
-
-function initManualImageUploads(){
-  const keyPrefix='electricalToolboxManualGroupImage_v1_';
-  const models=['ig5a','g100','is7','s100','h100'];
-  const readImage=(model)=>{
-    try{return localStorage.getItem(keyPrefix+model)||'';}catch(e){return '';}
-  };
-  const render=(model)=>{
-    const preview=document.querySelector(`[data-manual-image-preview="${model}"]`);
-    const remove=document.querySelector(`[data-manual-image-remove="${model}"]`);
-    if(!preview) return;
-    const data=readImage(model);
-    preview.innerHTML=data
-      ? `<img src="${data}" alt="${model.toUpperCase()} 그룹 이동 매뉴얼 캡처 사진">`
-      : '<span>등록된 매뉴얼 사진이 없습니다.</span>';
-    if(remove) remove.classList.toggle('hidden',!data);
-  };
-  const compressImage=(file)=>new Promise((resolve,reject)=>{
-    const url=URL.createObjectURL(file);
-    const img=new Image();
-    img.onload=()=>{
-      try{
-        const max=1800, scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
-        const canvas=document.createElement('canvas');
-        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-        const ctx=canvas.getContext('2d');
-        if(!ctx) throw new Error('이미지 변환을 시작할 수 없습니다.');
-        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-        ctx.drawImage(img,0,0,canvas.width,canvas.height);
-        let quality=.86, data=canvas.toDataURL('image/jpeg',quality);
-        while(data.length>2400000&&quality>.5){quality-=.08;data=canvas.toDataURL('image/jpeg',quality);}
-        canvas.width=1;canvas.height=1;
-        URL.revokeObjectURL(url);
-        resolve(data);
-      }catch(err){URL.revokeObjectURL(url);reject(err);}
-    };
-    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('이미지 파일을 읽을 수 없습니다.'));};
-    img.src=url;
-  });
-  models.forEach(model=>{
-    render(model);
-    const input=document.querySelector(`[data-manual-image-input="${model}"]`);
-    const status=document.querySelector(`[data-manual-image-status="${model}"]`);
-    const remove=document.querySelector(`[data-manual-image-remove="${model}"]`);
-    input?.addEventListener('change',async()=>{
-      const file=input.files&&input.files[0];
-      if(!file) return;
-      if(!file.type.startsWith('image/')){if(status)status.textContent='이미지 파일만 등록할 수 있습니다.';input.value='';return;}
-      if(status)status.textContent='사진을 최적화하고 저장하는 중입니다…';
-      try{
-        const data=await compressImage(file);
-        localStorage.setItem(keyPrefix+model,data);
-        render(model);
-        if(status)status.textContent='등록 완료 · 이 브라우저에 저장되었습니다.';
-      }catch(err){
-        if(status)status.textContent='저장 실패: 브라우저 저장공간을 확인하거나 더 작은 사진을 사용해 주세요.';
-        alert('매뉴얼 사진을 저장하지 못했습니다. 사진 크기를 줄여 다시 시도해 주세요.');
-      }finally{input.value='';}
-    });
-    remove?.addEventListener('click',()=>{
-      if(!confirm('이 모델에 등록한 매뉴얼 사진을 삭제할까요?')) return;
-      try{localStorage.removeItem(keyPrefix+model);render(model);if(status)status.textContent='등록 사진을 삭제했습니다.';}
-      catch(e){if(status)status.textContent='삭제하지 못했습니다.';}
-    });
-  });
 }
 
 function initTabs(){
