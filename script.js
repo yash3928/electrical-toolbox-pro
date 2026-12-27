@@ -587,6 +587,21 @@ function initEquipmentGuide(){
     const heading=detail.querySelector('h3');
     if(heading) detail.insertBefore(manualRoot.cloneNode(true),heading.nextSibling);
   });
+  // EOCR: place the keypad/group photo manual directly below the product image,
+  // then shift the existing EOCR section numbers down by one.
+  const eocrDetail=qs('[data-guide-detail="eocr-dmpi"]');
+  if(eocrDetail){
+    const eocrManual=eocrDetail.querySelector('.inv-manual-area');
+    const eocrProductPhoto=eocrDetail.querySelector('.eocr-display-photo');
+    if(eocrManual && eocrProductPhoto) eocrProductPhoto.insertAdjacentElement('afterend',eocrManual);
+    const eocrSections=Array.from(eocrDetail.querySelectorAll(':scope > details'));
+    eocrSections.forEach((section,index)=>{
+      const summary=section.querySelector(':scope > summary');
+      if(!summary) return;
+      const original=summary.textContent.trim().replace(/^\d+\.\s*/, '');
+      summary.textContent=(index+2)+'. '+original;
+    });
+  }
   let selectedManualModel='ig5a';
   function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:file.name,type:file.type,data:r.result});r.onerror=()=>reject(r.error);r.readAsDataURL(file);});}
   async function renderManuals(model){

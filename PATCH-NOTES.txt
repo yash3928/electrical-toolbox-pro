@@ -1,14 +1,14 @@
-Electrical Toolbox Pro v10.64.4 - 인버터 사진 매뉴얼 UI 개선
+Electrical Toolbox Pro v10.64.5 - patch notes
 
-변경 내용
-- 매뉴얼 닫기 버튼을 사진 매뉴얼 하단 왼쪽에 배치하고, 기존 설비 상세 화면의 닫기 버튼과 유사한 크기/스타일(206x90px)로 조정
-- 사진이 2장 이상일 때 '↔ 사진을 좌우로 밀어 다음 사진 보기' 안내 표시
-- 다음 사진 일부가 화면 오른쪽에 보이도록 사진 카드 너비를 88%로 조정하여 가로 스크롤 가능성을 직관적으로 표시
-- 모바일 터치 좌우 스와이프, 스크롤 스냅 유지
-- 사진 터치 시 기존 확대 갤러리 유지
-- 기존 IndexedDB 저장 구조 및 사진 자료 유지
-- 인버터의 다른 메뉴와 EOCR 기능은 변경하지 않음
+1. Inverter keypad/group-code photo manual close button reduced to a compact 92px minimum width x 44px height, with responsive sizing.
+2. EOCR DMPi keypad/group-code photo manual moved to immediately below the EOCR product photo.
+3. EOCR existing sections renumbered sequentially after the new item:
+   1. Keypad operation / group-code navigation
+   2. Setting-change lock/password check and release
+   3. Front-panel operation and setting entry
+   4. Overcurrent protection setting
+   5. CT ratio and CT wiring setting
+   6. Trip display and corrective action
+   7. Manufacturer official materials
 
-적용
-- 기존 프로젝트 백업 후 ZIP 안의 script.js, style.css, service-worker.js를 동일 위치에 교체
-- 배포 후 브라우저/서비스워커 캐시 갱신 확인
+Only script.js and style.css behavior/layout changed; IndexedDB photo store/schema remains unchanged.

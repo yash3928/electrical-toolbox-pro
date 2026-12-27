@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.4';
+const CACHE_NAME = 'electrical-toolbox-v10.64.5';
 const APP_ASSETS = [
   './',
   './index.html',

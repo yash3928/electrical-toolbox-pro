@@ -1299,3 +1299,8 @@ h4{margin:8px 0 6px;font-size:14px}
 #equipmentGuide .inv-manual-photo{flex:0 0 88%;width:88%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
 #equipmentGuide .inv-manual-photo img{width:100%;height:min(58vh,560px);object-fit:contain}
 @media(max-width:520px){#equipmentGuide .inv-manual-close{width:206px;min-height:90px;font-size:26px}#equipmentGuide .inv-manual-photo{flex-basis:88%;width:88%}#equipmentGuide .inv-manual-photo img{height:52vh;max-height:520px}.inv-manual-swipe-hint{font-size:12px}}
+
+/* v10.64.5: compact manual close control */
+#equipmentGuide .inv-manual-footer{display:flex;justify-content:flex-start;margin:12px 0 0}
+#equipmentGuide .inv-manual-close{width:auto;min-width:92px;max-width:100%;min-height:44px;height:44px;padding:8px 18px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#2459d6;font-size:16px;font-weight:700;line-height:1.2}
+@media(max-width:520px){#equipmentGuide .inv-manual-close{width:auto;min-width:92px;min-height:44px;height:44px;font-size:16px;padding:8px 18px}}
