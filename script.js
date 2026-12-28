@@ -568,7 +568,12 @@ function initEquipmentGuide(){
       const tx=db.transaction('entries',action==='getAll'?'readonly':'readwrite');
       const store=tx.objectStore('entries');
       const req=action==='getAll'?store.getAll():action==='put'?store.put(value):store.delete(value);
-      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+      let result;
+      req.onsuccess=()=>{result=req.result;};
+      req.onerror=()=>reject(req.error||new Error('IndexedDB request failed'));
+      tx.oncomplete=()=>resolve(result);
+      tx.onerror=()=>reject(tx.error||new Error('IndexedDB transaction failed'));
+      tx.onabort=()=>reject(tx.error||new Error('IndexedDB transaction aborted'));
     });
   }
   const safeManualText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -610,7 +615,11 @@ function initEquipmentGuide(){
     const list=area.querySelector('[data-manual-list]');
     try{
       const all=await manualDb('getAll');
-      const entries=all.filter(x=>x.model===model && x.photos?.length).sort((a,b)=>a.created-b.created);
+      const seenIds=new Set();
+      const entries=all.filter(x=>{
+        if(x.model!==model || !x.photos?.length || !x.id || seenIds.has(x.id)) return false;
+        seenIds.add(x.id); return true;
+      }).sort((a,b)=>(a.created||0)-(b.created||0));
       if(!entries.length){list.innerHTML='<p class="inv-manual-empty">등록된 사진이 없습니다.</p>';return;}
       list.innerHTML=entries.map(entry=>`<section class="inv-manual-photo-set" data-entry-id="${entry.id}">
         <div class="inv-manual-entry-head"><span>${entry.photos.length}장</span><button type="button" data-manual-delete="${entry.id}" class="inv-manual-delete">삭제</button></div>
@@ -623,20 +632,35 @@ function initEquipmentGuide(){
   qsa('[data-manual-close]').forEach(btn=>btn.addEventListener('click',()=>{
     const panel=btn.closest('details.inv-manual-shell');if(panel)panel.open=false;
   }));
-  qsa('[data-manual-files]').forEach(input=>input.addEventListener('change',async()=>{
-    const area=input.closest('.inv-manual-area');const label=area?.querySelector('[data-selected-files]');
-    const files=Array.from(input.files||[]);
-    if(!files.length)return;
-    if(label)label.textContent=`사진 ${files.length}장 저장 중...`;
-    try{
-      const photos=await Promise.all(files.map(readFile));
-      const model=area.closest('[data-guide-detail]')?.dataset.guideDetail||selectedManualModel;
-      await manualDb('put',{id:'invman-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),model,photos,created:Date.now()});
-      input.value='';
-      if(label)label.textContent=`사진 ${files.length}장 저장 완료`;
-      await renderManuals(model);
-    }catch(e){if(label)label.textContent='저장 실패';alert('사진을 저장하지 못했습니다. 사진 용량을 줄이거나 브라우저 저장 공간을 확인해 주세요.');}
-  }));
+  qsa('[data-manual-files]').forEach(input=>{
+    if(input.dataset.manualSaveBound==='1') return;
+    input.dataset.manualSaveBound='1';
+    input.addEventListener('change',async()=>{
+      if(input.dataset.saving==='1') return;
+      const area=input.closest('.inv-manual-area');const label=area?.querySelector('[data-selected-files]');
+      const files=Array.from(input.files||[]);
+      if(!files.length)return;
+      input.dataset.saving='1';
+      input.disabled=true;
+      if(label)label.textContent=`사진 ${files.length}장 저장 중...`;
+      try{
+        const photos=await Promise.all(files.map(readFile));
+        const model=area.closest('[data-guide-detail]')?.dataset.guideDetail||selectedManualModel;
+        const id='invman-'+(crypto.randomUUID?crypto.randomUUID():(Date.now()+'-'+Math.random().toString(36).slice(2,10)));
+        await manualDb('put',{id,model,photos,created:Date.now()});
+        input.value='';
+        if(label)label.textContent=`사진 ${files.length}장 저장 완료`;
+        await renderManuals(model);
+      }catch(e){
+        console.error('Manual photo save failed:',e);
+        if(label)label.textContent='저장 실패';
+        alert('사진을 저장하지 못했습니다. 저장 공간 또는 브라우저 설정을 확인해 주세요.');
+      }finally{
+        input.dataset.saving='0';
+        input.disabled=false;
+      }
+    });
+  });
   qsa('[data-manual-list]').forEach(list=>list.addEventListener('click',async event=>{
     const del=event.target.closest('[data-manual-delete]');
     if(del){if(confirm('이 사진 묶음을 삭제할까요?')){await manualDb('delete',del.dataset.manualDelete);await renderManuals(selectedManualModel);}return;}
