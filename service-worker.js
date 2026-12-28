@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.12-photo-save-fix';
+const CACHE_NAME = 'electrical-toolbox-v10.64.13-photo-persistence-fix';
 const APP_ASSETS = [
   './',
   './index.html',

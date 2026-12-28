@@ -617,8 +617,9 @@ function initEquipmentGuide(){
       const all=await manualDb('getAll');
       const seenIds=new Set();
       const entries=all.filter(x=>{
-        if(x.model!==model || !x.photos?.length || !x.id || seenIds.has(x.id)) return false;
-        seenIds.add(x.id); return true;
+        if(x.model!==model || !Array.isArray(x.photos) || !x.photos.length || !x.id || seenIds.has(x.id)) return false;
+        seenIds.add(x.id);
+        return true;
       }).sort((a,b)=>(a.created||0)-(b.created||0));
       if(!entries.length){list.innerHTML='<p class="inv-manual-empty">등록된 사진이 없습니다.</p>';return;}
       list.innerHTML=entries.map(entry=>`<section class="inv-manual-photo-set" data-entry-id="${entry.id}">
@@ -637,24 +638,33 @@ function initEquipmentGuide(){
     input.dataset.manualSaveBound='1';
     input.addEventListener('change',async()=>{
       if(input.dataset.saving==='1') return;
-      const area=input.closest('.inv-manual-area');const label=area?.querySelector('[data-selected-files]');
+      const area=input.closest('.inv-manual-area');
+      const label=area?.querySelector('[data-selected-files]');
       const files=Array.from(input.files||[]);
-      if(!files.length)return;
+      if(!files.length) return;
+      const model=area?.closest('[data-guide-detail]')?.dataset.guideDetail||selectedManualModel;
+      const fingerprint=[model,...files.map(f=>`${f.name}:${f.size}:${f.lastModified}`)].join('|');
+      const now=Date.now();
+      if(input.dataset.lastFingerprint===fingerprint && now-Number(input.dataset.lastSavedAt||0)<2500){
+        input.value='';
+        return;
+      }
       input.dataset.saving='1';
       input.disabled=true;
-      if(label)label.textContent=`사진 ${files.length}장 저장 중...`;
+      if(label) label.textContent=`사진 ${files.length}장 저장 중...`;
       try{
         const photos=await Promise.all(files.map(readFile));
-        const model=area.closest('[data-guide-detail]')?.dataset.guideDetail||selectedManualModel;
         const id='invman-'+(crypto.randomUUID?crypto.randomUUID():(Date.now()+'-'+Math.random().toString(36).slice(2,10)));
         await manualDb('put',{id,model,photos,created:Date.now()});
+        input.dataset.lastFingerprint=fingerprint;
+        input.dataset.lastSavedAt=String(Date.now());
         input.value='';
-        if(label)label.textContent=`사진 ${files.length}장 저장 완료`;
+        if(label) label.textContent=`사진 ${files.length}장 저장 완료`;
         await renderManuals(model);
       }catch(e){
         console.error('Manual photo save failed:',e);
-        if(label)label.textContent='저장 실패';
-        alert('사진을 저장하지 못했습니다. 저장 공간 또는 브라우저 설정을 확인해 주세요.');
+        if(label) label.textContent='저장 실패';
+        alert('사진을 저장하지 못했습니다. 브라우저 저장 공간 또는 사이트 데이터 설정을 확인해 주세요.');
       }finally{
         input.dataset.saving='0';
         input.disabled=false;
@@ -674,7 +684,17 @@ function initEquipmentGuide(){
     modal.querySelector('.inv-gallery-prev').onclick=()=>{index=(index-1+entry.photos.length)%entry.photos.length;update();};modal.querySelector('.inv-gallery-next').onclick=()=>{index=(index+1)%entry.photos.length;update();};
     const keyHandler=e=>{if(e.key==='Escape'){modal.remove();document.removeEventListener('keydown',keyHandler);}if(e.key==='ArrowRight')modal.querySelector('.inv-gallery-next').click();if(e.key==='ArrowLeft')modal.querySelector('.inv-gallery-prev').click();};document.addEventListener('keydown',keyHandler);modal.querySelector('.inv-gallery-close').addEventListener('click',()=>document.removeEventListener('keydown',keyHandler));update();
   }));
-  renderManuals('ig5a');
+  const renderActiveManual=()=>{
+    const activeButton=qs('[data-guide-panel].active [data-guide-model].active');
+    if(activeButton) renderManuals(activeButton.dataset.guideModel);
+  };
+  qsa('[data-guide-category]').forEach(btn=>btn.addEventListener('click',()=>{
+    requestAnimationFrame(renderActiveManual);
+  }));
+  qsa('[data-tab="equipmentGuide"]').forEach(btn=>btn.addEventListener('click',()=>{
+    requestAnimationFrame(renderActiveManual);
+  }));
+  renderActiveManual();
 }
 
 function initTabs(){
