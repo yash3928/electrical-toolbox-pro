@@ -615,18 +615,22 @@ function initEquipmentGuide(){
     const list=area.querySelector('[data-manual-list]');
     try{
       const all=await manualDb('getAll');
-      const seenIds=new Set();
-      const entries=all.filter(x=>{
-        if(x.model!==model || !Array.isArray(x.photos) || !x.photos.length || !x.id || seenIds.has(x.id)) return false;
-        seenIds.add(x.id); return true;
-      }).sort((a,b)=>(a.created||0)-(b.created||0));
-      if(!entries.length){list.innerHTML='<p class="inv-manual-empty">등록된 사진이 없습니다.</p>';return;}
-      list.innerHTML=entries.map(entry=>`<section class="inv-manual-photo-set" data-entry-id="${entry.id}">
-        <div class="inv-manual-entry-head"><span>${entry.photos.length}장</span><button type="button" data-manual-delete="${entry.id}" class="inv-manual-delete">삭제</button></div>
-        ${entry.photos.length>1?'<div class="inv-manual-swipe-hint" aria-label="사진을 좌우로 밀어 확인">↔ 사진을 좌우로 밀어 다음 사진 보기</div>':''}
-        <div class="inv-manual-photos" role="region" aria-label="가로로 넘기는 사진 목록">${entry.photos.map((photo,i)=>`<button type="button" class="inv-manual-photo" data-gallery-entry="${entry.id}" data-gallery-index="${i}" aria-label="${i+1}번째 사진 확대"><img src="${photo.data}" alt="${safeManualText(photo.name||'인버터 조작 사진')}" loading="lazy"></button>`).join('')}</div>
-      </section>`).join('');
-    }catch(e){list.innerHTML='<p class="inv-manual-error">사진 저장소를 열 수 없습니다. 브라우저 저장 공간을 확인해 주세요.</p>';}
+      const entries=all.filter(x=>x.model===model && Array.isArray(x.photos) && x.photos.length)
+        .sort((a,b)=>(a.created||0)-(b.created||0));
+      const seen=new Set();
+      const photos=[];
+      entries.forEach(entry=>(entry.photos||[]).forEach(photo=>{
+        if(!photo || !photo.data || seen.has(photo.data)) return;
+        seen.add(photo.data); photos.push(photo);
+      }));
+      if(!photos.length){list.innerHTML='<p class="inv-manual-empty">등록된 사진이 없습니다.</p>';return;}
+      const virtualId='all-'+model;
+      list.innerHTML=`<section class="inv-manual-photo-set" data-entry-id="${virtualId}">
+        <div class="inv-manual-entry-head"><span>${photos.length}장</span></div>
+        ${photos.length>1?'<div class="inv-manual-swipe-hint" aria-label="사진을 좌우로 밀어 확인">↔ 사진을 좌우로 밀어 다음 사진 보기</div>':''}
+        <div class="inv-manual-photos" role="region" aria-label="가로로 넘기는 사진 목록">${photos.map((photo,i)=>`<button type="button" class="inv-manual-photo" data-gallery-model="${model}" data-gallery-index="${i}" aria-label="${i+1}번째 사진 확대"><img src="${photo.data}" alt="${safeManualText(photo.name||'설비 조작 사진')}" loading="lazy"></button>`).join('')}</div>
+      </section>`;
+    }catch(e){console.error('Manual photo load failed:',e);list.innerHTML='<p class="inv-manual-error">사진 저장소를 열 수 없습니다. 같은 브라우저와 사이트 주소인지 확인해 주세요.</p>';}
   }
   qsa('[data-guide-model]').forEach(btn=>btn.addEventListener('click',()=>renderManuals(btn.dataset.guideModel)));
   qsa('[data-manual-close]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -641,40 +645,65 @@ function initEquipmentGuide(){
       const label=area?.querySelector('[data-selected-files]');
       const files=Array.from(input.files||[]);
       if(!files.length) return;
-      input.dataset.saving='1';
-      input.disabled=true;
+      const model=area?.closest('[data-guide-detail]')?.dataset.guideDetail||selectedManualModel;
+      input.dataset.saving='1'; input.disabled=true;
       if(label) label.textContent=`사진 ${files.length}장 저장 중...`;
       try{
-        const photos=await Promise.all(files.map(readFile));
-        const model=area?.closest('[data-guide-detail]')?.dataset.guideDetail||selectedManualModel;
-        const id='invman-'+(crypto.randomUUID?crypto.randomUUID():(Date.now()+'-'+Math.random().toString(36).slice(2,10)));
-        await manualDb('put',{id,model,photos,created:Date.now()});
+        const fresh=await Promise.all(files.map(readFile));
+        const all=await manualDb('getAll');
+        const oldEntries=all.filter(x=>x.model===model && Array.isArray(x.photos));
+        const merged=[]; const seen=new Set();
+        oldEntries.sort((a,b)=>(a.created||0)-(b.created||0)).forEach(entry=>(entry.photos||[]).forEach(photo=>{
+          if(photo?.data && !seen.has(photo.data)){seen.add(photo.data);merged.push(photo);}
+        }));
+        fresh.forEach(photo=>{
+          if(photo?.data && !seen.has(photo.data)){seen.add(photo.data);merged.push(photo);}
+        });
+        const canonicalId='invman-model-'+model;
+        await manualDb('put',{id:canonicalId,model,photos:merged,created:Date.now()});
+        // Delete legacy records only after the consolidated record is safely committed.
+        for(const entry of oldEntries){
+          if(entry.id!==canonicalId) await manualDb('delete',entry.id);
+        }
         input.value='';
-        if(label) label.textContent=`사진 ${files.length}장 저장 완료`;
+        if(label) label.textContent=`저장 완료 · 총 ${merged.length}장`;
         await renderManuals(model);
       }catch(e){
         console.error('Manual photo save failed:',e);
         if(label) label.textContent='저장 실패';
-        alert('사진 저장에 실패했습니다. 브라우저 저장 공간과 권한을 확인해 주세요.');
-      }finally{
-        input.dataset.saving='0';
-        input.disabled=false;
-      }
+        alert('사진 저장에 실패했습니다. 브라우저 저장 공간 및 사이트 데이터 설정을 확인해 주세요.');
+      }finally{input.dataset.saving='0';input.disabled=false;}
     });
   });
   qsa('[data-manual-list]').forEach(list=>list.addEventListener('click',async event=>{
     const del=event.target.closest('[data-manual-delete]');
     if(del){if(confirm('이 사진 묶음을 삭제할까요?')){await manualDb('delete',del.dataset.manualDelete);await renderManuals(selectedManualModel);}return;}
-    const photoButton=event.target.closest('[data-gallery-entry]');if(!photoButton)return;
-    const entry=(await manualDb('getAll')).find(x=>x.id===photoButton.dataset.galleryEntry);if(!entry||!entry.photos?.length)return;
+    const photoButton=event.target.closest('[data-gallery-model],[data-gallery-entry]');if(!photoButton)return;
+    let galleryPhotos=[];
+    if(photoButton.dataset.galleryModel){
+      const all=await manualDb('getAll'); const seen=new Set();
+      all.filter(x=>x.model===photoButton.dataset.galleryModel).sort((a,b)=>(a.created||0)-(b.created||0))
+        .forEach(entry=>(entry.photos||[]).forEach(photo=>{if(photo?.data&&!seen.has(photo.data)){seen.add(photo.data);galleryPhotos.push(photo);}}));
+    }else{
+      const entry=(await manualDb('getAll')).find(x=>x.id===photoButton.dataset.galleryEntry);
+      galleryPhotos=entry?.photos||[];
+    }
+    if(!galleryPhotos.length)return;
     let index=Number(photoButton.dataset.galleryIndex)||0;
     const modal=document.createElement('div');modal.className='inv-gallery-modal';modal.innerHTML=`<div class="inv-gallery-box" role="dialog" aria-modal="true"><button type="button" class="inv-gallery-close" aria-label="닫기">×</button><button type="button" class="inv-gallery-prev" aria-label="이전 사진">‹</button><img class="inv-gallery-image" alt="인버터 조작 사진"><button type="button" class="inv-gallery-next" aria-label="다음 사진">›</button><div class="inv-gallery-caption"></div></div>`;
     document.body.appendChild(modal);
-    const update=()=>{const ph=entry.photos[index];modal.querySelector('img').src=ph.data;modal.querySelector('.inv-gallery-caption').textContent=`${index+1} / ${entry.photos.length}`;};
+    const update=()=>{const ph=galleryPhotos[index];modal.querySelector('img').src=ph.data;modal.querySelector('.inv-gallery-caption').textContent=`${index+1} / ${galleryPhotos.length}`;};
     modal.querySelector('.inv-gallery-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
-    modal.querySelector('.inv-gallery-prev').onclick=()=>{index=(index-1+entry.photos.length)%entry.photos.length;update();};modal.querySelector('.inv-gallery-next').onclick=()=>{index=(index+1)%entry.photos.length;update();};
+    modal.querySelector('.inv-gallery-prev').onclick=()=>{index=(index-1+galleryPhotos.length)%galleryPhotos.length;update();};modal.querySelector('.inv-gallery-next').onclick=()=>{index=(index+1)%galleryPhotos.length;update();};
     const keyHandler=e=>{if(e.key==='Escape'){modal.remove();document.removeEventListener('keydown',keyHandler);}if(e.key==='ArrowRight')modal.querySelector('.inv-gallery-next').click();if(e.key==='ArrowLeft')modal.querySelector('.inv-gallery-prev').click();};document.addEventListener('keydown',keyHandler);modal.querySelector('.inv-gallery-close').addEventListener('click',()=>document.removeEventListener('keydown',keyHandler));update();
   }));
+  const refreshVisibleManual=()=>{
+    const activePanel=qs('[data-guide-panel].active');
+    const activeModel=activePanel?.querySelector('[data-guide-model].active')?.dataset.guideModel;
+    if(activeModel) renderManuals(activeModel);
+  };
+  qsa('[data-tab="equipmentGuide"]').forEach(tab=>tab.addEventListener('click',()=>setTimeout(refreshVisibleManual,0)));
+  qsa('[data-guide-category]').forEach(btn=>btn.addEventListener('click',()=>setTimeout(refreshVisibleManual,0)));
   renderManuals('ig5a');
 }
 
