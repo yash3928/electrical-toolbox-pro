@@ -531,7 +531,7 @@ function initEquipmentGuide(){
       const builtInSrc=box.dataset.defaultSrc || (builtInImage ? builtInImage.getAttribute('src') : '');
       if(builtInSrc) box.dataset.defaultSrc=builtInSrc;
       if(src){
-        box.innerHTML='<img alt="등록된 인버터 사진" src="'+src+'"><button type="button" class="guide-photo-delete-btn" data-delete-model-photo="'+modelKey+'" aria-label="등록 사진 삭제">사진 삭제</button>';
+        box.innerHTML='<img alt="등록된 인버터 사진" src="'+src+'">';
       }else if(builtInSrc){
         box.innerHTML='<img alt="기본 등록 인버터 사진" loading="eager" src="'+builtInSrc+'">';
       }else{
@@ -558,20 +558,6 @@ function initEquipmentGuide(){
   qsa('[data-guide-model]').forEach(btn=>btn.addEventListener('click',()=>{
     renderModelPhotoDisplay(btn.dataset.guideModel);
   }));
-  document.addEventListener('click',event=>{
-    const deleteButton=event.target.closest('[data-delete-model-photo]');
-    if(!deleteButton) return;
-    const key=deleteButton.dataset.deleteModelPhoto;
-    if(!key) return;
-    if(!confirm('이 모델에 별도로 등록된 사진을 삭제할까요? 기본 제공 사진은 삭제되지 않습니다.')) return;
-    let saved={};
-    try{saved=JSON.parse(localStorage.getItem(modelPhotoKey)||'{}')||{};}catch(e){}
-    delete saved[key];
-    try{localStorage.setItem(modelPhotoKey,JSON.stringify(saved));}
-    catch(e){alert('사진 정보를 삭제하지 못했습니다. 브라우저 저장공간을 확인하십시오.');return;}
-    const activeModel=qs('[data-guide-model].active');
-    renderModelPhotoDisplay(activeModel?activeModel.dataset.guideModel:'ig5a');
-  });
 
   // Model-specific keypad/group photo manual. Photos only; existing IndexedDB records remain compatible.
   const manualDbName='electricalToolboxInverterManuals_v1';
@@ -651,7 +637,7 @@ function initEquipmentGuide(){
       list.innerHTML=`<section class="inv-manual-photo-set" data-entry-id="${virtualId}">
         <div class="inv-manual-entry-head"><span>${photos.length}장</span></div>
         ${photos.length>1?'<div class="inv-manual-swipe-hint" aria-label="사진을 좌우로 밀어 확인">↔ 사진을 좌우로 밀어 다음 사진 보기</div>':''}
-        <div class="inv-manual-photos" role="region" aria-label="가로로 넘기는 사진 목록">${photos.map((photo,i)=>`<button type="button" class="inv-manual-photo" data-gallery-model="${model}" data-gallery-index="${i}" aria-label="${i+1}번째 사진 확대"><img src="${photo.data}" alt="${safeManualText(photo.name||'설비 조작 사진')}" loading="lazy"></button>`).join('')}</div>
+        <div class="inv-manual-photos" role="region" aria-label="가로로 넘기는 사진 목록">${photos.map((photo,i)=>`<div class="inv-manual-photo-wrap"><button type="button" class="inv-manual-photo" data-gallery-model="${model}" data-gallery-index="${i}" aria-label="${i+1}번째 사진 확대"><img src="${photo.data}" alt="${safeManualText(photo.name||'설비 조작 사진')}" loading="lazy"></button><button type="button" class="inv-manual-image-delete" data-manual-photo-index="${i}" data-manual-photo-model="${model}" aria-label="${i+1}번째 매뉴얼 사진 삭제">사진 삭제</button></div>`).join('')}</div>
       </section>`;
     }catch(e){console.error('Manual photo load failed:',e);list.innerHTML='<p class="inv-manual-error">사진 저장소를 열 수 없습니다. 같은 브라우저와 사이트 주소인지 확인해 주세요.</p>';}
   }
@@ -699,6 +685,26 @@ function initEquipmentGuide(){
     });
   });
   qsa('[data-manual-list]').forEach(list=>list.addEventListener('click',async event=>{
+    const imageDel=event.target.closest('[data-manual-photo-index]');
+    if(imageDel){
+      const model=imageDel.dataset.manualPhotoModel;
+      const photoIndex=Number(imageDel.dataset.manualPhotoIndex);
+      if(!confirm('키패드 조작법·그룹 코드 이동에 첨부한 이 사진을 삭제할까요?')) return;
+      try{
+        const all=await manualDb('getAll');
+        const entries=all.filter(x=>x.model===model && Array.isArray(x.photos)).sort((a,b)=>(a.created||0)-(b.created||0));
+        const merged=[];const seen=new Set();
+        entries.forEach(entry=>(entry.photos||[]).forEach(photo=>{if(photo?.data&&!seen.has(photo.data)){seen.add(photo.data);merged.push(photo);}}));
+        if(photoIndex<0 || photoIndex>=merged.length) return;
+        merged.splice(photoIndex,1);
+        const canonicalId='invman-model-'+model;
+        if(merged.length) await manualDb('put',{id:canonicalId,model,photos:merged,created:Date.now()});
+        else await manualDb('delete',canonicalId);
+        for(const entry of entries){if(entry.id!==canonicalId) await manualDb('delete',entry.id);}
+        await renderManuals(model);
+      }catch(err){console.error('Manual image delete failed:',err);alert('매뉴얼 사진 삭제에 실패했습니다.');}
+      return;
+    }
     const del=event.target.closest('[data-manual-delete]');
     if(del){if(confirm('이 사진 묶음을 삭제할까요?')){await manualDb('delete',del.dataset.manualDelete);await renderManuals(selectedManualModel);}return;}
     const photoButton=event.target.closest('[data-gallery-model],[data-gallery-entry]');if(!photoButton)return;

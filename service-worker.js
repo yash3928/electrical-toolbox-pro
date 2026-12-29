@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.19-a1000-reverse-photo-delete-20261229';
+const CACHE_NAME = 'electrical-toolbox-v10.64.20-a1000-manual-photo-delete-20261229';
 const APP_ASSETS = [
   './',
   './index.html',
