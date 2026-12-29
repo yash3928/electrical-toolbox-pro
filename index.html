@@ -719,7 +719,7 @@
 <p><b>① 상수 설정(1.PHA)</b></p>
 <p>초기 계측 화면 → [ENTER] → A-gr → [ENTER] → 1.PHA → [ENTER] → 1P(단상) 또는 3P(삼상) 선택 → [ENTER] 저장 → [TEST/RESET]으로 계측 화면 복귀. 실제 전원 결선과 반드시 일치시킵니다.</p>
 <p><b>② CT비 설정(6.Ct-r) — DMPi 형식별 적용</b></p>
-<div class="guide-table-wrap"><table class="report-table"><tr><th>제품 형식/조건</th><th>CT비 적용</th><th>확인 사항</th></tr><tr><td>DMP06i, 65A 초과 부하</td><td>외부 CT 사용, 6.Ct-r = 1~200</td><td>최대 1,000A 범위. 외부 CT의 1차/2차 정격으로 배율 계산</td></tr><tr><td>DMP65i (5~65A)</td><td>CT비 1 고정</td><td>6.Ct-r를 임의 변경하지 않음</td></tr><tr><td>DMP06i, 0.5A 미만 부하</td><td>6.Ct-r = 0.5 또는 0.25</td><td>내장 MCT에 전선을 2회 또는 4회 관통시켜 측정 범위를 조정</td></tr></table></div>
+<div class="guide-table-wrap"><table class="report-table"><tr><th>제품 형식/조건</th><th>CT비 적용</th><th>확인 사항</th></tr><tr><td>DMP06i (정격 0.5~6A)<br>65A 초과 부하</td><td>외부 CT 사용<br>6.Ct-r = 1~200</td><td>DMP06i에 외부 CT를 적용하면 최대 1,000A 범위까지 설정할 수 있습니다. 외부 CT의 1차·2차 정격으로 배율을 계산합니다. 예: 200/5A → CT비 40</td></tr><tr><td>DMP65i (정격 5~65A)</td><td>CT비 1 고정</td><td>외부 CT용 CT비 설정 대상이 아닙니다. 6.Ct-r를 임의 변경하지 않습니다.</td></tr><tr><td>DMP06i<br>0.5A 미만 부하</td><td>6.Ct-r = 0.5 또는 0.25</td><td>내장 MCT에 전선을 각각 2회 또는 4회 관통시켜 측정 범위를 조정합니다. 2회: 0.25~3A / 4회: 0.125~1.5A</td></tr></table></div><p class="fault-source"><b>설정 참고:</b> 외부 CT를 사용하는 경우 CT비를 먼저 설정하면 5.r-C 정격전류가 외부 CT 1차측 기준으로 표시됩니다. CT비를 나중에 설정하면 5.r-C 값은 외부 CT 2차측 기준으로 표시된 뒤 CT비 설정에 따라 환산됩니다. CT비 설정 순서에 주의하십시오.</p>
 
 
 
