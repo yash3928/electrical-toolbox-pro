@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.17-inverter-guides';
+const CACHE_NAME = 'electrical-toolbox-v10.64.18-guide-fixes-20261229';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -66,7 +66,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith('electric-toolbox-pwa-') && key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await Promise.all(keys.filter((key) => key.startsWith('electrical-toolbox-') && key !== CACHE_NAME).map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });

@@ -527,7 +527,16 @@ function initEquipmentGuide(){
       const key=box.dataset.modelPhoto;
       const modelKey=key.replace(/^ig5a/,model);
       const src=saved[modelKey];
-      box.innerHTML=src?'<img alt="인버터 사진" src="'+src+'">':'<span>등록된 사진 없음</span>';
+      const builtInImage=box.querySelector('img');
+      const builtInSrc=box.dataset.defaultSrc || (builtInImage ? builtInImage.getAttribute('src') : '');
+      if(builtInSrc) box.dataset.defaultSrc=builtInSrc;
+      if(src){
+        box.innerHTML='<img alt="인버터 사진" src="'+src+'">';
+      }else if(builtInSrc){
+        box.innerHTML='<img alt="기본 등록 인버터 사진" loading="eager" src="'+builtInSrc+'">';
+      }else{
+        box.innerHTML='<span>등록된 사진 없음</span>';
+      }
     });
     qsa('[data-control-terminal-photo]').forEach(photo=>{
       // Reuse the exact photo already registered for this model in the existing app photo store.
