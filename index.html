@@ -470,6 +470,16 @@
 </div>
 <div class="card guide-detail active" data-guide-detail="ig5a">
 <h3>SV-iG5A</h3>
+<details class="parameter-lock-guide"><summary>2. 설정 변경 잠금 · 암호 확인 및 해제</summary>
+<p><b>관련 파라미터(SV-iG5A 기능 그룹 2):</b> <b>H94</b> 암호 등록, <b>H95</b> 파라미터 잠금.</p>
+<div class="guide-table-wrap"><table class="report-table"><tr><th>항목</th><th>기능</th><th>설정 범위·표시</th></tr><tr><td>H94</td><td>H95 잠금 기능에 사용할 암호 등록</td><td>0~FFFF (16진수), 초기값 0</td></tr><tr><td>H95</td><td>등록한 암호로 파라미터 변경 잠금/해제</td><td>UL: 변경 가능 / L: 변경 불가</td></tr></table></div>
+<p><b>최초 암호 등록 방법</b></p>
+<ol><li>운전을 정지하고 기능 그룹 2의 <b>H94</b>로 이동합니다.</li><li>[ENTER]를 두 번 눌러 암호 입력 상태로 진입합니다.</li><li>새 암호를 입력합니다. 매뉴얼 예시는 123이며, 실제 현장에서는 관리 가능한 별도 암호를 사용하십시오.</li><li>[ENTER]를 눌러 입력값을 점멸시킨 뒤 다시 [ENTER]를 눌러 H94 화면으로 돌아가 등록을 마칩니다.</li></ol>
+<p><b>잠금·해제 및 암호 변경</b></p>
+<ol><li><b>H95</b>에서 등록한 암호를 입력해 파라미터 변경 잠금 기능을 적용합니다.</li><li>잠금 상태에서는 H95에 등록 암호를 입력해 해제하고, 표시가 <b>UL(Unlock)</b>인지 확인합니다. <b>L(Lock)</b>은 변경 잠금 상태입니다.</li><li>암호 변경 시 H94에서 현재 암호를 먼저 입력합니다. 올바른 암호가 아니면 값이 0으로 표시되어 변경되지 않으므로, 기존 암호를 확인한 뒤 새 암호를 입력하고 [ENTER]로 확정합니다.</li></ol>
+<p class="fault-source"><b>주의:</b> 암호는 16진수(0~9, A~F)이며, 등록한 암호를 잊으면 잠금 해제가 어려울 수 있습니다. 암호를 모른다고 H93 초기화를 실행하지 마십시오. H93은 파라미터 초기화 기능으로 설정값이 변경될 수 있습니다. 세부 조작은 제품 세부 형식과 로더 버전에 맞는 제조사 매뉴얼을 우선하십시오.</p>
+<p class="fault-source">공식 근거: LS ELECTRIC iG5A 사용설명서 8.25절 「Parameter Initialize / Lock」, H94/H95 설명.</p>
+</details>
 <details class="terminal-guide">
 <summary>3. 제어 단자별 기능</summary>
 <div class="control-terminal-photo-panel">
