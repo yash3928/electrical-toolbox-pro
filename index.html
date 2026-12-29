@@ -640,25 +640,37 @@
 <p class="fault-source">주의: LCD 조작기·LED 조작기 및 소프트웨어 버전에 따라 메뉴 화면과 키 이름이 다를 수 있습니다. 실제 조작기 표시를 우선 확인하십시오.</p>
 </details>
 <details class="reverse-operation-guide"><summary>2. 원심탈수기 역방향(REV) 운전 및 정회전 복귀</summary>
-<h4>역방향 운전</h4>
+<h4>역방향(REV) 운전</h4>
 <ol>
 <li><b>운전 선택:</b> 수동</li>
 <li><b>컨트롤러:</b> MANU(수동)</li>
-<li><b>차속 인버터:</b> vrFY 모드 표시</li>
-<li><b>A1000 키패드:</b> 정지 상태에서 LO/RE → LOCAL</li>
+<li><b>A1000 키패드:</b> 완전 정지 상태에서 LO/RE → LOCAL</li>
 <li><b>방향 선택:</b> FWD/F2 기능키 → REV</li>
-<li><b>주파수 설정:</b> ▲/▼ 키로 현장 승인 주파수(전달값 약 10Hz) 설정</li>
+<li><b>주파수 설정:</b> ▲/▼ 키로 현장 승인 주파수 설정 (현장 전달값 약 10Hz)</li>
 <li><b>기동:</b> RUN</li>
 </ol>
 <h4>정회전(FOR) 복귀</h4>
 <ol>
-<li><b>정지:</b> STOP → 정지 표시등 점멸 종료까지 대기</li>
+<li><b>정지:</b> STOP → 정지 표시등 점멸이 끝날 때까지 대기</li>
 <li><b>주파수 복귀:</b> ▲/▼ 키로 기존 정상 주파수 설정값 복귀</li>
 <li><b>방향 복귀:</b> FWD/F2 기능키 → FOR</li>
 <li><b>운전 지령 복귀:</b> 정지 상태에서 LO/RE → REMOTE</li>
-<li><b>재기동:</b> 화면의 FOR 표시 및 정상 주파수 확인 후 RUN 지령</li>
+<li><b>재기동:</b> FOR 표시와 정상 주파수를 확인한 후 외부 운전 지령으로 재기동</li>
 </ol>
-<p class="fault-source">※ LO/RE 키가 작동하지 않을 때만 o2-01 설정 상태를 확인합니다. o2-01은 LO/RE 키 기능 설정이며 역회전 방향 설정이 아닙니다. 원래 설정값을 임의로 변경하지 마십시오.</p>
+<div class="fault-source"><b>LO/RE 키가 작동하지 않을 때: PAr 메뉴에서 o2-01 확인·변경</b>
+<ol>
+<li>모터를 완전히 정지시키고 외부 RUN 지령을 해제합니다.</li>
+<li>오퍼레이터에서 [MENU/ESC]를 눌러 메뉴를 이동하고 화면에 <b>PAr</b>가 표시되면 [ENTER]를 누릅니다.</li>
+<li>▲/▼ 키로 <b>o 그룹</b>(영문 소문자 o)을 선택하고 [ENTER]를 누릅니다.</li>
+<li>▲/▼ 키로 <b>o2 그룹</b>을 선택하고 [ENTER]를 누릅니다.</li>
+<li>▲/▼ 키로 <b>o2-01</b>을 선택하고 [ENTER]를 눌러 현재 설정값을 확인합니다.</li>
+<li>현재 값이 <b>0</b>이면 ▲/▼ 키로 <b>1</b>을 선택하고 [ENTER]를 눌러 저장합니다. 이미 1이면 변경하지 않습니다.</li>
+<li>[MENU/ESC]로 운전 표시 화면으로 돌아온 뒤 정지 상태에서 [LO/RE] 키의 LOCAL/REMOTE 전환 여부를 확인합니다.</li>
+</ol>
+<p><b>설정 의미:</b> o2-01 = 0은 LO/RE 키 비활성, 1은 활성입니다. 제조사 기술 매뉴얼의 기본값은 1이며, 현장 장비의 현재값이 0일 때만 1로 변경합니다.</p>
+<p><b>주의:</b> REMOTE 복귀 시 외부 RUN 지령이 살아 있으면 모터가 갑자기 기동할 수 있습니다. 외부 운전 지령 해제와 설비 측 안전 조건을 먼저 확인하십시오. 역회전 허용 여부와 운전 조건은 반드시 탈수기 제작사 승인 기준을 따르십시오.</p>
+<p>근거: <a href="https://www.yaskawa.com/delegate/getAttachment?cmd=documents&amp;documentId=SIEPC71061641&amp;documentName=SIEPC71061641.pdf" target="_blank" rel="noopener">Yaskawa A1000 Technical Manual, o2-01 설명(기술 매뉴얼 380쪽)</a>.</p>
+</div>
 </details>
 <details><summary>3. 운전 지령·주파수 지령 설정</summary><div class="guide-table-wrap"><table class="report-table"><tr><th>파라미터</th><th>설정</th><th>기능</th></tr><tr><td>b1-01</td><td>0</td><td>주파수 지령: 디지털 오퍼레이터</td></tr><tr><td>b1-01</td><td>1</td><td>주파수 지령: 아날로그 입력 단자</td></tr><tr><td>b1-01</td><td>2 / 3 / 4</td><td>통신 / 옵션 카드 / 펄스 입력</td></tr><tr><td>b1-02</td><td>0</td><td>운전 지령: 디지털 오퍼레이터</td></tr><tr><td>b1-02</td><td>1</td><td>운전 지령: 디지털 입력 단자</td></tr><tr><td>b1-02</td><td>2 / 3</td><td>통신 / 옵션 카드</td></tr></table></div><p>키패드 운전은 b1-01=0, b1-02=0을 사용합니다. 단자대 운전은 실제 주파수 지령 입력원에 맞춰 b1-01을 설정하고 b1-02=1을 사용합니다. 단자 기능(S1~)과 2선식/3선식 결선은 실제 배선도 및 H1 설정을 확인하십시오.</p><p class="fault-source">근거: Yaskawa A1000 사용자 제공 한국어 자료 18~20쪽 및 제조사 기술 매뉴얼.</p></details>
 <details><summary>4. 설정 변경 잠금·암호</summary><ul><li><b>A1-01:</b> 파라미터 접근 레벨을 설정합니다.</li><li><b>A1-04 / A1-05:</b> 암호 입력 및 설정에 관련된 항목입니다. A1-05는 숨김 파라미터일 수 있습니다.</li></ul><p>암호를 모르는 상태에서 임의의 숫자를 입력하거나 초기화를 실행하지 마십시오. 현재 잠금 상태와 접근 레벨을 확인하고 해당 소프트웨어 버전의 제조사 기술 매뉴얼 절차를 따르십시오.</p><p class="fault-source">근거: Yaskawa A1000 Technical Manual의 A1 파라미터 설명.</p></details>

@@ -588,7 +588,7 @@ function initEquipmentGuide(){
   const safeManualText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const manualRoot=document.createElement('section');
   manualRoot.className='inv-manual-area';
-  manualRoot.innerHTML=`<details class="inv-manual-shell"><summary>1. 키패드 조작법 • 그룹 코드 이동</summary>
+  manualRoot.innerHTML=`<details class="inv-manual-shell"><summary>키패드 매뉴얼 사진 첨부·삭제</summary>
     <div class="inv-manual-toolbar"><span>사진 매뉴얼</span></div>
     <div class="inv-manual-list" data-manual-list></div>
     <div class="inv-manual-editor">
@@ -598,8 +598,17 @@ function initEquipmentGuide(){
     <div class="inv-manual-footer"><button type="button" class="inv-manual-close" data-manual-close>닫기</button></div>
     </details>`;
   qsa('[data-guide-detail]').forEach(detail=>{
-    const heading=detail.querySelector('h3');
-    if(heading) detail.insertBefore(manualRoot.cloneNode(true),heading.nextSibling);
+    const photoManager=manualRoot.cloneNode(true);
+    // A1000 already has a numbered keypad/group-navigation section. Nest the
+    // photo manager inside that section so it does not create a duplicate item.
+    if(detail.dataset.guideDetail==='yaskawa-a1000'){
+      const keypadSection=detail.querySelector(':scope > details');
+      if(keypadSection) keypadSection.appendChild(photoManager);
+      else { const heading=detail.querySelector('h3'); if(heading) detail.insertBefore(photoManager,heading.nextSibling); }
+    }else{
+      const heading=detail.querySelector('h3');
+      if(heading) detail.insertBefore(photoManager,heading.nextSibling);
+    }
   });
   // EOCR: place the keypad/group photo manual directly below the product image,
   // then shift the existing EOCR section numbers down by one.
