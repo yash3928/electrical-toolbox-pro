@@ -531,7 +531,7 @@ function initEquipmentGuide(){
       const builtInSrc=box.dataset.defaultSrc || (builtInImage ? builtInImage.getAttribute('src') : '');
       if(builtInSrc) box.dataset.defaultSrc=builtInSrc;
       if(src){
-        box.innerHTML='<img alt="인버터 사진" src="'+src+'">';
+        box.innerHTML='<img alt="등록된 인버터 사진" src="'+src+'"><button type="button" class="guide-photo-delete-btn" data-delete-model-photo="'+modelKey+'" aria-label="등록 사진 삭제">사진 삭제</button>';
       }else if(builtInSrc){
         box.innerHTML='<img alt="기본 등록 인버터 사진" loading="eager" src="'+builtInSrc+'">';
       }else{
@@ -558,6 +558,20 @@ function initEquipmentGuide(){
   qsa('[data-guide-model]').forEach(btn=>btn.addEventListener('click',()=>{
     renderModelPhotoDisplay(btn.dataset.guideModel);
   }));
+  document.addEventListener('click',event=>{
+    const deleteButton=event.target.closest('[data-delete-model-photo]');
+    if(!deleteButton) return;
+    const key=deleteButton.dataset.deleteModelPhoto;
+    if(!key) return;
+    if(!confirm('이 모델에 별도로 등록된 사진을 삭제할까요? 기본 제공 사진은 삭제되지 않습니다.')) return;
+    let saved={};
+    try{saved=JSON.parse(localStorage.getItem(modelPhotoKey)||'{}')||{};}catch(e){}
+    delete saved[key];
+    try{localStorage.setItem(modelPhotoKey,JSON.stringify(saved));}
+    catch(e){alert('사진 정보를 삭제하지 못했습니다. 브라우저 저장공간을 확인하십시오.');return;}
+    const activeModel=qs('[data-guide-model].active');
+    renderModelPhotoDisplay(activeModel?activeModel.dataset.guideModel:'ig5a');
+  });
 
   // Model-specific keypad/group photo manual. Photos only; existing IndexedDB records remain compatible.
   const manualDbName='electricalToolboxInverterManuals_v1';

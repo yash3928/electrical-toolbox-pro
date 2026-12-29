@@ -1332,3 +1332,12 @@ h4{margin:8px 0 6px;font-size:14px}
     min-width:100%;
   }
 }
+
+
+/* v10.64.19: removable user-added equipment guide photos and A1000 reverse-operation guide */
+#equipmentGuide .guide-model-photo{position:relative}
+#equipmentGuide .guide-photo-delete-btn{position:absolute;right:6px;bottom:6px;z-index:2;padding:6px 10px;border:1px solid #fecaca;border-radius:8px;background:#fff;color:#b91c1c;font-size:12px;font-weight:700;box-shadow:0 1px 4px rgba(15,23,42,.12);cursor:pointer}
+#equipmentGuide .reverse-operation-guide h4{margin:18px 0 8px;font-size:16px;color:#1e293b}
+#equipmentGuide .reverse-operation-guide ol{padding-left:24px;line-height:1.75}
+#equipmentGuide .reverse-operation-guide li{margin:8px 0}
+#equipmentGuide .guide-warning{margin:12px 0;padding:12px 14px;border:1px solid #f3c6a7;border-left:4px solid #ea580c;border-radius:10px;background:#fff7ed;color:#7c2d12;line-height:1.65}
