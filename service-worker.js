@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.22-a1000-reverse-o201-20261229';
+const CACHE_NAME = 'electrical-toolbox-v10.64.23-a1000-remove-keypad-accordion-20261229';
 const APP_ASSETS = [
   './',
   './index.html',
