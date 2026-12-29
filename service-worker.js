@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.24-a1000-reverse-o201-20261229';
+const CACHE_NAME = 'electrical-toolbox-v10.64.25-a1000-photo-manual-redmark-cleanup-20261229';
 const APP_ASSETS = [
   './',
   './index.html',

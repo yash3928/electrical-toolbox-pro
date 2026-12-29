@@ -602,9 +602,11 @@ function initEquipmentGuide(){
     // A1000 already has a numbered keypad/group-navigation section. Nest the
     // photo manager inside that section so it does not create a duplicate item.
     if(detail.dataset.guideDetail==='yaskawa-a1000'){
+      // Replace the legacy text-only keypad guide with the standard photo-manual manager.
       const keypadSection=detail.querySelector(':scope > details');
-      if(keypadSection) keypadSection.appendChild(photoManager);
-      else { const heading=detail.querySelector('h3'); if(heading) detail.insertBefore(photoManager,heading.nextSibling); }
+      if(keypadSection && /^1\.\s*키패드 조작법/.test(keypadSection.querySelector(':scope > summary')?.textContent.trim()||'')) keypadSection.remove();
+      const heading=detail.querySelector('h3');
+      if(heading) heading.insertAdjacentElement('afterend',photoManager);
     }else{
       const heading=detail.querySelector('h3');
       if(heading) detail.insertBefore(photoManager,heading.nextSibling);
