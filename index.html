@@ -470,7 +470,6 @@
 </div>
 <div class="card guide-detail active" data-guide-detail="ig5a">
 <h3>SV-iG5A</h3>
-
 <details class="terminal-guide">
 <summary>3. 제어 단자별 기능</summary>
 <div class="control-terminal-photo-panel">
@@ -606,7 +605,6 @@
 <p><b>PLC 접점 + 아날로그 지령:</b> drv=1 또는 2 → P1/P2 등 다기능 입력을 실제 FX/RX 운전 방식에 맞게 지정. Frq=2(V1), 5(I2) 등 실제 연결된 입력을 선택합니다. G100의 Frq=4는 내장 볼륨입니다.</p>
 <p><b>PLC 내장 RS-485:</b> drv=3, Frq=6. 국번·통신속도·프로토콜·프레임 설정을 PLC와 일치시킵니다.</p>
 <p><b>필드버스:</b> drv=4, Frq=8은 해당 통신 옵션보드가 장착되고 지원되는 경우에만 선택합니다. 옵션 매뉴얼의 지원 항목을 확인하십시오.</p>
-
 <div class="terminal-note" id="g100-remote-volume-operation"><p><b>Remote 운전·볼륨 조절 (AI, AO 제어선 없는 경우)</b></p><ol><li>인버터를 정지하고 PLC 운전 접점을 OFF로 합니다.</li><li>In.69 = 15로 설정하고, bA.04 = 1로 제2 운전 지령을 FX/RX-1로 지정합니다.</li><li>볼륨을 선택합니다: bA.05 = 4는 인버터 내장 볼륨(V0), bA.05 = 2는 인버터에 직접 연결한 외부 볼륨(V1)입니다.</li><li>P5 제2 지령 전환 입력을 ON으로 한 뒤 PLC 접점으로 운전·정지하고 선택한 볼륨으로 주파수를 조절합니다.</li></ol></div></details><details><summary>5. 주 사용 파라미터</summary>
 <div class="guide-table-wrap"><table class="report-table">
 <tr><th>키패드 표시</th><th>기능</th><th>현장 설정 방법</th></tr>
@@ -615,7 +613,6 @@
 <tr><td>ACC</td><td>가속시간</td><td>설비 부하 및 기동 조건에 맞는 가속시간(초)</td></tr>
 <tr><td>dEC</td><td>감속시간</td><td>설비 부하 및 정지 조건에 맞는 감속시간(초)</td></tr>
 </table></div>
-
 </details>
 <details class="fault-guide terminal-guide"><summary>6. 인버터 고장 신호 및 조치 방법</summary><div class="guide-table-wrap fault-table-wrap"><div class="fault-cards" role="list"><article class="fault-item" role="listitem"><div class="fault-item-head"><div class="fault-field fault-code"><span class="fault-field-label">키패드 고장 표시</span><div class="fault-field-value"><b>Over Current1 / Over Current2</b></div></div><div class="fault-field fault-meaning"><span class="fault-field-label">의미</span><div class="fault-field-value">과전류·암(ARM) 단락</div></div></div><div class="fault-action"><span class="fault-field-label">주요 원인 및 현장 조치</span><div class="fault-action-value"><b>원인:</b> 가감속시간 부족, 과부하, 출력 단락 또는 내부 전력부 이상<br/><b>조치:</b> 트립 당시 전류와 ACC/dEC, 부하 구속, 모터·출력 케이블 절연을 확인합니다. OC2가 반복되면 서비스 점검을 의뢰합니다.</div></div></article><article class="fault-item" role="listitem"><div class="fault-item-head"><div class="fault-field fault-code"><span class="fault-field-label">키패드 고장 표시</span><div class="fault-field-value"><b>Over Voltage</b></div></div><div class="fault-field fault-meaning"><span class="fault-field-label">의미</span><div class="fault-field-value">과전압 트립</div></div></div><div class="fault-action"><span class="fault-field-label">주요 원인 및 현장 조치</span><div class="fault-action-value"><b>원인:</b> 감속 중 회생에너지 또는 입력전압 상승<br/><b>조치:</b> 감속시간, 제동저항 적용 여부·배선·저항값, 입력전압을 확인합니다.</div></div></article><article class="fault-item" role="listitem"><div class="fault-item-head"><div class="fault-field fault-code"><span class="fault-field-label">키패드 고장 표시</span><div class="fault-field-value"><b>Low Voltage / Low Voltage 2</b></div></div><div class="fault-field fault-meaning"><span class="fault-field-label">의미</span><div class="fault-field-value">저전압 트립</div></div></div><div class="fault-action"><span class="fault-field-label">주요 원인 및 현장 조치</span><div class="fault-action-value"><b>원인:</b> 전원전압 저하·순간정전·입력측 접촉 불량<br/><b>조치:</b> R/S/T 입력전압과 순간강하, 입력측 접촉기·차단기·배선 상태를 확인합니다.</div></div></article><article class="fault-item" role="listitem"><div class="fault-item-head"><div class="fault-field fault-code"><span class="fault-field-label">키패드 고장 표시</span><div class="fault-field-value">External Trip</div></div><div class="fault-field fault-meaning"><span class="fault-field-label">의미</span><div class="fault-field-value">외부 고장 트립</div></div></div><div class="fault-action"><span class="fault-field-label">주요 원인 및 현장 조치</span><div class="fault-action-value"><b>원인:</b> 외부 인터록 또는 외부 고장 접점 입력<br/><b>조치:</b> 외부 접점, PLC 출력, 인터록·비상정지 회로를 확인합니다.</div></div></article><article class="fault-item" role="listitem"><div class="fault-item-head"><div class="fault-field fault-code"><span class="fault-field-label">키패드 고장 표시</span><div class="fault-field-value"><b>Ground Trip</b></div></div><div class="fault-field fault-meaning"><span class="fault-field-label">의미</span><div class="fault-field-value">지락 트립</div></div></div><div class="fault-action"><span class="fault-field-label">주요 원인 및 현장 조치</span><div class="fault-action-value"><b>원인:</b> 출력 케이블 지락 또는 모터 절연 저하<br/><b>조치:</b> 제품 용량·전압형식에 따라 지락검출 지원 여부가 다릅니다. 출력 배선과 모터 절연을 확인하고, 미지원 형식은 OCT/OVT 등 다른 트립으로 나타날 수 있습니다.</div></div></article><article class="fault-item" role="listitem"><div class="fault-item-head"><div class="fault-field fault-code"><span class="fault-field-label">키패드 고장 표시</span><div class="fault-field-value"><b>Out Phase Open / In Phase Open</b></div></div><div class="fault-field fault-meaning"><span class="fault-field-label">의미</span><div class="fault-field-value">입·출력 결상</div></div></div><div class="fault-action"><span class="fault-field-label">주요 원인 및 현장 조치</span><div class="fault-action-value"><b>원인:</b> 입력 전원 결상 또는 출력 케이블·접촉기 불량<br/><b>조치:</b> 입력 R/S/T와 출력 U/V/W를 구분해 상전압, 단자 체결, 접촉기 접점을 확인합니다.</div></div></article><article class="fault-item" role="listitem"><div class="fault-item-head"><div class="fault-field fault-code"><span class="fault-field-label">키패드 고장 표시</span><div class="fault-field-value"><b>Inverter OLT / E-Thermal / Over Load</b></div></div><div class="fault-field fault-meaning"><span class="fault-field-label">의미</span><div class="fault-field-value">인버터·모터 과부하</div></div></div><div class="fault-action"><span class="fault-field-label">주요 원인 및 현장 조치</span><div class="fault-action-value"><b>원인:</b> 부하 과다, 저속 장시간 운전, 냉각 부족<br/><b>조치:</b> 실제 출력전류, 모터 명판, 기계 부하, 냉각 및 전자써멀 설정을 확인합니다.</div></div></article><article class="fault-item" role="listitem"><div class="fault-item-head"><div class="fault-field fault-code"><span class="fault-field-label">키패드 고장 표시</span><div class="fault-field-value"><b>Fan Trip / Over Heat / NTC Open</b></div></div><div class="fault-field fault-meaning"><span class="fault-field-label">의미</span><div class="fault-field-value">팬·과열·온도센서 이상</div></div></div><div class="fault-action"><span class="fault-field-label">주요 원인 및 현장 조치</span><div class="fault-action-value"><b>원인:</b> 팬 고장·통풍 막힘·센서 이상<br/><b>조치:</b> 팬 회전, 방열판·통풍구, 주변온도와 센서 배선을 점검합니다.</div></div></article><article class="fault-item" role="listitem"><div class="fault-item-head"><div class="fault-field fault-code"><span class="fault-field-label">키패드 고장 표시</span><div class="fault-field-value"><b>No Motor Trip / Pre-PID Fail / ParaWrite Trip</b></div></div><div class="fault-field fault-meaning"><span class="fault-field-label">의미</span><div class="fault-field-value">모터 없음·Pre-PID·파라미터 오류</div></div></div><div class="fault-action"><span class="fault-field-label">주요 원인 및 현장 조치</span><div class="fault-action-value"><b>원인:</b> 모터 연결/전류 부족, PID 사전동작 조건 미충족, 파라미터 쓰기 오류<br/><b>조치:</b> 모터 출력회로, PID 목표값·피드백·기동조건, 파라미터 쓰기 상태를 확인합니다.</div></div></article><article class="fault-item" role="listitem"><div class="fault-item-head"><div class="fault-field fault-code"><span class="fault-field-label">키패드 고장 표시</span><div class="fault-field-value"><b>BX / Base Block</b></div></div><div class="fault-field fault-meaning"><span class="fault-field-label">의미</span><div class="fault-field-value">출력 차단 명령(고장과 구분)</div></div></div><div class="fault-action"><span class="fault-field-label">주요 원인 및 현장 조치</span><div class="fault-action-value"><b>의미:</b> 베이스블록 입력으로 인버터 출력을 차단하는 기능이며 일반 고장 트립과 구분합니다.<br/><b>조치:</b> 다기능 입력 지정과 PLC·인터록 상태를 확인합니다.</div></div></article></div></div><p class="fault-source">공식 근거: G100 Troubleshooting Rev.1.0 및 G100 사용설명서 제9장 문제 해결하기 · 모델 세부 형명과 최신 매뉴얼을 우선 적용하십시오.</p></details><details class="manufacturer-resources"><summary>7. 제조사 공식 자료</summary><p>LS ELECTRIC 공식 자료실 및 제품별 문서 페이지입니다. 해당 모델의 사용설명서·카탈로그 개정본을 확인한 후 적용하십시오.</p><ul><li><a href="https://sol.ls-electric.com/kr/ko/newSearch?searchInput=G100" rel="noopener" target="_blank">G100 국문 사용설명서 및 고장진단 자료</a></li><li><a href="https://sol.ls-electric.com/uploads/document/17531425436680/G100%20Series_Catalog_KR_202506.pdf" rel="noopener" target="_blank">G100 공식 카탈로그 (단자·기능표)</a></li><li><a href="https://www.ls-electric.com/ko/download/" rel="noopener" target="_blank">LS ELECTRIC 다운로드 자료실</a></li></ul></details></div>
 </div>
@@ -626,12 +623,12 @@
 <div class="card guide-model-photo-display">
 <h3>YASKAWA A1000 사진</h3>
 <div class="guide-model-photo-grid guide-model-photo-grid-two">
-<div class="guide-model-photo-item"><span>인버터 본체</span><div class="guide-model-photo"><span>등록된 사진 없음</span></div></div>
-<div class="guide-model-photo-item"><span>디지털 오퍼레이터</span><div class="guide-model-photo"><span>등록된 사진 없음</span></div></div>
+<div class="guide-model-photo-item"><span>인버터 본체</span><div class="guide-model-photo" data-model-photo="yaskawa-a1000-body"><img alt="YASKAWA A1000 인버터 본체" loading="lazy" src="assets/equipment/yaskawa-a1000-body.jpeg"/></div></div>
+<div class="guide-model-photo-item"><span>디지털 오퍼레이터</span><div class="guide-model-photo" data-model-photo="yaskawa-a1000-keypad"><img alt="YASKAWA A1000 키패드" loading="lazy" src="assets/equipment/yaskawa-a1000-keypad.jpeg"/></div></div>
 </div></div>
 <div class="card guide-detail active" data-guide-detail="yaskawa-a1000">
 <h3>YASKAWA AC Drive A1000</h3>
-<p class="terminal-note">기준 자료: 사용자가 제공한 A1000 한국어 자료의 파라미터 일람표(18~20쪽), 조작 방법 및 LED 오퍼레이터 운전 예(24~25쪽). 조작부는 LED 오퍼레이터 기준입니다. 세부 형식·전압·용량·제어모드 및 소프트웨어에 따라 단자 기능과 설정 범위가 달라질 수 있습니다.</p>
+
 <details><summary>1. 키패드(디지털 오퍼레이터) 조작</summary>
 <ul>
 <li><b>LO/RE:</b> 로컬(LOCAL)과 리모트(REMOTE) 운전 지령 경로를 전환합니다.</li>
@@ -676,12 +673,12 @@
 <ul><li><b>A1-01:</b> 파라미터 접근 레벨을 선택합니다.</li><li><b>A1-04 / A1-05:</b> 암호 입력 및 암호 설정에 사용합니다. A1-05는 숨김 파라미터이며 제조사 기술 매뉴얼의 표시 절차를 확인해야 합니다.</li></ul>
 <p>암호를 모르는 상태에서 임의의 숫자를 입력하거나 파라미터 초기화를 실행하지 마십시오. 현재 암호 및 잠금 상태를 확인한 뒤 모델별 기술 매뉴얼 절차로 해제합니다.</p>
 <p class="fault-source">근거: Yaskawa A1000 Technical Manual, A1-01 및 A1-04/A1-05 설명.</p></details>
-<details class="fault-guide terminal-guide"><summary>6. 고장·경고 발생 시 기본 조치</summary>
+<details class="fault-guide terminal-guide"><summary>6. 인버터 고장 신호 및 조치 방법</summary>
 <ol><li>디지털 오퍼레이터의 표시 코드와 발생 시점의 주파수·전류·운전 상태를 기록합니다.</li><li>경고인지 고장(Fault)인지 구분하고, 고장 이력 모니터를 확인합니다.</li><li>전원·모터·출력 배선·부하 구속·냉각·외부 인터록을 점검합니다.</li><li>원인을 제거한 뒤 RESET을 실행하고, 재기동 전 외부 RUN 신호가 남아 있는지 확인합니다.</li></ol>
 <p>현재 등록된 한국어 자료는 전체 고장 코드 표를 포함하지 않으므로 코드별 의미를 추정해 넣지 않았습니다. 상세 고장 코드표는 A1000 Technical Manual 및 해당 형식의 매뉴얼을 기준으로 추가해야 합니다.</p>
 </details>
 <details class="manufacturer-resources"><summary>7. 제조사 공식 자료</summary>
-<ul><li><a href="https://www.yaskawa.co.kr/" target="_blank" rel="noopener">한국야스카와전기 공식 홈페이지</a></li><li><a href="https://www.yaskawa.com/delegate/getAttachment?cmd=documents&amp;documentId=TM.A1000.01&amp;documentName=TM.A1000.01.pdf" target="_blank" rel="noopener">Yaskawa A1000 Quick Start Guide (공식 PDF)</a></li><li><a href="https://www.yaskawa.co.kr/post_file_download.cm?c=YTo1OntzOjEwOiJib2FyZF9jb2RlIjtzOjIyOiJiMjAyNDExMjdlNWEyODFhNmM2NWUxIjtzOjk6InBvc3RfY29kZSI7czoyMjoicDIwMjUwOTA4YWE1Yzk1MWMwODY4NyI7czo5OiJmaWxlX2NvZGUiO3M6MjI6InAyMDI1MDkwOGI3OWI3OWIyMzZjZDIiO3M6MTk6ImZpbGVfZG93bmxvYWRfdG9rZW4iO3M6MTM6IjY5OGFiYzY0YTk2YTQiO3M6MTE6Im1lbWJlcl9jb2RlIjtOO30%3D" target="_blank" rel="noopener">한국야스카와 A1000 기술 매뉴얼</a></li></ul>
+<ul><li><a href="https://www.yaskawa.co.kr/" rel="noopener" target="_blank">한국야스카와전기 공식 홈페이지</a></li><li><a href="https://www.yaskawa.com/delegate/getAttachment?cmd=documents&amp;documentId=TM.A1000.01&amp;documentName=TM.A1000.01.pdf" rel="noopener" target="_blank">Yaskawa A1000 Quick Start Guide (공식 PDF)</a></li><li><a href="https://www.yaskawa.co.kr/post_file_download.cm?c=YTo1OntzOjEwOiJib2FyZF9jb2RlIjtzOjIyOiJiMjAyNDExMjdlNWEyODFhNmM2NWUxIjtzOjk6InBvc3RfY29kZSI7czoyMjoicDIwMjUwOTA4YWE1Yzk1MWMwODY4NyI7czo5OiJmaWxlX2NvZGUiO3M6MjI6InAyMDI1MDkwOGI3OWI3OWIyMzZjZDIiO3M6MTk6ImZpbGVfZG93bmxvYWRfdG9rZW4iO3M6MTM6IjY5OGFiYzY0YTk2YTQiO3M6MTE6Im1lbWJlcl9jb2RlIjtOO30%3D" rel="noopener" target="_blank">한국야스카와 A1000 기술 매뉴얼</a></li></ul>
 <p>제공 자료 24~25쪽의 LED 오퍼레이터 조작 예와 18~20쪽 파라미터 일람표를 기본으로 하고, 세부 기능은 제조사 기술 매뉴얼을 함께 확인하십시오.</p></details>
 </div>
 </div>
@@ -692,12 +689,12 @@
 <div class="card guide-model-photo-display">
 <h3>VLT AutomationDrive FC 360 사진</h3>
 <div class="guide-model-photo-grid guide-model-photo-grid-two">
-<div class="guide-model-photo-item"><span>인버터 본체</span><div class="guide-model-photo" data-model-photo="ig5a-body"><span>등록된 사진 없음</span></div></div>
-<div class="guide-model-photo-item"><span>키패드</span><div class="guide-model-photo" data-model-photo="ig5a-keypad"><span>등록된 사진 없음</span></div></div>
+<div class="guide-model-photo-item"><span>인버터 본체</span><div class="guide-model-photo" data-model-photo="danfoss-fc360-body"><img alt="Danfoss VLT FC 360 인버터 본체" loading="lazy" src="assets/equipment/danfoss-fc360-body.jpeg"/></div></div>
+<div class="guide-model-photo-item"><span>키패드</span><div class="guide-model-photo" data-model-photo="danfoss-fc360-keypad"><img alt="Danfoss VLT FC 360 키패드" loading="lazy" src="assets/equipment/danfoss-fc360-keypad.jpeg"/></div></div>
 </div></div>
 <div class="card guide-detail active" data-guide-detail="danfoss-fc360">
 <h3>Danfoss VLT® AutomationDrive FC 360</h3>
-<p class="terminal-note">기준 문서: 사용자가 제공한 한국어판 「VLT AutomationDrive FC 360 요약 지침서」 MG06A539, 개정 06/2014. 아래 항목은 FC 360 전용입니다. 펌웨어·옵션·용량에 따라 차이가 있을 수 있으므로 실제 장비 명판과 상세 프로그래밍 지침서를 함께 확인하십시오.</p>
+
 <details><summary>1. 키패드(LCP) 조작 및 운전 모드</summary>
 <ul><li><b>Hand On:</b> 현장 키패드 운전 명령. ▲/▼ 키로 속도 지령을 조정합니다.</li><li><b>Off/Reset:</b> 정지 명령 및 트립 리셋에 사용합니다. 원인 제거 전 반복 리셋하지 않습니다.</li><li><b>Auto On:</b> 제어 단자 또는 직렬 통신을 통한 자동 운전 모드입니다.</li><li><b>OK:</b> 메뉴·파라미터 진입 및 선택값 확인에 사용합니다.</li><li><b>방향키:</b> 메뉴 이동 및 설정값 변경에 사용합니다.</li></ul>
 <p><b>현장 운전:</b> 운전 허가·인터록·기계 안전을 확인한 뒤 Hand On을 사용합니다. 자동 운전 복귀 시에는 Auto On으로 전환하고 외부 운전 지령이 살아 있는지 확인하십시오.</p>
@@ -714,11 +711,11 @@
 <ol><li>모터와 인버터의 정격 및 배선 상태를 확인하고, 외부 기동 지령이 들어오지 않도록 안전 조치합니다.</li><li>초기 파라미터 설정을 사용하는 경우 단자 12와 27의 운전 허가 조건을 확인합니다. 외부 인터록을 임의로 우회하지 않습니다.</li><li>주 메뉴에서 파라미터 그룹 1-** 부하/모터로 이동합니다.</li><li>모터 명판 데이터에 따라 그룹 1-2* 모터 데이터를 입력합니다.</li><li>1-42 모터 케이블 길이를 설정합니다.</li><li>1-29 자동 모터 최적화(AMA)에서 완전 AMA 사용을 선택하고 실행합니다.</li><li>완료 표시 또는 경고·알람 발생 여부를 확인합니다.</li></ol>
 <p>FC 360의 AMA는 모터를 회전시키지 않는 절차로 안내되어 있으나, 작업 전 현장 안전 절차와 해당 장비의 상세 매뉴얼을 우선 확인하십시오.</p>
 <p class="fault-source">근거: MG06A539 14쪽.</p></details>
-<details class="fault-guide terminal-guide"><summary>5. 경고·알람 및 고장 진단</summary>
+<details><summary>5. 파라미터 변경 및 저장 방법</summary><ol><li>인버터를 정지하고 외부 운전 지령이 들어오지 않는지 확인합니다.</li><li>［Menu］를 눌러 Main Menu로 이동한 뒤 방향키와 ［OK］로 변경할 파라미터를 선택합니다.</li><li>［OK］를 눌러 설정값을 편집하고 방향키로 값을 변경합니다. 숫자 입력 화면에서는 오른쪽 키로 자릿수를 이동합니다.</li><li>［OK］를 눌러 변경값을 저장하고 ［Back］으로 이전 화면으로 돌아갑니다.</li><li>운전 지령·인터록·모터 조건을 재확인한 뒤 시험 운전합니다.</li></ol><p class="fault-source">조작 기준: Danfoss FC 360 한국어 요약 지침서 MG06A539, LCP 메뉴 및 파라미터 설정 절차.</p></details><details class="fault-guide terminal-guide"><summary>6. 인버터 고장 신호 및 조치 방법</summary>
 <div class="guide-table-wrap"><table class="report-table"><tr><th>확인 항목</th><th>현장 조치</th></tr><tr><td>경고(Warning)</td><td>운전은 유지될 수 있으나 표시된 상태·운전값을 확인하고 원인을 제거합니다.</td></tr><tr><td>알람(Alarm)</td><td>일반적으로 인버터가 트립 또는 정지 상태가 될 수 있습니다. 알람 번호와 발생 시점의 운전 상태를 기록합니다.</td></tr><tr><td>리셋</td><td>원인 제거 후 Off/Reset 또는 승인된 외부 리셋 신호로 복귀합니다.</td></tr><tr><td>반복 트립</td><td>전원·모터·부하·냉각·배선·파라미터를 점검하고 반복 리셋으로 운전을 강행하지 않습니다.</td></tr></table></div>
 <p>정확한 경고·알람 번호별 의미와 조치 방법은 FC 360 매뉴얼 41~44쪽의 코드 목록을 기준으로 추가 세분화할 수 있습니다. 현재 등록은 코드 임의 추정을 피하고 진단 절차 중심으로 구성했습니다.</p></details>
-<details class="manufacturer-resources"><summary>6. 제조사 공식 자료 및 기준</summary>
-<ul><li><a href="https://www.danfoss.com/" target="_blank" rel="noopener">Danfoss 공식 홈페이지</a></li><li><a href="https://www.danfoss.com/en/service-and-support/downloads/" target="_blank" rel="noopener">Danfoss 공식 다운로드 자료실</a></li></ul>
+<details class="manufacturer-resources"><summary>7. 제조사 공식 자료 및 기준</summary>
+<ul><li><a href="https://www.danfoss.com/" rel="noopener" target="_blank">Danfoss 공식 홈페이지</a></li><li><a href="https://www.danfoss.com/en/service-and-support/downloads/" rel="noopener" target="_blank">Danfoss 공식 다운로드 자료실</a></li></ul>
 <p>적용 기준 문서: VLT AutomationDrive FC 360 요약 지침서 MG06A539. 사용자가 제공한 한국어판 자료를 기준으로 구성.</p></details>
 </div>
 </div>
