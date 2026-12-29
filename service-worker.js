@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.15-photo-store';
+const CACHE_NAME = 'electrical-toolbox-v10.64.17-yaskawa-a1000';
 const APP_ASSETS = [
   './',
   './index.html',
