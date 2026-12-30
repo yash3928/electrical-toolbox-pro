@@ -1858,6 +1858,22 @@ function savingRecordSnapshot(){
 function formatSavedSavingReport(html){
   const template=document.createElement('template'); template.innerHTML=html||'';
   template.content.querySelector('.saving-report-summary')?.remove();
+  // 보관함의 내용보기에서는 설비명·문서 아이콘이 들어 있던 상단 소개 영역을
+  // 통째로 제외하고 '전력절감 검토 결과' 제목부터 표시합니다.
+  const resultHeading=[...template.content.querySelectorAll('h1,h2,h3,h4')]
+    .find(el=>el.textContent.trim()==='전력절감 검토 결과');
+  if(resultHeading){
+    let anchor=resultHeading;
+    while(anchor && anchor.parentNode && anchor.parentNode!==template.content){
+      let previous=anchor.previousSibling;
+      while(previous){const remove=previous;previous=previous.previousSibling;remove.remove();}
+      anchor=anchor.parentNode;
+    }
+    if(anchor && anchor.parentNode===template.content){
+      let previous=anchor.previousSibling;
+      while(previous){const remove=previous;previous=previous.previousSibling;remove.remove();}
+    }
+  }
   const effectHeading=[...template.content.querySelectorAll('h4')].find(el=>el.textContent.trim().startsWith('2. 절감효과'));
   const effectWrap=effectHeading?.nextElementSibling;
   const effectTable=effectWrap?.querySelector('table');
@@ -1882,8 +1898,9 @@ function renderSavingArchive(){
   if(!items.length){host.innerHTML='<p class="small saving-archive-empty">저장된 검토자료가 없습니다. 검토 결과 화면에서 검토자료 저장을 눌러 주세요.</p>'; return;}
   host.innerHTML=items.map(item=>{
     const editable=Array.isArray(item.equipmentItems)&&item.equipmentItems.length>0;
-    const preview=`<details class="saving-record-preview"><summary aria-label="저장된 검토자료 내용 보기" title="내용 보기"><span class="saving-record-view-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg></span></summary><div class="saving-record-preview-body">${formatSavedSavingReport(item.html||'<p>저장된 결과 내용이 없습니다.</p>')}</div></details>`;
-    return `<article class="saving-archive-item" data-saving-record="${esc(item.id)}"><div class="saving-archive-main"><div class="saving-archive-info"><b>${esc(item.equipmentNames?.length?item.equipmentNames.join(', '):item.title||'전력절감 검토자료')}</b></div>${preview}</div><div class="saving-archive-actions"><button type="button" class="primary" onclick="editSavingRecord('${item.id}')" ${editable?'':'disabled title="이전 PDF 보관자료는 입력조건이 없어 수정할 수 없습니다."'}>수정</button><button type="button" class="secondary" onclick="deleteSavingArchive('${item.id}')">삭제</button></div></article>`;
+    // 보관함에서는 설비명·저장일시·문서 아이콘 영역을 생략하고 검토 결과 본문만 바로 표시합니다.
+    const reportContent=`<div class="saving-record-preview-body saving-record-preview-body-direct">${formatSavedSavingReport(item.html||'<p>저장된 결과 내용이 없습니다.</p>')}</div>`;
+    return `<article class="saving-archive-item saving-archive-item-direct" data-saving-record="${esc(item.id)}">${reportContent}<div class="saving-archive-actions"><button type="button" class="primary" onclick="editSavingRecord('${item.id}')" ${editable?'':'disabled title="이전 PDF 보관자료는 입력조건이 없어 수정할 수 없습니다."'}>수정</button><button type="button" class="secondary" onclick="deleteSavingArchive('${item.id}')">삭제</button></div></article>`;
   }).join('');
 }
 function saveCurrentSavingArchive(){
