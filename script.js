@@ -316,8 +316,12 @@ function initFirebaseCatalog(){
 function loadLocalCatalog(){
   try{const raw=localStorage.getItem(CATALOG_STORAGE_KEY);catalogItems=raw?JSON.parse(raw):[];if(!Array.isArray(catalogItems))catalogItems=[];
     if(!localStorage.getItem(CATALOG_SEEDED_KEY)){catalogItems=catalogItems.filter(v=>!/^base-\d+$/.test(String(v.id||'')));CATALOG_SEED.forEach((x,i)=>{const id='base-'+(i+1);if(!catalogItems.some(v=>v.id===id))catalogItems.push({id,category:x[0],name:x[1],photo:'',memo:x[3],spec:''});});localStorage.setItem(CATALOG_SEEDED_KEY,'1');}
-    const legacy={'공구·측정기기':'측정·시험기기','동력·구동기기':'제어기기'};catalogItems.forEach(x=>{if(legacy[x.category])x.category=legacy[x.category];if(!CATALOG_CATEGORY_ORDER.includes(x.category))x.category='기타';if(!x.spec&&x.memo)x.spec=x.memo;delete x.memo;});
-  }catch(e){catalogItems=[];}
+    // Keep every saved category, including user-created categories. The previous
+    // CATALOG_CATEGORY_ORDER reference was undefined and could throw here,
+    // causing the catch block to replace the in-memory list with an empty array.
+    const legacy={'공구·측정기기':'측정·시험기기','동력·구동기기':'제어기기'};
+    catalogItems.forEach(x=>{if(legacy[x.category])x.category=legacy[x.category];if(!x.category)x.category='기타';if(!x.spec&&x.memo)x.spec=x.memo;delete x.memo;});
+  }catch(e){console.error('Local catalog read failed; stored data was left untouched.',e);catalogItems=[];return;}
   try{const saved=JSON.parse(localStorage.getItem(CATALOG_CATEGORY_STORAGE_KEY)||'null');catalogCategories=Array.isArray(saved)&&saved.length?[...new Set(saved.map(x=>String(x).trim()).filter(Boolean))]:[...CATALOG_DEFAULT_CATEGORIES];}catch(e){catalogCategories=[...CATALOG_DEFAULT_CATEGORIES];}
   catalogItems.forEach(x=>{if(x.category&&!catalogCategories.includes(x.category))catalogCategories.push(x.category);});
   saveCatalogData();saveCatalogCategories();
@@ -374,51 +378,189 @@ async function startCatalogCloud(){
   if(catalogCloudStarted) return false;
   catalogCloudStarted=true;
   catalogCloudStartPromise=(async()=>{
-  if(!initFirebaseCatalog())return false;
-  catalogStatus('클라우드 자료 확인 중...');
-  try{
-    const itemsRef=catalogDb.collection('catalogItems');const existing=await itemsRef.limit(1).get();
-    const migrationRef=catalogDb.collection('catalogSettings').doc('migration');const migration=await migrationRef.get();
-    if(!migration.exists){
-      if(existing.empty){const batch=catalogDb.batch();for(const item of catalogItems){let photo=item.photo||'';if(photo.startsWith('data:image/'))photo=await compressCatalogDataUrl(photo);batch.set(itemsRef.doc(String(item.id)),{...item,photo});}batch.set(migrationRef,{completed:true,completedAt:firebase.firestore.FieldValue.serverTimestamp(),source:'localStorage',photoStorage:'firestore-compressed'});await batch.commit();}
-      else await migrationRef.set({completed:true,skipped:true,completedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    }
-    // Repair photos that were left only on the original browser when Storage upload failed in v10.31/v10.32.
-    // Preserve cloud text fields; copy only a locally available compressed photo when cloud photo is missing/legacy URL.
-    for(const localItem of catalogItems){
-      if(localItem.photo&&localItem.photo.startsWith('data:image/')){
-        const docRef=itemsRef.doc(String(localItem.id));const remote=await docRef.get();
-        const remotePhoto=remote.exists?(remote.data().photo||''):'';
-        if(!remotePhoto||!remotePhoto.startsWith('data:image/')){
-          const photo=await compressCatalogDataUrl(localItem.photo);
-          await docRef.set({photo},{merge:true});
+    if(!initFirebaseCatalog())return false;
+    catalogStatus('클라우드 자료 확인 중...');
+    try{
+      const itemsRef=catalogDb.collection('catalogItems');
+      // Check only whether the collection has any records; the realtime listener
+      // below will load the actual list once and provide the live data snapshot.
+      const existing=await itemsRef.limit(1).get();
+      const migrationRef=catalogDb.collection('catalogSettings').doc('migration');
+      const migration=await migrationRef.get();
+      if(!migration.exists){
+        if(existing.empty){
+          const localItems=[...catalogItems];
+          for(let offset=0;offset<localItems.length;offset+=450){
+            const batch=catalogDb.batch();
+            for(const item of localItems.slice(offset,offset+450)){
+              let photo=item.photo||'';
+              if(photo.startsWith('data:image/'))photo=await compressCatalogDataUrl(photo);
+              batch.set(itemsRef.doc(String(item.id)),{...item,photo});
+            }
+            await batch.commit();
+          }
+          await migrationRef.set({completed:true,completedAt:firebase.firestore.FieldValue.serverTimestamp(),source:'localStorage',photoStorage:'firestore-compressed'});
+        }else{
+          await migrationRef.set({completed:true,skipped:true,completedAt:firebase.firestore.FieldValue.serverTimestamp()});
         }
       }
+      // One-time local-photo recovery. Read photo-bearing documents concurrently in
+      // small groups instead of serially; write only missing photos and preserve text.
+      const photoRepairKey='electricalToolboxCatalogPhotoRepair_v2';
+      if(!localStorage.getItem(photoRepairKey)){
+        const photoItems=catalogItems.filter(item=>item.photo&&item.photo.startsWith('data:image/'));
+        const missingPhotos=[];
+        for(let offset=0;offset<photoItems.length;offset+=20){
+          const chunk=photoItems.slice(offset,offset+20);
+          const docs=await Promise.all(chunk.map(item=>itemsRef.doc(String(item.id)).get()));
+          docs.forEach((doc,index)=>{const remotePhoto=doc.exists?(doc.data().photo||''):'';if(!remotePhoto.startsWith('data:image/'))missingPhotos.push(chunk[index]);});
+        }
+        for(let offset=0;offset<missingPhotos.length;offset+=20){
+          const batch=catalogDb.batch();
+          const chunk=missingPhotos.slice(offset,offset+20);
+          for(const item of chunk){const photo=await compressCatalogDataUrl(item.photo);batch.set(itemsRef.doc(String(item.id)),{photo},{merge:true});}
+          await batch.commit();
+        }
+        localStorage.setItem(photoRepairKey,'1');
+      }
+      const settingsRef=catalogDb.collection('catalogSettings').doc('main');
+      const settings=await settingsRef.get();
+      if(!settings.exists)await settingsRef.set({categories:catalogCategories});
+      else{
+        const cloudCategories=settings.data().categories;
+        if(Array.isArray(cloudCategories)&&cloudCategories.length){
+          catalogCategories=[...new Set(cloudCategories.map(x=>String(x).trim()).filter(Boolean))];
+          // The live item listener below adds categories omitted by older settings.
+          saveCatalogCategories();refreshCatalogCategoryControls();
+        }
+      }
+      catalogCloudReady=true;
+      catalogUnsubscribe=itemsRef.onSnapshot(snapshot=>{
+        catalogItems=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+        catalogItems.forEach(item=>{if(item.category&&!catalogCategories.includes(item.category))catalogCategories.push(item.category);});
+        saveCatalogData();saveCatalogCategories();refreshCatalogCategoryControls();renderCatalog();renderCatalogCategoryManager();
+        catalogStatus('클라우드 동기화 연결됨 · 다른 기기와 실시간 공유 중');
+      },err=>{console.error(err);catalogStatus('자료 동기화 오류: '+err.message,true);});
+      catalogDb.collection('catalogSettings').doc('main').onSnapshot(doc=>{
+        const cats=doc.exists?doc.data().categories:null;
+        if(Array.isArray(cats)&&cats.length){
+          catalogCategories=[...new Set(cats.map(x=>String(x).trim()).filter(Boolean))];
+          catalogItems.forEach(item=>{if(item.category&&!catalogCategories.includes(item.category))catalogCategories.push(item.category);});
+          saveCatalogCategories();refreshCatalogCategoryControls();renderCatalog();renderCatalogCategoryManager();
+        }
+      },err=>console.error(err));
+      renderCatalogCategoryManager();
+      return true;
+    }catch(e){
+      console.error(e);catalogStatus('클라우드 연결 실패: '+e.message+' (Firestore 규칙을 확인해 주세요.)',true);return false;
     }
-    const settings=await catalogDb.collection('catalogSettings').doc('main').get();
-    if(!settings.exists){await catalogDb.collection('catalogSettings').doc('main').set({categories:catalogCategories});}
-    catalogCloudReady=true;
-    catalogUnsubscribe=itemsRef.onSnapshot(snapshot=>{catalogItems=snapshot.docs.map(d=>({id:d.id,...d.data()}));saveCatalogData();renderCatalog();catalogStatus('클라우드 동기화 연결됨 · 다른 기기와 실시간 공유 중');},err=>{console.error(err);catalogStatus('자료 동기화 오류: '+err.message,true);});
-    catalogDb.collection('catalogSettings').doc('main').onSnapshot(doc=>{const cats=doc.exists?doc.data().categories:null;if(Array.isArray(cats)&&cats.length){catalogCategories=[...new Set(cats.map(String))];saveCatalogCategories();refreshCatalogCategoryControls();renderCatalog();}},err=>console.error(err));
-  }catch(e){console.error(e);catalogStatus('클라우드 연결 실패: '+e.message+' (Firestore 규칙을 확인해 주세요.)',true);return false;}
-  return catalogCloudReady;
   })();
   try{return await catalogCloudStartPromise;}finally{catalogCloudStartPromise=null;if(!catalogCloudReady)catalogCloudStarted=false;}
 }
-function resetCatalogForm(){catalogEditId=null;catalogPendingPhoto='';$('catalogFormTitle').textContent='새 자재 등록';$('catalogName').value='';$('catalogCategory').value=catalogCategories[0]||'기타';$('catalogSpec').value='';$('catalogPhoto').value='';$('catalogForm').classList.add('hidden');$('catalogAddToggle').textContent='+ 자재 등록';}
-function initCatalog(){if(!$('catalogGrid'))return;loadLocalCatalog();loadCatalogCategories();refreshCatalogCategoryControls();renderCatalog();
-  // Defer Firestore work until the user actually opens the catalog. Local data is shown immediately.
-  qsa('[data-tab=\"materialCatalog\"]').forEach(tab=>tab.addEventListener('click',()=>{if(!catalogCloudStarted&&!catalogCloudReady)startCatalogCloud();}));
-  $('catalogAddToggle').addEventListener('click',()=>{const open=$('catalogForm').classList.contains('hidden');if(open){resetCatalogForm();$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';}else resetCatalogForm();});$('catalogCancel').addEventListener('click',resetCatalogForm);$('catalogSearch').addEventListener('input',renderCatalog);$('catalogFilter').addEventListener('change',renderCatalog);
-  $('catalogCategoryAdd').addEventListener('click',async()=>{const input=$('catalogNewCategory'),name=input.value.trim();if(!name){alert('추가할 분류명을 입력해 주세요.');input.focus();return;}if(catalogCategories.includes(name)){alert('이미 등록된 분류입니다.');return;}catalogCategories.push(name);saveCatalogCategories();refreshCatalogCategoryControls();$('catalogCategory').value=name;input.value='';renderCatalog();try{await persistCatalogCategories();}catch(e){catalogStatus('분류 클라우드 저장 실패: '+e.message,true);alert('분류 저장에 실패했습니다. Firebase 규칙을 확인해 주세요.');}});
-  $('catalogPhoto').addEventListener('change',async()=>{const f=$('catalogPhoto').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){alert('이미지 파일을 선택해 주세요.');return;}try{catalogPendingPhoto=await compressCatalogFile(f);catalogStatus('사진 압축 완료 · Firestore에 저장할 준비가 되었습니다.');}catch(err){catalogPendingPhoto='';alert('사진 처리 실패: '+err.message);}});
-  $('catalogSave').addEventListener('click',async()=>{const name=$('catalogName').value.trim();if(!name){alert('자재명을 입력해 주세요.');$('catalogName').focus();return;}if(!catalogCloudReady){alert('클라우드 연결이 완료될 때까지 잠시 기다려 주세요.');return;}const old=catalogItems.find(x=>x.id===catalogEditId);const item={id:catalogEditId||String(Date.now()),name,category:$('catalogCategory').value,spec:$('catalogSpec').value.trim(),photo:catalogPendingPhoto||old?.photo||''};const btn=$('catalogSave');btn.disabled=true;btn.textContent='저장 중...';try{const saved=await persistCatalogItem(item);const idx=catalogItems.findIndex(x=>x.id===saved.id);if(idx>=0)catalogItems[idx]=saved;else catalogItems.unshift(saved);saveCatalogData();await persistCatalogCategories();resetCatalogForm();renderCatalog();}catch(e){console.error(e);alert('클라우드 저장에 실패했습니다: '+e.message+'\nFirestore 규칙과 사진 용량을 확인해 주세요.');}finally{btn.disabled=false;btn.textContent='저장';}});
-  $('catalogGrid').addEventListener('click',async e=>{const closeCategory=e.target.closest('[data-catalog-close-category]');if(closeCategory){catalogOpenCategory='';renderCatalog();return;}const catBtn=e.target.closest('[data-catalog-category]');if(catBtn){const name=catBtn.dataset.catalogCategory;catalogOpenCategory=catalogOpenCategory===name?'':name;renderCatalog();return;}const edit=e.target.closest('[data-catalog-edit]'),del=e.target.closest('[data-catalog-delete]');if(edit){const x=catalogItems.find(v=>v.id===edit.dataset.catalogEdit);if(!x)return;catalogEditId=x.id;catalogPendingPhoto='';$('catalogFormTitle').textContent='자재 정보 수정';$('catalogName').value=x.name;$('catalogCategory').value=x.category;$('catalogSpec').value=x.spec||'';$('catalogPhoto').value='';$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';$('catalogForm').scrollIntoView({behavior:'smooth',block:'start'});}if(del){const x=catalogItems.find(v=>v.id===del.dataset.catalogDelete);if(x&&confirm(`'${x.name}' 자재를 삭제할까요?`)){try{await catalogDb.collection('catalogItems').doc(String(x.id)).delete();}catch(err){alert('삭제 실패: '+err.message);}}}});
-
-
+function renderCatalogCategoryManager(){
+  const root=$('catalogCategoryList');if(!root)return;
+  root.innerHTML=catalogCategories.map((category,index)=>{
+    const count=catalogItems.filter(item=>item.category===category).length;
+    const destinations=catalogCategories.filter(name=>name!==category);
+    return `<div class="catalog-category-row" data-category-row="${esc(category)}">
+      <div class="catalog-category-row-main"><span class="catalog-category-index">${String(index+1).padStart(2,'0')}</span><strong>${esc(category)}</strong><span class="catalog-category-count">자재 ${count}개</span></div>
+      <div class="catalog-category-row-actions">
+        <button type="button" class="secondary" data-category-rename="${esc(category)}">분류명 수정</button>
+        <select aria-label="${esc(category)} 자재 이동 대상" data-category-target="${esc(category)}"><option value="">자재 이동 대상 선택(필요 시)</option>${destinations.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('')}</select>
+        <button type="button" class="danger" data-category-delete="${esc(category)}" ${catalogCategories.length<=1?'disabled':''}>분류 삭제</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function writeCatalogCategoryChange(oldName,newName,mode){
+  if(!catalogCloudReady)throw new Error('클라우드 연결이 완료될 때까지 기다려 주세요.');
+  if(!catalogCategories.includes(oldName))throw new Error('분류를 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.');
+  const snapshot=await catalogDb.collection('catalogItems').where('category','==',oldName).get();
+  if(mode==='delete'&&snapshot.docs.length&&!newName)throw new Error('해당 분류에 클라우드 자재가 있습니다. 이동할 분류를 선택해 주세요.');
+  for(let offset=0;offset<snapshot.docs.length;offset+=450){
+    const batch=catalogDb.batch();
+    snapshot.docs.slice(offset,offset+450).forEach(doc=>batch.update(doc.ref,{category:newName}));
+    await batch.commit();
+  }
+  catalogCategories=mode==='rename'?catalogCategories.map(name=>name===oldName?newName:name):catalogCategories.filter(name=>name!==oldName);
+  saveCatalogCategories();refreshCatalogCategoryControls();
+  await persistCatalogCategories();
+  catalogItems=catalogItems.map(item=>item.category===oldName?{...item,category:newName}:item).filter(item=>mode!=='delete'||item.category!==oldName);
+  saveCatalogData();renderCatalog();renderCatalogCategoryManager();
 }
 
-function init(){
+function resetCatalogForm(){catalogEditId=null;catalogPendingPhoto='';$('catalogFormTitle').textContent='새 자재 등록';$('catalogName').value='';$('catalogCategory').value=catalogCategories[0]||'기타';$('catalogSpec').value='';$('catalogPhoto').value='';$('catalogForm').classList.add('hidden');$('catalogAddToggle').textContent='+ 자재 등록';}
+function initCatalog(){
+  if(!$('catalogGrid'))return;
+  loadLocalCatalog();loadCatalogCategories();refreshCatalogCategoryControls();renderCatalog();renderCatalogCategoryManager();
+  // Defer Firestore work until the user actually opens the catalog. Local data is shown immediately.
+  qsa('[data-tab="materialCatalog"]').forEach(tab=>tab.addEventListener('click',()=>{if(!catalogCloudStarted&&!catalogCloudReady)startCatalogCloud();}));
+  $('catalogAddToggle').addEventListener('click',()=>{const open=$('catalogForm').classList.contains('hidden');if(open){resetCatalogForm();$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';}else resetCatalogForm();});
+  $('catalogCancel').addEventListener('click',resetCatalogForm);$('catalogSearch').addEventListener('input',renderCatalog);$('catalogFilter').addEventListener('change',renderCatalog);
+  $('catalogCategoryAdd').addEventListener('click',async()=>{
+    const input=$('catalogNewCategory'),name=input.value.trim();
+    if(!name){alert('추가할 분류명을 입력해 주세요.');input.focus();return;}
+    if(catalogCategories.includes(name)){alert('이미 등록된 분류입니다.');return;}
+    if(!catalogCloudReady){alert('클라우드 연결이 완료될 때까지 잠시 기다려 주세요.');return;}
+    const btn=$('catalogCategoryAdd');btn.disabled=true;
+    try{catalogCategories.push(name);await persistCatalogCategories();saveCatalogCategories();refreshCatalogCategoryControls();$('catalogCategory').value=name;input.value='';renderCatalog();renderCatalogCategoryManager();}
+    catch(e){catalogCategories=catalogCategories.filter(x=>x!==name);alert('분류 저장에 실패했습니다: '+e.message);}
+    finally{btn.disabled=false;}
+  });
+  $('catalogCategoryManageToggle')?.addEventListener('click',()=>{
+    const panel=$('catalogCategoryManagePanel');const opening=panel.classList.contains('hidden');
+    panel.classList.toggle('hidden',!opening);$('catalogCategoryManageToggle').textContent=opening?'분류 관리 닫기':'분류 관리';
+    if(opening)renderCatalogCategoryManager();
+  });
+  $('catalogCategoryList')?.addEventListener('click',async event=>{
+    const rename=event.target.closest('[data-category-rename]');
+    const remove=event.target.closest('[data-category-delete]');
+    if(rename){
+      const oldName=rename.dataset.categoryRename;
+      const nextName=prompt('변경할 분류명을 입력하세요.',oldName);
+      if(nextName===null)return;
+      const clean=nextName.trim();
+      if(!clean){alert('분류명을 입력해 주세요.');return;}
+      if(clean===oldName)return;
+      if(catalogCategories.includes(clean)){alert('이미 존재하는 분류명입니다.');return;}
+      if(!confirm(`'${oldName}' 분류명을 '${clean}'(으)로 변경할까요?\n해당 분류의 자재는 모두 새 분류로 이동합니다.`))return;
+      try{await writeCatalogCategoryChange(oldName,clean,'rename');}
+      catch(e){alert('분류 수정에 실패했습니다: '+e.message);}
+      return;
+    }
+    if(remove){
+      const oldName=remove.dataset.categoryDelete;
+      if(catalogCategories.length<=1){alert('최소 한 개의 분류는 남겨야 합니다.');return;}
+      const targetSelect=qsa('select[data-category-target]').find(el=>el.dataset.categoryTarget===oldName);
+      const count=catalogItems.filter(item=>item.category===oldName).length;
+      let target='';
+      if(count){target=targetSelect?.value||'';if(!target){alert('이 분류에 등록된 자재가 있습니다. 먼저 이동할 분류를 선택해 주세요.');targetSelect?.focus();return;}}
+      if(!confirm(count?`'${oldName}' 분류를 삭제하고 자재 ${count}개를 '${target}'으로 이동할까요?\n자재명·메모·사진은 유지됩니다.`:`'${oldName}' 분류를 삭제할까요?`))return;
+      try{await writeCatalogCategoryChange(oldName,target,'delete');}
+      catch(e){alert('분류 삭제에 실패했습니다: '+e.message);}
+    }
+  });
+  $('catalogPhoto').addEventListener('change',async()=>{const f=$('catalogPhoto').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){alert('이미지 파일을 선택해 주세요.');return;}try{catalogPendingPhoto=await compressCatalogFile(f);catalogStatus('사진 압축 완료 · Firestore에 저장할 준비가 되었습니다.');}catch(err){catalogPendingPhoto='';alert('사진 처리 실패: '+err.message);}});
+  $('catalogSave').addEventListener('click',async()=>{
+    const name=$('catalogName').value.trim();if(!name){alert('자재명을 입력해 주세요.');$('catalogName').focus();return;}
+    if(!catalogCloudReady){alert('클라우드 연결이 완료될 때까지 잠시 기다려 주세요.');return;}
+    const old=catalogItems.find(x=>x.id===catalogEditId);
+    const item={id:catalogEditId||String(Date.now()),name,category:$('catalogCategory').value,spec:$('catalogSpec').value.trim(),photo:catalogPendingPhoto||old?.photo||''};
+    const btn=$('catalogSave');btn.disabled=true;btn.textContent='저장 중...';
+    try{const saved=await persistCatalogItem(item);const idx=catalogItems.findIndex(x=>x.id===saved.id);if(idx>=0)catalogItems[idx]=saved;else catalogItems.unshift(saved);saveCatalogData();await persistCatalogCategories();resetCatalogForm();renderCatalog();renderCatalogCategoryManager();}
+    catch(e){console.error(e);alert('클라우드 저장에 실패했습니다: '+e.message+'\nFirestore 규칙과 사진 용량을 확인해 주세요.');}
+    finally{btn.disabled=false;btn.textContent='저장';}
+  });
+  $('catalogGrid').addEventListener('click',async e=>{
+    const closeCategory=e.target.closest('[data-catalog-close-category]');
+    if(closeCategory){catalogOpenCategory='';renderCatalog();return;}
+    const catBtn=e.target.closest('[data-catalog-category]');
+    if(catBtn){const name=catBtn.dataset.catalogCategory;catalogOpenCategory=catalogOpenCategory===name?'':name;renderCatalog();return;}
+    const edit=e.target.closest('[data-catalog-edit]'),del=e.target.closest('[data-catalog-delete]');
+    if(edit){const x=catalogItems.find(v=>v.id===edit.dataset.catalogEdit);if(!x)return;catalogEditId=x.id;catalogPendingPhoto='';$('catalogFormTitle').textContent='자재 정보 수정';$('catalogName').value=x.name;$('catalogCategory').value=x.category;$('catalogSpec').value=x.spec||'';$('catalogPhoto').value='';$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';$('catalogForm').scrollIntoView({behavior:'smooth',block:'start'});}
+    if(del){const x=catalogItems.find(v=>v.id===del.dataset.catalogDelete);if(x&&confirm(`'${x.name}' 자재를 삭제할까요?`)){try{await catalogDb.collection('catalogItems').doc(String(x.id)).delete();}catch(err){alert('삭제 실패: '+err.message);}}}
+  });
+}function init(){
   // Navigation is initialized first so a failure in an optional feature cannot
   // disable the main menu on mobile or desktop.
   try { initTabs(); } catch(e) { console.error('Navigation initialization failed:', e); }

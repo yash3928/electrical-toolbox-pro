@@ -323,7 +323,10 @@
 <div class="actions"><button class="primary" id="catalogSave" type="button">저장</button><button class="secondary" id="catalogCancel" type="button">취소</button></div>
 <p class="small">사진은 자동으로 크기를 줄여 클라우드에 저장하며, 등록한 자료는 다른 기기와 공유됩니다.</p>
 </div>
-<div class="catalog-category-manager"><input id="catalogNewCategory" maxlength="40" placeholder="새 분류명 입력" type="text"/><button class="secondary" id="catalogCategoryAdd" type="button">+ 분류 추가</button></div><div class="catalog-tools"><input id="catalogSearch" placeholder="자재명·메모·분류 검색" type="search"/><select id="catalogFilter"><option value="">전체 분류</option></select></div>
+<div class="catalog-category-manager"><input id="catalogNewCategory" maxlength="40" placeholder="새 분류명 입력" type="text"/><button class="secondary" id="catalogCategoryAdd" type="button">+ 분류 추가</button></div>
+<div class="catalog-category-manage-toolbar"><button class="secondary" id="catalogCategoryManageToggle" type="button">분류 관리</button><span class="small">분류명 수정 및 삭제 · 자재 정보 유지</span></div>
+<div class="catalog-category-manage-panel hidden" id="catalogCategoryManagePanel"><h3>분류 관리</h3><p class="small">분류명을 수정하면 해당 자재도 함께 이동합니다. 자재가 있는 분류를 삭제할 때는 이동할 분류를 먼저 선택해야 합니다.</p><div id="catalogCategoryList"></div></div>
+<div class="catalog-tools"><input id="catalogSearch" placeholder="자재명·메모·분류 검색" type="search"/><select id="catalogFilter"><option value="">전체 분류</option></select></div>
 <div class="catalog-grid" id="catalogGrid"></div>
 <p class="catalog-empty" id="catalogEmpty">자재 목록을 불러오는 중이거나 검색 결과가 없습니다.</p>
 </div>

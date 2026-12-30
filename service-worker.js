@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.26-dmpi-ct-ratio-clarification-20261229';
+const CACHE_NAME = 'electrical-toolbox-v10.64.27-catalog-category-manager-20261230';
 const APP_ASSETS = [
   './',
   './index.html',
