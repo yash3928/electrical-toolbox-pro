@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.34-document-icon-layout-fix-20261231';
+const CACHE_NAME = 'electrical-toolbox-v10.64.36-saving-report-mobile-20261231';
 const APP_ASSETS = [
   './',
   './index.html',
