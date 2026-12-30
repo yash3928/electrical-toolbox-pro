@@ -19,12 +19,19 @@
 <link href="./apple-touch-icon.png?v=10.59.6" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
 <link href="./manifest.json?v=10.59.6" rel="manifest"/>
-<link href="style.css?v=10.64.43" rel="stylesheet"/>
+<link href="style.css?v=10.64.44" rel="stylesheet"/>
 
 <style id="saving-archive-history-mobile-styles">
 .saving-archive-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px;font-size:1rem}.saving-archive-history-head span{color:#687386;font-size:.9em}.saving-archive-history-list{display:flex;flex-direction:column;gap:10px}.saving-archive-history-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:16px 14px;border:1px solid #d8dee8;border-radius:14px;background:#f8fafc;color:#172033;cursor:pointer;min-height:76px}.saving-archive-history-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:11px;background:#eaf1ff;color:#2468df;font-size:22px}.saving-archive-history-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.saving-archive-history-info strong{font-size:1rem;line-height:1.35;overflow-wrap:anywhere}.saving-archive-history-info small{font-size:.82rem;line-height:1.35;color:#687386}.saving-archive-history-arrow{font-size:26px;color:#687386}.saving-archive-detail-head{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}.saving-archive-back{align-self:flex-start}.saving-archive-detail-title{display:flex;flex-direction:column;gap:5px}.saving-archive-detail-title strong{font-size:1.1rem}.saving-archive-detail-title span{font-size:.84rem;color:#687386}
 @media(max-width:600px){.saving-archive-history-row{padding:14px 12px}.saving-archive-history-info strong{font-size:.95rem}.saving-archive-history-info small{font-size:.78rem}}
 </style>
+
+<style id="saving-archive-detail-toolbar-v106444">
+#saving .saving-archive-detail-toolbar{display:flex;align-items:center;justify-content:flex-start;margin:0 0 12px}
+#saving .saving-archive-detail-toolbar .saving-archive-back{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;color:var(--text);font-weight:700;cursor:pointer}
+#saving .saving-archive-detail-toolbar .saving-archive-back:active{transform:scale(.98)}
+</style>
+
 </head>
 <body>
 <main class="app">
@@ -780,7 +787,7 @@
 <script src="database.js?v=10.53.4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="script.js?v=10.64.43"></script>
+<script src="script.js?v=10.64.44"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {

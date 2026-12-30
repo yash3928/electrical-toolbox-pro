@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.43-material-photo-restore-20261231';
+const CACHE_NAME = 'electrical-toolbox-v10.64.44-saving-archive-history-20261231';
 const APP_ASSETS = [
   './',
   './index.html',
