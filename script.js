@@ -1171,8 +1171,6 @@ function initSaving(){
   $('clearEquipInput').addEventListener('click', clearEquipmentInput);
   $('savingArchiveToggle')?.addEventListener('click', toggleSavingArchivePanel);
   $('refreshSavingView')?.addEventListener('click', refreshSavingView);
-  $('calcSaving').addEventListener('click', ()=>{if(!equipmentItems.length) return alert('설비를 먼저 등록하세요.'); renderSavingReport(); });
-  $('resetSaving').addEventListener('click', ()=>{if(!confirm('등록된 설비와 검토 결과를 모두 초기화할까요?')) return; equipmentItems=[]; editingEquipmentIndex=null; renderEquipmentList(); $('savingResult').classList.add('hidden'); clearEquipmentInput(); $('savingWizard').classList.remove('hidden'); setSavingStep(1); $('savingWizard').scrollIntoView({behavior:'smooth',block:'start'});});
   syncSameInputs(); syncCalendarRange(true);
   $('savingPrev').addEventListener('click', ()=>setSavingStep(savingStep-1));
   $('savingNext').addEventListener('click', ()=>{if(validateSavingStep(savingStep)) setSavingStep(savingStep+1);});
@@ -1386,26 +1384,15 @@ function addEquipment(){
   if(!item.newKw||item.newKw<=0) return alert('변경 부하를 입력하세요.');
   if(!item.oldCount||item.oldCount<=0||!item.newCount||item.newCount<=0) return alert('대수를 입력하세요.');
   if(editingEquipmentIndex!==null){equipmentItems[editingEquipmentIndex]=item; editingEquipmentIndex=null;}else{equipmentItems.push(item);}
-  renderEquipmentList();
   clearEquipmentInput({preserveTariff:true});
   $('savingWizard').classList.add('hidden');
   renderSavingReport();
-  if(activeSavingRecordId){
-    $('equipmentManagement').classList.add('hidden');
-    $('savingResult').scrollIntoView({behavior:'smooth',block:'start'});
-  }else{
-    $('equipmentManagement').scrollIntoView({behavior:'smooth',block:'start'});
-  }
+  $('savingResult').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function clearEquipmentInput(options={}){ const selectedTariff=$('saveTariff').value; $('eqName').value='산기조 송풍기'; $('loadCurveVerified').checked=false; $('oldKw').value=''; $('newKw').value=''; $('oldCount').value='1'; $('newCount').value='1'; $('oldRunMin').value='60'; $('newRunMin').value='60'; $('sameKw').checked=true; $('sameCount').checked=true; $('sameRunMin').checked=true; $('loadMode').value='direct'; $('motorRated').value='5.5'; $('motorUnit').value='kW'; $('motorEfficiency').value='90'; $('oldLoadFactor').value='100'; $('newLoadFactor').value='100'; $('inverterEnabled').checked=false; $('oldHz').value='60'; $('newHz').value='45'; $('loadCurve').value='3'; $('sameTimeNonWinter').checked=true; $('sameTimeWinter').checked=true; sameTimeSelections.nonWinter=true; sameTimeSelections.winter=true; $('periodStart').value='2026-01-01'; $('periodEnd').value='2026-12-31'; syncCalendarRange(true); ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>timeRanges[k]=[]); renderTimeSelectors(); syncSameInputs(); syncPeriodMode(); updateLoadCalculation(); if(options.preserveTariff) $('saveTariff').value=selectedTariff; }
-function renderEquipmentList(){
-  const panel=$('equipmentManagement'), box=$('equipmentList'), count=$('equipmentCount');
-  if(!equipmentItems.length){panel.classList.add('hidden'); box.innerHTML=''; count.textContent='등록된 설비가 없습니다.'; return;}
-  panel.classList.remove('hidden');
-  count.textContent=`총 ${equipmentItems.length}개 설비가 등록되어 있습니다. 설비별 수정·삭제가 가능합니다.`;
-  box.innerHTML=equipmentItems.map((it,i)=>`<div class="equipment-item"><div class="equipment-item-info"><b>${String(i+1).padStart(2,'0')}. ${esc(it.name)}</b><div class="small">기존 ${num(it.oldKw,2)}kW × ${it.oldCount}대 → 변경 ${powerChanged(it)?`${num(it.newKw,2)}kW × ${it.newCount}대`:'변경 없음'} · ${classifyItem(it)} · ${periodLabel(it)}${it.inverterEnabled?` · 인버터 ${it.oldHz}→${it.newHz}Hz`:''}</div></div><div class="equipment-item-actions"><button class="equipment-action-edit" type="button" onclick="editEquipment(${i})" aria-label="${esc(it.name)} 수정">수정</button><button class="equipment-action-delete" type="button" onclick="removeEquipment(${i})" aria-label="${esc(it.name)} 삭제">삭제</button></div></div>`).join('');
-}
+function renderEquipmentList(){ /* Registered equipment management UI was removed. */ }
 function startNewEquipment(){activeSavingRecordId=null;editingEquipmentIndex=null; clearEquipmentInput({preserveTariff:true}); $('savingWizard').classList.remove('hidden'); $('savingResult').classList.add('hidden'); setSavingStep(1); $('eqName').focus(); $('savingWizard').scrollIntoView({behavior:'smooth',block:'start'});}
+function startAdditionalEquipment(){editingEquipmentIndex=null;clearEquipmentInput({preserveTariff:true});$('savingWizard').classList.remove('hidden');$('savingResult').classList.add('hidden');setSavingStep(1);$('eqName').focus();$('savingWizard').scrollIntoView({behavior:'smooth',block:'start'});}
 function editEquipment(i){const it=equipmentItems[i]; if(!it)return; $('savingWizard').classList.remove('hidden'); $('savingResult').classList.add('hidden'); editingEquipmentIndex=i; $('eqName').value=it.name||''; $('loadCurveVerified').checked=!!it.loadCurveVerified; $('loadMode').value=it.loadMode||'direct'; $('motorRated').value=it.motorRated||5.5; $('motorUnit').value=it.motorUnit||'kW'; $('motorEfficiency').value=it.motorEfficiency||90; $('oldLoadFactor').value=it.oldLoadFactor||100; $('newLoadFactor').value=it.newLoadFactor||100; $('inverterEnabled').checked=!!it.inverterEnabled; $('oldHz').value=it.oldHz||60; $('newHz').value=it.newHz||45; $('loadCurve').value=String(it.loadCurve??3); $('oldKw').value=it.oldKw; $('newKw').value=it.newKw; $('periodStart').value=it.dateStart||'2026-01-01'; $('periodEnd').value=it.dateEnd||'2026-12-31'; syncCalendarRange(false); $('weekdayDays').value=it.weekdayDays??calendarBaseCounts.weekday; $('saturdayDays').value=it.saturdayDays??calendarBaseCounts.saturday; $('holidayDays').value=it.holidayDays??calendarBaseCounts.holiday; $('oldCount').value=it.oldCount; $('newCount').value=it.newCount; $('oldRunMin').value=it.oldRunMin; $('newRunMin').value=it.newRunMin; $('sameKw').checked=it.oldKw===it.newKw; $('sameCount').checked=it.oldCount===it.newCount; $('sameRunMin').checked=it.oldRunMin===it.newRunMin; $('eqCalcDays').value=it.calcDays||365; $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); sameTimeSelections.nonWinter=$('sameTimeNonWinter').checked; sameTimeSelections.winter=$('sameTimeWinter').checked; timeRanges.oldNonWinter=(it.oldNonWinter||[]).map(h=>h); timeRanges.newNonWinter=(it.newNonWinter||[]).map(h=>h); timeRanges.oldWinter=(it.oldWinter||[]).map(h=>h); timeRanges.newWinter=(it.newWinter||[]).map(h=>h); ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>{timeRanges[k]=hoursToRanges(timeRanges[k]);}); renderTimeSelectors(); $('sameTimeNonWinter').checked=JSON.stringify(it.oldNonWinter||[])===JSON.stringify(it.newNonWinter||[]); $('sameTimeWinter').checked=JSON.stringify(it.oldWinter||[])===JSON.stringify(it.newWinter||[]); sameTimeSelections.nonWinter=$('sameTimeNonWinter').checked; sameTimeSelections.winter=$('sameTimeWinter').checked; syncSameInputs(); syncSameTimes(false);  updateDayTypeHint(); updateLoadCalculation(); setSavingStep(1); $('savingStepHelp').textContent='선택한 설비의 입력값을 불러왔습니다. 수정 후 마지막 단계에서 다시 등록하세요.'; document.querySelector('[data-saving-step="1"]').scrollIntoView({behavior:'smooth',block:'start'});}
 function hoursToRanges(hours){const a=[...new Set(hours)].sort((x,y)=>x-y),out=[]; for(const h of a){const last=out[out.length-1]; if(last&&h===last.end)last.end++; else out.push({start:h,end:h+1});} return out;}
 function removeEquipment(i){equipmentItems.splice(i,1); renderEquipmentList(); if(equipmentItems.length) renderSavingReport(); else $('savingResult').classList.add('hidden');}
@@ -1487,8 +1474,9 @@ function renderSavingReport(){
     const unverified=equipmentItems.find(it=>it.inverterEnabled&&(!it.loadCurveVerified)); if(unverified) throw new Error(`${unverified.name}: 실제 부하 특성이 확인되지 않아 확정 산출을 중단했습니다. 제조사 자료 또는 현장 실측으로 부하 특성을 확인한 뒤 다시 등록하세요.`); const results=equipmentItems.map(it=>({item:it, calc:calcItem(it,tariff)}));
     const total=results.reduce((a,x)=>{a.oldKwh+=x.calc.oldKwh; a.newKwh+=x.calc.newKwh; a.saveKwh+=x.calc.saveKwh; a.saveMoney+=x.calc.saveMoney; return a},{oldKwh:0,newKwh:0,saveKwh:0,saveMoney:0});
     total.saveRate=total.oldKwh?total.saveKwh/total.oldKwh*100:0;
-    $('savingResult').innerHTML=`<div class="card" id="savingReport"><h3>전력절감 검토 결과</h3><div class="saving-report-summary"><div><span>산정기간 절감전력량</span><strong>${num(total.saveKwh,0)} kWh</strong></div><div><span>산정기간 절감 예상금액</span><strong>${won(total.saveMoney)}</strong></div><div><span>전체 절감률</span><strong>${num(total.saveRate,1)}%</strong></div></div><div class="basis"><b>계약종별</b>: ${esc(tariff.label)}<br><b>요금표 기준</b>: ${tariffVersionText()} 시행<br><b>산정방식</b>: 설비별 산정기간 적용</div><div class="basis"><b>운전일 구분 적용:</b> 설비별로 입력한 평일·토요일·일요일/공휴일 일수를 기준으로 계산합니다. 토요일 최대부하 사용량은 중간부하, 일요일·공휴일 사용량은 경부하로 계량합니다.${isIndustrialB(tariff)?' 봄·가을철 11~14시 50% 할인은 날짜별로 선택한 대상일을 집계해 반영했습니다.':''} 실제 청구액과 차이가 있을 수 있습니다.</div>${rateTable(tariff)}${conditionTable(results)}${effectTable(results,total)}${basisDetails(results)}</div><div class="actions report-actions saving-pdf-action"><button class="primary" id="savingRecordSaveButton" type="button">${activeSavingRecordId?'검토자료 업데이트':'검토자료 저장'}</button><button class="secondary" id="savingPdfButton" type="button">PDF 열기 / 저장</button></div>`;
+    $('savingResult').innerHTML=`<div class="card" id="savingReport"><h3>전력절감 검토 결과</h3><div class="saving-report-summary"><div><span>산정기간 절감전력량</span><strong>${num(total.saveKwh,0)} kWh</strong></div><div><span>산정기간 절감 예상금액</span><strong>${won(total.saveMoney)}</strong></div><div><span>전체 절감률</span><strong>${num(total.saveRate,1)}%</strong></div></div><div class="basis"><b>계약종별</b>: ${esc(tariff.label)}<br><b>요금표 기준</b>: ${tariffVersionText()} 시행<br><b>산정방식</b>: 설비별 산정기간 적용</div><div class="basis"><b>운전일 구분 적용:</b> 설비별로 입력한 평일·토요일·일요일/공휴일 일수를 기준으로 계산합니다. 토요일 최대부하 사용량은 중간부하, 일요일·공휴일 사용량은 경부하로 계량합니다.${isIndustrialB(tariff)?' 봄·가을철 11~14시 50% 할인은 날짜별로 선택한 대상일을 집계해 반영했습니다.':''} 실제 청구액과 차이가 있을 수 있습니다.</div>${rateTable(tariff)}${conditionTable(results)}${effectTable(results,total)}${basisDetails(results)}</div><div class="actions report-actions saving-pdf-action"><button class="secondary" id="savingAddEquipmentButton" type="button">＋ 설비 추가</button><button class="primary" id="savingRecordSaveButton" type="button">${activeSavingRecordId?'검토자료 업데이트':'검토자료 저장'}</button><button class="secondary" id="savingPdfButton" type="button">PDF 열기 / 저장</button></div>`;
     $('savingResult').classList.remove('hidden');
+    $('savingAddEquipmentButton')?.addEventListener('click', startAdditionalEquipment);
     $('savingRecordSaveButton')?.addEventListener('click', saveCurrentSavingArchive);
     $('savingPdfButton')?.addEventListener('click', printSavingReport);
   }catch(e){alert(e.message)}
@@ -1875,36 +1863,24 @@ function editSavingRecord(id){
   equipmentItems=JSON.parse(JSON.stringify(entry.equipmentItems));
   if(entry.tariffId&&$('saveTariff'))$('saveTariff').value=entry.tariffId;
   // Open the saved record directly at equipment basic information; do not show the equipment-management list.
-  $('equipmentManagement').classList.add('hidden');
   $('savingResult').classList.add('hidden');
   $('savingWizard').classList.remove('hidden');
   editEquipment(0);
   $('savingWizard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function refreshSavingView(){
-  // Refresh visible data without reloading the whole page or clearing unsaved form inputs.
-  const wizardOpen=!$('savingWizard')?.classList.contains('hidden');
-  if(activeSavingRecordId && !wizardOpen){
-    const latest=readSavingArchive().find(x=>x.id===activeSavingRecordId);
-    if(latest && Array.isArray(latest.equipmentItems)){
-      equipmentItems=JSON.parse(JSON.stringify(latest.equipmentItems));
-      if(latest.tariffId&&$('saveTariff'))$('saveTariff').value=latest.tariffId;
-      $('equipmentManagement').classList.add('hidden');
-      $('savingResult').classList.add('hidden');
-      $('savingWizard').classList.remove('hidden');
-      editEquipment(0);
-    }
-  }else{
-    renderEquipmentList();
-    if(equipmentItems.length && !$('savingWizard').classList.contains('hidden')){
-      // Keep the current form untouched; refresh only the registered-equipment summary.
-    }else if(equipmentItems.length && !$('savingResult').classList.contains('hidden')){
-      renderSavingReport();
-    }
-  }
-  if(!$('savingArchiveList')?.classList.contains('hidden'))renderSavingArchive();
+  // Return to the first step of a fresh workflow. Saved review records remain untouched.
+  activeSavingRecordId=null;
+  equipmentItems=[];
+  editingEquipmentIndex=null;
+  clearEquipmentInput({preserveTariff:true});
+  $('savingResult')?.classList.add('hidden');
+  $('savingWizard')?.classList.remove('hidden');
+  setSavingStep(1);
+  if(!$('savingArchiveList')?.classList.contains('hidden')) renderSavingArchive();
   const button=$('refreshSavingView');
-  if(button){const label=button.textContent;button.textContent='✓ 새로고침';setTimeout(()=>{button.textContent=label;},1200);}
+  if(button){const label=button.textContent;button.textContent='✓ 처음 화면';setTimeout(()=>{button.textContent=label;},1200);}
+  $('savingWizard')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function viewSavingRecord(id){
