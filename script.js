@@ -1815,6 +1815,7 @@ function copyElementText(id){const el=$(id); if(!el) return; navigator.clipboard
 function copySection(btn){const h=btn.closest('h4'); let txt=h.innerText.replace('복사','').trim(); let next=h.nextElementSibling; if(next) txt+='\n'+next.innerText; navigator.clipboard?.writeText(txt).then(()=>alert('복사했습니다.')).catch(()=>alert('복사에 실패했습니다.'));}
 const SAVING_ARCHIVE_KEY='electricalToolboxSavingPdfArchiveV1';
 let activeSavingRecordId=null;
+let selectedSavingArchiveId=null;
 function readSavingArchive(){
   try{const raw=localStorage.getItem(SAVING_ARCHIVE_KEY); const parsed=raw?JSON.parse(raw):[]; return Array.isArray(parsed)?parsed:[];}
   catch(e){return [];}
@@ -1830,6 +1831,7 @@ function toggleSavingArchivePanel(){
   if(opening){
     panel.classList.remove('hidden'); backdrop?.classList.remove('hidden');
     button.setAttribute('aria-expanded','true');
+    selectedSavingArchiveId=null;
     renderSavingArchive();
     $('savingArchiveClose')?.focus();
   }else closeSavingArchivePanel();
@@ -1885,14 +1887,25 @@ function formatSavedSavingReport(html){
 function renderSavingArchive(){
   const host=$('savingArchiveList'); if(!host) return;
   const items=readSavingArchive();
-  if(!items.length){host.innerHTML='<p class="small saving-archive-empty">저장된 검토자료가 없습니다. 검토 결과 화면에서 검토자료 저장을 눌러 주세요.</p>'; return;}
-  host.innerHTML=items.map(item=>{
-    const editable=Array.isArray(item.equipmentItems)&&item.equipmentItems.length>0;
-    // 보관함에서는 설비명·저장일시·문서 아이콘 영역을 생략하고 검토 결과 본문만 바로 표시합니다.
-    const reportContent=`<div class="saving-record-preview-body saving-record-preview-body-direct">${formatSavedSavingReport(item.html||'<p>저장된 결과 내용이 없습니다.</p>')}</div>`;
-    return `<article class="saving-archive-item saving-archive-item-direct" data-saving-record="${esc(item.id)}">${reportContent}<div class="saving-archive-actions"><button type="button" class="primary" onclick="editSavingRecord('${item.id}')" ${editable?'':'disabled title="이전 PDF 보관자료는 입력조건이 없어 수정할 수 없습니다."'}>수정</button><button type="button" class="secondary" onclick="deleteSavingArchive('${item.id}')">삭제</button></div></article>`;
-  }).join('');
+  if(!items.length){selectedSavingArchiveId=null;host.innerHTML='<p class="small saving-archive-empty">저장된 검토자료가 없습니다. 검토 결과 화면에서 검토자료 저장을 눌러 주세요.</p>'; return;}
+  const selected=items.find(item=>String(item.id)===String(selectedSavingArchiveId));
+  if(selected){
+    const editable=Array.isArray(selected.equipmentItems)&&selected.equipmentItems.length>0;
+    const equipmentLabel=(Array.isArray(selected.equipmentNames)&&selected.equipmentNames.length?selected.equipmentNames.join(' · '):selected.title||'전력절감 검토자료');
+    const dateLabel=selected.updatedAt?`수정 ${selected.updatedAt}`:`저장 ${selected.savedAt||'저장일 미상'}`;
+    host.innerHTML=`<div class="saving-archive-detail-head"><button type="button" class="secondary saving-archive-back" onclick="backToSavingArchiveList()">← 설비 이력 목록</button><div class="saving-archive-detail-title"><strong>${esc(equipmentLabel)}</strong><span>${esc(dateLabel)}</span></div></div><div class="saving-record-preview-body saving-record-preview-body-direct">${formatSavedSavingReport(selected.html||'<p>저장된 결과 내용이 없습니다.</p>')}</div><div class="saving-archive-actions"><button type="button" class="primary" onclick="editSavingRecord('${esc(selected.id)}')" ${editable?'':'disabled title="이전 PDF 보관자료는 입력조건이 없어 수정할 수 없습니다."'}>수정</button><button type="button" class="secondary" onclick="deleteSavingArchive('${esc(selected.id)}')">삭제</button></div>`;
+    return;
+  }
+  host.innerHTML=`<div class="saving-archive-history-head"><strong>저장된 설비 검토 이력</strong><span>${items.length}건</span></div><div class="saving-archive-history-list">${items.map(item=>{
+    const names=Array.isArray(item.equipmentNames)&&item.equipmentNames.length?item.equipmentNames.join(' · '):(item.title||'전력절감 검토자료');
+    const date=item.updatedAt?`수정 ${item.updatedAt}`:`저장 ${item.savedAt||'저장일 미상'}`;
+    const count=Array.isArray(item.equipmentItems)?item.equipmentItems.length:0;
+    return `<button type="button" class="saving-archive-history-row" data-open-saving-record="${esc(item.id)}"><span class="saving-archive-history-icon" aria-hidden="true">▤</span><span class="saving-archive-history-info"><strong>${esc(names)}</strong><small>${esc(date)}${count?` · 설비 ${count}건`:''}</small></span><span class="saving-archive-history-arrow" aria-hidden="true">›</span></button>`;
+  }).join('')}</div>`;
+  host.querySelectorAll('[data-open-saving-record]').forEach(button=>button.addEventListener('click',()=>{selectedSavingArchiveId=button.dataset.openSavingRecord;renderSavingArchive();host.scrollTop=0;}));
 }
+function backToSavingArchiveList(){selectedSavingArchiveId=null;renderSavingArchive();}
+
 function saveCurrentSavingArchive(){
   const snapshot=savingRecordSnapshot(); if(!snapshot) return null;
   const items=readSavingArchive();
@@ -2124,5 +2137,6 @@ function deleteSavingArchive(id){
   if(!confirm(`'${entry.title||'전력절감 검토 보고서'}' 보관 자료를 삭제할까요?`)) return;
   writeSavingArchive(items.filter(x=>x.id!==id));
   if(activeSavingRecordId===id)activeSavingRecordId=null;
+  if(String(selectedSavingArchiveId)===String(id))selectedSavingArchiveId=null;
   renderSavingArchive();
 }
