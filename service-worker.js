@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.30-refresh-first-screen-20261230';
+const CACHE_NAME = 'electrical-toolbox-v10.64.31-archive-icon-refresh-reset-20261230';
 const APP_ASSETS = [
   './',
   './index.html',

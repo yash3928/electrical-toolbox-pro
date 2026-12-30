@@ -782,6 +782,19 @@ function initTabs(){
       panel.insertBefore(back,panel.firstChild);
     }
     back.onclick=(e)=>{e.preventDefault();showFunctionMenu();};
+    if(panel.id==='saving' && !panel.querySelector('.saving-nav-row')){
+      const navRow=document.createElement('div'); navRow.className='saving-nav-row';
+      panel.insertBefore(navRow,back); navRow.appendChild(back);
+      const archiveButton=document.createElement('button');
+      archiveButton.type='button'; archiveButton.id='savingArchiveToggle';
+      archiveButton.className='secondary saving-archive-icon-btn';
+      archiveButton.setAttribute('aria-label','전력절감 검토자료 관리 열기');
+      archiveButton.setAttribute('aria-expanded','false');
+      archiveButton.setAttribute('aria-controls','savingArchivePanel');
+      archiveButton.title='저장된 검토자료';
+      archiveButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v12H4zM3 4.5h18v3H3zM9 11h6"/></svg>';
+      navRow.appendChild(archiveButton);
+    }
   });
   // Delegation keeps navigation alive even if an optional feature initializer fails.
   menu.addEventListener('click',e=>{
@@ -1170,6 +1183,8 @@ function initSaving(){
   $('addEquip').addEventListener('click', addEquipment);
   $('clearEquipInput').addEventListener('click', clearEquipmentInput);
   $('savingArchiveToggle')?.addEventListener('click', toggleSavingArchivePanel);
+  $('savingArchiveClose')?.addEventListener('click', closeSavingArchivePanel);
+  $('savingArchiveBackdrop')?.addEventListener('click', closeSavingArchivePanel);
   $('refreshSavingView')?.addEventListener('click', refreshSavingView);
   syncSameInputs(); syncCalendarRange(true);
   $('savingPrev').addEventListener('click', ()=>setSavingStep(savingStep-1));
@@ -1389,7 +1404,7 @@ function addEquipment(){
   renderSavingReport();
   $('savingResult').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function clearEquipmentInput(options={}){ const selectedTariff=$('saveTariff').value; $('eqName').value='산기조 송풍기'; $('loadCurveVerified').checked=false; $('oldKw').value=''; $('newKw').value=''; $('oldCount').value='1'; $('newCount').value='1'; $('oldRunMin').value='60'; $('newRunMin').value='60'; $('sameKw').checked=true; $('sameCount').checked=true; $('sameRunMin').checked=true; $('loadMode').value='direct'; $('motorRated').value='5.5'; $('motorUnit').value='kW'; $('motorEfficiency').value='90'; $('oldLoadFactor').value='100'; $('newLoadFactor').value='100'; $('inverterEnabled').checked=false; $('oldHz').value='60'; $('newHz').value='45'; $('loadCurve').value='3'; $('sameTimeNonWinter').checked=true; $('sameTimeWinter').checked=true; sameTimeSelections.nonWinter=true; sameTimeSelections.winter=true; $('periodStart').value='2026-01-01'; $('periodEnd').value='2026-12-31'; syncCalendarRange(true); ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>timeRanges[k]=[]); renderTimeSelectors(); syncSameInputs(); syncPeriodMode(); updateLoadCalculation(); if(options.preserveTariff) $('saveTariff').value=selectedTariff; }
+function clearEquipmentInput(options={}){ const selectedTariff=$('saveTariff').value; $('eqName').value=''; $('loadCurveVerified').checked=false; $('oldKw').value=''; $('newKw').value=''; $('oldCount').value='1'; $('newCount').value='1'; $('oldRunMin').value='60'; $('newRunMin').value='60'; $('sameKw').checked=true; $('sameCount').checked=true; $('sameRunMin').checked=true; $('loadMode').value='direct'; $('motorRated').value='5.5'; $('motorUnit').value='kW'; $('motorEfficiency').value='90'; $('oldLoadFactor').value='100'; $('newLoadFactor').value='100'; $('inverterEnabled').checked=false; $('oldHz').value='60'; $('newHz').value='45'; $('loadCurve').value='3'; $('sameTimeNonWinter').checked=true; $('sameTimeWinter').checked=true; sameTimeSelections.nonWinter=true; sameTimeSelections.winter=true; $('periodStart').value='2026-01-01'; $('periodEnd').value='2026-12-31'; syncCalendarRange(true); ['oldNonWinter','newNonWinter','oldWinter','newWinter'].forEach(k=>timeRanges[k]=[]); renderTimeSelectors(); syncSameInputs(); syncPeriodMode(); updateLoadCalculation(); if(options.preserveTariff) $('saveTariff').value=selectedTariff; }
 function renderEquipmentList(){ /* Registered equipment management UI was removed. */ }
 function startNewEquipment(){activeSavingRecordId=null;editingEquipmentIndex=null; clearEquipmentInput({preserveTariff:true}); $('savingWizard').classList.remove('hidden'); $('savingResult').classList.add('hidden'); setSavingStep(1); $('eqName').focus(); $('savingWizard').scrollIntoView({behavior:'smooth',block:'start'});}
 function startAdditionalEquipment(){editingEquipmentIndex=null;clearEquipmentInput({preserveTariff:true});$('savingWizard').classList.remove('hidden');$('savingResult').classList.add('hidden');setSavingStep(1);$('eqName').focus();$('savingWizard').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -1811,14 +1826,20 @@ function writeSavingArchive(items){
   catch(e){alert('검토자료를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'); return false;}
 }
 function toggleSavingArchivePanel(){
-  const host=$('savingArchiveList'),button=$('savingArchiveToggle');
-  if(!host||!button)return;
-  const opening=host.classList.contains('hidden');
-  host.classList.toggle('hidden',!opening);
-  button.setAttribute('aria-expanded',opening?'true':'false');
-  const state=button.querySelector('.saving-archive-toggle-state');
-  if(state)state.textContent=opening?'접기⌃':'펼치기⌄';
-  if(opening){renderSavingArchive();requestAnimationFrame(()=>host.scrollIntoView({behavior:'smooth',block:'nearest'}));}
+  const panel=$('savingArchivePanel'),button=$('savingArchiveToggle'),backdrop=$('savingArchiveBackdrop');
+  if(!panel||!button)return;
+  const opening=panel.classList.contains('hidden');
+  if(opening){
+    panel.classList.remove('hidden'); backdrop?.classList.remove('hidden');
+    button.setAttribute('aria-expanded','true');
+    renderSavingArchive();
+    $('savingArchiveClose')?.focus();
+  }else closeSavingArchivePanel();
+}
+function closeSavingArchivePanel(){
+  $('savingArchivePanel')?.classList.add('hidden');
+  $('savingArchiveBackdrop')?.classList.add('hidden');
+  $('savingArchiveToggle')?.setAttribute('aria-expanded','false');
 }
 function savingRecordSnapshot(){
   const report=$('savingReport'); if(!report) return null;
@@ -1857,6 +1878,7 @@ function saveCurrentSavingArchive(){
   return entry;
 }
 function editSavingRecord(id){
+  closeSavingArchivePanel();
   const entry=readSavingArchive().find(x=>x.id===id);
   if(!entry||!Array.isArray(entry.equipmentItems)||!entry.equipmentItems.length){alert('이 자료는 이전 PDF 보관 방식으로 저장되어 입력조건이 없습니다. 새 검토자료부터 수정 기능을 사용할 수 있습니다.');return;}
   activeSavingRecordId=id;
@@ -1869,18 +1891,17 @@ function editSavingRecord(id){
   $('savingWizard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function refreshSavingView(){
-  // Return to the first step of a fresh workflow. Saved review records remain untouched.
+  // Reset every expanded/work-in-progress view and return to the blank first step.
+  closeSavingArchivePanel();
   activeSavingRecordId=null;
   equipmentItems=[];
   editingEquipmentIndex=null;
   clearEquipmentInput({preserveTariff:true});
   $('savingResult')?.classList.add('hidden');
   $('savingWizard')?.classList.remove('hidden');
+  document.querySelectorAll('#saving .saving-record-preview[open]').forEach(el=>{el.open=false;});
   setSavingStep(1);
-  if(!$('savingArchiveList')?.classList.contains('hidden')) renderSavingArchive();
-  const button=$('refreshSavingView');
-  if(button){const label=button.textContent;button.textContent='✓ 처음 화면';setTimeout(()=>{button.textContent=label;},1200);}
-  $('savingWizard')?.scrollIntoView({behavior:'smooth',block:'start'});
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function viewSavingRecord(id){
