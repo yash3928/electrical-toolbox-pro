@@ -19,7 +19,7 @@
 <link href="./apple-touch-icon.png?v=10.59.6" rel="apple-touch-icon" sizes="180x180"/>
 <!-- PWA manifest -->
 <link href="./manifest.json?v=10.59.6" rel="manifest"/>
-<link href="style.css?v=10.64.42" rel="stylesheet"/>
+<link href="style.css?v=10.64.43" rel="stylesheet"/>
 </head>
 <body>
 <main class="app">
@@ -319,7 +319,9 @@
 <label>자재명 *<input id="catalogName" maxlength="80" placeholder="예: 전자접촉기 MC-18a"/></label>
 <label>분류<select id="catalogCategory"></select></label>
 <label class="full">메모<input id="catalogSpec" maxlength="500" placeholder="제조사, 규격, 적용 설비, 구매처 등"/></label>
+<label class="full">사진<input accept="image/*" id="catalogPhoto" type="file"/></label>
 </div>
+<p class="small">사진은 자동으로 압축해 클라우드에 저장하며, 다른 기기와 공유됩니다.</p>
 <div class="actions"><button class="primary" id="catalogSave" type="button">저장</button><button class="secondary" id="catalogCancel" type="button">취소</button></div>
 </div>
 <div class="catalog-grid" id="catalogGrid"></div>
@@ -773,7 +775,7 @@
 <script src="database.js?v=10.53.4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="script.js?v=10.64.42"></script>
+<script src="script.js?v=10.64.43"></script>
 <script>
     (function () {
       function showUpdateNotice(registration) {
