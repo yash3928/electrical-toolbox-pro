@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.39-saving-nav-icons-20261231';
+const CACHE_NAME = 'electrical-toolbox-v10.64.42-material-cleanup-20261231';
 const APP_ASSETS = [
   './',
   './index.html',

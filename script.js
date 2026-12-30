@@ -297,7 +297,7 @@ const CATALOG_SEED=[
   ["수공구","몽키스패너","","전선관 부속 및 체결부 조임 작업용"],
   ["수공구","스패너·복스 세트","","볼트·너트 체결 및 해체용"],
 ];
-let catalogItems=[]; let catalogEditId=null; let catalogPendingPhoto='';
+let catalogItems=[]; let catalogEditId=null;
 const CATALOG_CATEGORY_STORAGE_KEY='electricalToolboxMaterialCatalog_categories_v1';
 const CATALOG_DEFAULT_CATEGORIES=['전선관·배관자재','찬넬·지지자재','박스·함체자재','전선관 부속·커넥터','수공구','기타'];
 let catalogCategories=[...CATALOG_DEFAULT_CATEGORIES];
@@ -326,45 +326,21 @@ function saveCatalogData(){try{localStorage.setItem(CATALOG_STORAGE_KEY,JSON.str
 function saveCatalogCategories(){try{localStorage.setItem(CATALOG_CATEGORY_STORAGE_KEY,JSON.stringify(catalogCategories));}catch(e){}}
 function loadCatalogCategories(){catalogItems.forEach(x=>{if(x.category&&!catalogCategories.includes(x.category))catalogCategories.push(x.category);});saveCatalogCategories();}
 function refreshCatalogCategoryControls(){
-  const select=$('catalogCategory'),filter=$('catalogFilter');
+  const select=$('catalogCategory');
   if(select){const current=select.value;select.innerHTML=catalogCategories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');select.value=catalogCategories.includes(current)?current:(catalogCategories[0]||'기타');}
-  if(filter){const current=filter.value;filter.innerHTML='<option value="">전체 분류</option>'+catalogCategories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');filter.value=catalogCategories.includes(current)?current:'';}
 }
 function renderCatalog(){
   const grid=$('catalogGrid');if(!grid)return;
-  const q=($('catalogSearch').value||'').trim().toLowerCase(),cat=$('catalogFilter').value;
-  const list=catalogItems.filter(x=>(!cat||x.category===cat)&&(!q||[x.name,x.spec,x.category].join(' ').toLowerCase().includes(q)));
-  const groups=catalogCategories.map(category=>({category,items:list.filter(x=>(x.category||'기타')===category)})).filter(g=>g.items.length);
-  const showOrderControls=!q&&!cat;
-  const card=x=>`<article class="catalog-card">${x.photo?`<img class="catalog-photo" src="${x.photo}" alt="${esc(x.name)}" loading="lazy">`:`<div class="catalog-photo-placeholder"><span>사진 미등록</span></div>`}<div class="catalog-card-body"><div class="catalog-name">${esc(x.name)}</div>${x.spec?`<div class="catalog-spec">${esc(x.spec)}</div>`:''}<div class="catalog-card-actions"><button type="button" data-catalog-edit="${x.id}">수정</button><button type="button" data-catalog-delete="${x.id}">삭제</button></div></div></article>`;
-  grid.innerHTML=groups.map((g,i)=>`<section class="catalog-group ${catalogOpenCategory===g.category||q||cat?'open':''}" data-catalog-group="${esc(g.category)}"><div class="catalog-group-header"><button type="button" class="catalog-group-toggle" data-catalog-category="${esc(g.category)}"><span class="catalog-group-number">${String(i+1).padStart(2,'0')}</span><span class="catalog-group-title">${esc(g.category)}</span><span class="catalog-group-chevron">⌄</span></button></div><div class="catalog-group-content"><div class="catalog-group-grid">${g.items.map(card).join('')}</div><div class="catalog-group-close-wrap"><button type="button" class="secondary catalog-group-close" data-catalog-close-category="${esc(g.category)}">닫기</button></div></div></section>`).join('');
-  $('catalogEmpty').classList.toggle('hidden',list.length>0);
-}
-// Firestore-only photo storage: compress images to stay safely below the 1 MiB document limit.
-async function compressCatalogDataUrl(dataUrl){
-  if(!dataUrl||!dataUrl.startsWith('data:image/'))return dataUrl||'';
-  const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('사진 파일을 읽을 수 없습니다.'));image.src=dataUrl;});
-  let max=640,quality=.68,result='';
-  for(let pass=0;pass<8;pass++){
-    const scale=Math.min(1,max/Math.max(img.width,img.height));
-    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
-    const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    result=canvas.toDataURL('image/jpeg',quality);
-    // Keep the base64 string comfortably below Firestore's per-field/document limit.
-    if(result.length<=650000)return result;
-    if(quality>.42)quality-=.08;else max=Math.max(240,Math.round(max*.82));
-  }
-  if(result.length>650000)throw new Error('사진 용량이 너무 큽니다. 더 작은 사진으로 다시 등록해 주세요.');
-  return result;
-}
-async function compressCatalogFile(file){
-  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('사진 파일을 읽지 못했습니다.'));reader.readAsDataURL(file);});
-  return compressCatalogDataUrl(dataUrl);
+  const groups=catalogCategories.map(category=>({category,items:catalogItems.filter(x=>(x.category||'기타')===category)})).filter(g=>g.items.length);
+  const card=x=>`<article class="catalog-card"><div class="catalog-card-body"><div class="catalog-name">${esc(x.name)}</div>${x.spec?`<div class="catalog-spec">${esc(x.spec)}</div>`:''}<div class="catalog-card-actions"><button type="button" data-catalog-edit="${x.id}">수정</button><button type="button" data-catalog-delete="${x.id}">삭제</button></div></div></article>`;
+  grid.innerHTML=groups.map((g,i)=>`<section class="catalog-group ${catalogOpenCategory===g.category?'open':''}" data-catalog-group="${esc(g.category)}"><div class="catalog-group-header"><button type="button" class="catalog-group-toggle" data-catalog-category="${esc(g.category)}"><span class="catalog-group-number">${String(i+1).padStart(2,'0')}</span><span class="catalog-group-title">${esc(g.category)}</span><span class="catalog-group-chevron">⌄</span></button></div><div class="catalog-group-content"><div class="catalog-group-grid">${g.items.map(card).join('')}</div><div class="catalog-group-close-wrap"><button type="button" class="secondary catalog-group-close" data-catalog-close-category="${esc(g.category)}">닫기</button></div></div></section>`).join('');
+  $('catalogEmpty').classList.toggle('hidden',catalogItems.length>0);
 }
 async function persistCatalogItem(item){
   if(!catalogDb||!catalogCloudReady)throw new Error('클라우드 연결이 아직 준비되지 않았습니다.');
   const clean={...item};
-  if(clean.photo&&clean.photo.startsWith('data:image/'))clean.photo=await compressCatalogDataUrl(clean.photo);
+  // Photo upload/display has been removed from the material catalog UI.
+  delete clean.photo;
   await catalogDb.collection('catalogItems').doc(String(clean.id)).set(clean);return clean;
 }
 async function persistCatalogCategories(){if(!catalogDb||!catalogCloudReady)return;await catalogDb.collection('catalogSettings').doc('main').set({categories:catalogCategories,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}
@@ -380,20 +356,8 @@ async function startCatalogCloud(){
     const itemsRef=catalogDb.collection('catalogItems');const existing=await itemsRef.limit(1).get();
     const migrationRef=catalogDb.collection('catalogSettings').doc('migration');const migration=await migrationRef.get();
     if(!migration.exists){
-      if(existing.empty){const batch=catalogDb.batch();for(const item of catalogItems){let photo=item.photo||'';if(photo.startsWith('data:image/'))photo=await compressCatalogDataUrl(photo);batch.set(itemsRef.doc(String(item.id)),{...item,photo});}batch.set(migrationRef,{completed:true,completedAt:firebase.firestore.FieldValue.serverTimestamp(),source:'localStorage',photoStorage:'firestore-compressed'});await batch.commit();}
-      else await migrationRef.set({completed:true,skipped:true,completedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    }
-    // Repair photos that were left only on the original browser when Storage upload failed in v10.31/v10.32.
-    // Preserve cloud text fields; copy only a locally available compressed photo when cloud photo is missing/legacy URL.
-    for(const localItem of catalogItems){
-      if(localItem.photo&&localItem.photo.startsWith('data:image/')){
-        const docRef=itemsRef.doc(String(localItem.id));const remote=await docRef.get();
-        const remotePhoto=remote.exists?(remote.data().photo||''):'';
-        if(!remotePhoto||!remotePhoto.startsWith('data:image/')){
-          const photo=await compressCatalogDataUrl(localItem.photo);
-          await docRef.set({photo},{merge:true});
-        }
-      }
+      if(existing.empty){const batch=catalogDb.batch();for(const item of catalogItems){const clean={...item};delete clean.photo;batch.set(itemsRef.doc(String(item.id)),clean);}batch.set(migrationRef,{completed:true,completedAt:firebase.firestore.FieldValue.serverTimestamp(),source:'localStorage',photoUploadDisabled:true});await batch.commit();}
+      else await migrationRef.set({completed:true,skipped:true,completedAt:firebase.firestore.FieldValue.serverTimestamp(),photoUploadDisabled:true});
     }
     const settings=await catalogDb.collection('catalogSettings').doc('main').get();
     if(!settings.exists){await catalogDb.collection('catalogSettings').doc('main').set({categories:catalogCategories});}
@@ -405,15 +369,13 @@ async function startCatalogCloud(){
   })();
   try{return await catalogCloudStartPromise;}finally{catalogCloudStartPromise=null;if(!catalogCloudReady)catalogCloudStarted=false;}
 }
-function resetCatalogForm(){catalogEditId=null;catalogPendingPhoto='';$('catalogFormTitle').textContent='새 자재 등록';$('catalogName').value='';$('catalogCategory').value=catalogCategories[0]||'기타';$('catalogSpec').value='';$('catalogPhoto').value='';$('catalogForm').classList.add('hidden');$('catalogAddToggle').textContent='+ 자재 등록';}
+function resetCatalogForm(){catalogEditId=null;$('catalogFormTitle').textContent='새 자재 등록';$('catalogName').value='';$('catalogCategory').value=catalogCategories[0]||'기타';$('catalogSpec').value='';$('catalogForm').classList.add('hidden');$('catalogAddToggle').textContent='+ 자재 등록';}
 function initCatalog(){if(!$('catalogGrid'))return;loadLocalCatalog();loadCatalogCategories();refreshCatalogCategoryControls();renderCatalog();
   // Defer Firestore work until the user actually opens the catalog. Local data is shown immediately.
   qsa('[data-tab=\"materialCatalog\"]').forEach(tab=>tab.addEventListener('click',()=>{if(!catalogCloudStarted&&!catalogCloudReady)startCatalogCloud();}));
-  $('catalogAddToggle').addEventListener('click',()=>{const open=$('catalogForm').classList.contains('hidden');if(open){resetCatalogForm();$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';}else resetCatalogForm();});$('catalogCancel').addEventListener('click',resetCatalogForm);$('catalogSearch').addEventListener('input',renderCatalog);$('catalogFilter').addEventListener('change',renderCatalog);
-  $('catalogCategoryAdd').addEventListener('click',async()=>{const input=$('catalogNewCategory'),name=input.value.trim();if(!name){alert('추가할 분류명을 입력해 주세요.');input.focus();return;}if(catalogCategories.includes(name)){alert('이미 등록된 분류입니다.');return;}catalogCategories.push(name);saveCatalogCategories();refreshCatalogCategoryControls();$('catalogCategory').value=name;input.value='';renderCatalog();try{await persistCatalogCategories();}catch(e){catalogStatus('분류 클라우드 저장 실패: '+e.message,true);alert('분류 저장에 실패했습니다. Firebase 규칙을 확인해 주세요.');}});
-  $('catalogPhoto').addEventListener('change',async()=>{const f=$('catalogPhoto').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){alert('이미지 파일을 선택해 주세요.');return;}try{catalogPendingPhoto=await compressCatalogFile(f);catalogStatus('사진 압축 완료 · Firestore에 저장할 준비가 되었습니다.');}catch(err){catalogPendingPhoto='';alert('사진 처리 실패: '+err.message);}});
-  $('catalogSave').addEventListener('click',async()=>{const name=$('catalogName').value.trim();if(!name){alert('자재명을 입력해 주세요.');$('catalogName').focus();return;}if(!catalogCloudReady){alert('클라우드 연결이 완료될 때까지 잠시 기다려 주세요.');return;}const old=catalogItems.find(x=>x.id===catalogEditId);const item={id:catalogEditId||String(Date.now()),name,category:$('catalogCategory').value,spec:$('catalogSpec').value.trim(),photo:catalogPendingPhoto||old?.photo||''};const btn=$('catalogSave');btn.disabled=true;btn.textContent='저장 중...';try{const saved=await persistCatalogItem(item);const idx=catalogItems.findIndex(x=>x.id===saved.id);if(idx>=0)catalogItems[idx]=saved;else catalogItems.unshift(saved);saveCatalogData();await persistCatalogCategories();resetCatalogForm();renderCatalog();}catch(e){console.error(e);alert('클라우드 저장에 실패했습니다: '+e.message+'\nFirestore 규칙과 사진 용량을 확인해 주세요.');}finally{btn.disabled=false;btn.textContent='저장';}});
-  $('catalogGrid').addEventListener('click',async e=>{const closeCategory=e.target.closest('[data-catalog-close-category]');if(closeCategory){catalogOpenCategory='';renderCatalog();return;}const catBtn=e.target.closest('[data-catalog-category]');if(catBtn){const name=catBtn.dataset.catalogCategory;catalogOpenCategory=catalogOpenCategory===name?'':name;renderCatalog();return;}const edit=e.target.closest('[data-catalog-edit]'),del=e.target.closest('[data-catalog-delete]');if(edit){const x=catalogItems.find(v=>v.id===edit.dataset.catalogEdit);if(!x)return;catalogEditId=x.id;catalogPendingPhoto='';$('catalogFormTitle').textContent='자재 정보 수정';$('catalogName').value=x.name;$('catalogCategory').value=x.category;$('catalogSpec').value=x.spec||'';$('catalogPhoto').value='';$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';$('catalogForm').scrollIntoView({behavior:'smooth',block:'start'});}if(del){const x=catalogItems.find(v=>v.id===del.dataset.catalogDelete);if(x&&confirm(`'${x.name}' 자재를 삭제할까요?`)){try{await catalogDb.collection('catalogItems').doc(String(x.id)).delete();}catch(err){alert('삭제 실패: '+err.message);}}}});
+  $('catalogAddToggle').addEventListener('click',()=>{const open=$('catalogForm').classList.contains('hidden');if(open){resetCatalogForm();$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';}else resetCatalogForm();});$('catalogCancel').addEventListener('click',resetCatalogForm);
+  $('catalogSave').addEventListener('click',async()=>{const name=$('catalogName').value.trim();if(!name){alert('자재명을 입력해 주세요.');$('catalogName').focus();return;}if(!catalogCloudReady){alert('클라우드 연결이 완료될 때까지 잠시 기다려 주세요.');return;}const old=catalogItems.find(x=>x.id===catalogEditId);const item={id:catalogEditId||String(Date.now()),name,category:$('catalogCategory').value,spec:$('catalogSpec').value.trim()};const btn=$('catalogSave');btn.disabled=true;btn.textContent='저장 중...';try{const saved=await persistCatalogItem(item);const idx=catalogItems.findIndex(x=>x.id===saved.id);if(idx>=0)catalogItems[idx]=saved;else catalogItems.unshift(saved);saveCatalogData();await persistCatalogCategories();resetCatalogForm();renderCatalog();}catch(e){console.error(e);alert('클라우드 저장에 실패했습니다: '+e.message+'\nFirestore 연결 및 권한을 확인해 주세요.');}finally{btn.disabled=false;btn.textContent='저장';}});
+  $('catalogGrid').addEventListener('click',async e=>{const closeCategory=e.target.closest('[data-catalog-close-category]');if(closeCategory){catalogOpenCategory='';renderCatalog();return;}const catBtn=e.target.closest('[data-catalog-category]');if(catBtn){const name=catBtn.dataset.catalogCategory;catalogOpenCategory=catalogOpenCategory===name?'':name;renderCatalog();return;}const edit=e.target.closest('[data-catalog-edit]'),del=e.target.closest('[data-catalog-delete]');if(edit){const x=catalogItems.find(v=>v.id===edit.dataset.catalogEdit);if(!x)return;catalogEditId=x.id;$('catalogFormTitle').textContent='자재 정보 수정';$('catalogName').value=x.name;$('catalogCategory').value=x.category;$('catalogSpec').value=x.spec||'';$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';$('catalogForm').scrollIntoView({behavior:'smooth',block:'start'});}if(del){const x=catalogItems.find(v=>v.id===del.dataset.catalogDelete);if(x&&confirm(`'${x.name}' 자재를 삭제할까요?`)){try{await catalogDb.collection('catalogItems').doc(String(x.id)).delete();}catch(err){alert('삭제 실패: '+err.message);}}}});
 
 
 }
@@ -1858,20 +1820,17 @@ function savingRecordSnapshot(){
 function formatSavedSavingReport(html){
   const template=document.createElement('template'); template.innerHTML=html||'';
   template.content.querySelector('.saving-report-summary')?.remove();
-  // 보관함의 내용보기에서는 설비명·문서 아이콘이 들어 있던 상단 소개 영역을
-  // 통째로 제외하고 '전력절감 검토 결과' 제목부터 표시합니다.
+  // Remove any legacy archive intro row (equipment name, timestamp, document icon)
+  // above the actual report heading, including wrappers left by older saved formats.
   const resultHeading=[...template.content.querySelectorAll('h1,h2,h3,h4')]
-    .find(el=>el.textContent.trim()==='전력절감 검토 결과');
+    .find(el=>el.textContent.replace(/\s+/g,' ').trim().includes('전력절감 검토 결과'));
   if(resultHeading){
-    let anchor=resultHeading;
-    while(anchor && anchor.parentNode && anchor.parentNode!==template.content){
-      let previous=anchor.previousSibling;
-      while(previous){const remove=previous;previous=previous.previousSibling;remove.remove();}
-      anchor=anchor.parentNode;
-    }
-    if(anchor && anchor.parentNode===template.content){
-      let previous=anchor.previousSibling;
-      while(previous){const remove=previous;previous=previous.previousSibling;remove.remove();}
+    let branch=resultHeading;
+    while(branch && branch.parentNode){
+      let sibling=branch.previousSibling;
+      while(sibling){const remove=sibling;sibling=sibling.previousSibling;remove.remove();}
+      if(branch.parentNode===template.content)break;
+      branch=branch.parentNode;
     }
   }
   const effectHeading=[...template.content.querySelectorAll('h4')].find(el=>el.textContent.trim().startsWith('2. 절감효과'));
