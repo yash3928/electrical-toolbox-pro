@@ -1440,3 +1440,45 @@ h4{margin:8px 0 6px;font-size:14px}
  .saving-record-preview[open]{flex-basis:100%;width:100%;}
  .saving-archive-item{align-items:stretch;}
 }
+
+/* v10.64.35: mobile-first savings effect and calculation-basis presentation */
+#saving .saving-effect-report{margin:18px 0 8px;min-width:0}
+#saving .saving-effect-report>h4{margin:0 0 10px}
+#saving .saving-effect-card-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+#saving .saving-effect-card{min-width:0;padding:13px;border:1px solid var(--line,#d8dee8);border-radius:13px;background:var(--card,#fff);break-inside:avoid;page-break-inside:avoid}
+#saving .saving-effect-card>header{display:flex;align-items:center;gap:9px;margin-bottom:10px;min-width:0}
+#saving .saving-effect-card>header>span{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:#eaf1ff;color:#344054;font-size:12px;font-weight:850}
+#saving .saving-effect-card>header>strong{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+#saving .saving-effect-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+#saving .saving-effect-metrics>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px;border-radius:10px;background:#f5f7fa}
+#saving .saving-effect-metrics>div>span{font-size:11px;line-height:1.4;color:var(--muted);font-weight:750}
+#saving .saving-effect-metrics>div>strong{font-size:14px;line-height:1.4;color:var(--text);overflow-wrap:anywhere;word-break:keep-all}
+#saving .saving-effect-metrics>.saving-effect-highlight{background:#eff6ff}
+#saving .saving-effect-metrics>.saving-effect-highlight>strong{color:#174ea6;font-weight:850}
+#saving .saving-basis-details{margin-top:12px;min-width:0;border:1px solid var(--line,#d8dee8);border-radius:12px;background:var(--card,#fff);overflow:hidden}
+#saving .saving-basis-details>summary{display:flex;align-items:center;justify-content:flex-end;min-height:48px;padding:5px 12px;list-style:none;cursor:pointer}
+#saving .saving-basis-details>summary::-webkit-details-marker{display:none}
+#saving .saving-basis-details>summary::marker{content:""}
+#saving .saving-basis-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;color:#2563eb}
+#saving .saving-basis-icon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#saving .saving-basis-content{padding:0 12px 12px;min-width:0}
+#saving .saving-basis-card-list{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0}
+#saving .saving-basis-card{min-width:0;padding:11px;border:1px solid var(--line,#d8dee8);border-radius:10px;background:#f8fafc}
+#saving .saving-basis-card>h5{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+#saving .saving-basis-card>h5>span{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border-radius:7px;background:#eaf1ff;color:#344054;font-size:11px}
+#saving .saving-basis-card>div{display:flex;flex-direction:column;gap:3px;padding:7px 0;border-top:1px solid #e5eaf1;min-width:0}
+#saving .saving-basis-card>div>span{font-size:11px;color:var(--muted);font-weight:750}
+#saving .saving-basis-card>div>strong{font-size:12px;line-height:1.55;color:var(--text);font-weight:600;overflow-wrap:anywhere;word-break:keep-all}
+#saving .saving-basis-formula{margin:10px 0 0;line-height:1.65}
+/* Keep the archive document icon on the same row as its title and metadata. */
+#saving .saving-archive-main{flex-wrap:nowrap;align-items:center;gap:8px}
+#saving .saving-archive-main .saving-archive-info{flex:1 1 0%;width:auto;min-width:0}
+#saving .saving-archive-main .saving-record-preview{flex:0 0 44px;width:44px;align-self:center;margin:0}
+#saving .saving-archive-main .saving-record-preview[open]{flex:1 0 100%;width:100%;align-self:stretch;margin:4px 0 0}
+@media(max-width:380px){
+ #saving .saving-effect-card{padding:10px}
+ #saving .saving-effect-metrics{gap:6px}
+ #saving .saving-effect-metrics>div{padding:8px}
+ #saving .saving-effect-metrics>div>strong{font-size:13px}
+ #saving .saving-basis-content{padding:0 9px 9px}
+}
