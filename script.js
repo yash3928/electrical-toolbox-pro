@@ -302,7 +302,7 @@ const CATALOG_CATEGORY_STORAGE_KEY='electricalToolboxMaterialCatalog_categories_
 const CATALOG_DEFAULT_CATEGORIES=['전선관·배관자재','찬넬·지지자재','박스·함체자재','전선관 부속·커넥터','수공구','기타'];
 let catalogCategories=[...CATALOG_DEFAULT_CATEGORIES];
 let catalogOpenCategory='';
-let catalogCloudReady=false, catalogUnsubscribe=null, catalogSaveQueue=Promise.resolve();
+let catalogCloudReady=false, catalogCloudStarted=false, catalogCloudStartPromise=null, catalogUnsubscribe=null, catalogSaveQueue=Promise.resolve();
 const firebaseConfig={apiKey:'AIzaSyC7VGzXjoM-q6Io7rykURc-HIa893PF5us',authDomain:'electrical-toolbox-pro.firebaseapp.com',projectId:'electrical-toolbox-pro',storageBucket:'electrical-toolbox-pro.firebasestorage.app',messagingSenderId:'361029261445',appId:'1:361029261445:web:bca32d7de625e7ffbe71ec',measurementId:'G-PVF8XET25L'};
 let catalogDb=null;
 function catalogStatus(message,isError=false){const el=$('catalogSyncStatus');if(el){el.textContent=message;el.style.color=isError?'#dc2626':'';}}
@@ -369,7 +369,12 @@ async function persistCatalogItem(item){
 }
 async function persistCatalogCategories(){if(!catalogDb||!catalogCloudReady)return;await catalogDb.collection('catalogSettings').doc('main').set({categories:catalogCategories,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}
 async function startCatalogCloud(){
-  if(!initFirebaseCatalog())return;
+  if(catalogCloudReady) return true;
+  if(catalogCloudStartPromise) return catalogCloudStartPromise;
+  if(catalogCloudStarted) return false;
+  catalogCloudStarted=true;
+  catalogCloudStartPromise=(async()=>{
+  if(!initFirebaseCatalog())return false;
   catalogStatus('클라우드 자료 확인 중...');
   try{
     const itemsRef=catalogDb.collection('catalogItems');const existing=await itemsRef.limit(1).get();
@@ -395,10 +400,15 @@ async function startCatalogCloud(){
     catalogCloudReady=true;
     catalogUnsubscribe=itemsRef.onSnapshot(snapshot=>{catalogItems=snapshot.docs.map(d=>({id:d.id,...d.data()}));saveCatalogData();renderCatalog();catalogStatus('클라우드 동기화 연결됨 · 다른 기기와 실시간 공유 중');},err=>{console.error(err);catalogStatus('자료 동기화 오류: '+err.message,true);});
     catalogDb.collection('catalogSettings').doc('main').onSnapshot(doc=>{const cats=doc.exists?doc.data().categories:null;if(Array.isArray(cats)&&cats.length){catalogCategories=[...new Set(cats.map(String))];saveCatalogCategories();refreshCatalogCategoryControls();renderCatalog();}},err=>console.error(err));
-  }catch(e){console.error(e);catalogStatus('클라우드 연결 실패: '+e.message+' (Firestore 규칙을 확인해 주세요.)',true);}
+  }catch(e){console.error(e);catalogStatus('클라우드 연결 실패: '+e.message+' (Firestore 규칙을 확인해 주세요.)',true);return false;}
+  return catalogCloudReady;
+  })();
+  try{return await catalogCloudStartPromise;}finally{catalogCloudStartPromise=null;if(!catalogCloudReady)catalogCloudStarted=false;}
 }
 function resetCatalogForm(){catalogEditId=null;catalogPendingPhoto='';$('catalogFormTitle').textContent='새 자재 등록';$('catalogName').value='';$('catalogCategory').value=catalogCategories[0]||'기타';$('catalogSpec').value='';$('catalogPhoto').value='';$('catalogForm').classList.add('hidden');$('catalogAddToggle').textContent='+ 자재 등록';}
-function initCatalog(){if(!$('catalogGrid'))return;loadLocalCatalog();loadCatalogCategories();refreshCatalogCategoryControls();renderCatalog();startCatalogCloud();
+function initCatalog(){if(!$('catalogGrid'))return;loadLocalCatalog();loadCatalogCategories();refreshCatalogCategoryControls();renderCatalog();
+  // Defer Firestore work until the user actually opens the catalog. Local data is shown immediately.
+  qsa('[data-tab=\"catalog\"]').forEach(tab=>tab.addEventListener('click',()=>{if(!catalogCloudStarted&&!catalogCloudReady)startCatalogCloud();}));
   $('catalogAddToggle').addEventListener('click',()=>{const open=$('catalogForm').classList.contains('hidden');if(open){resetCatalogForm();$('catalogForm').classList.remove('hidden');$('catalogAddToggle').textContent='등록창 닫기';}else resetCatalogForm();});$('catalogCancel').addEventListener('click',resetCatalogForm);$('catalogSearch').addEventListener('input',renderCatalog);$('catalogFilter').addEventListener('change',renderCatalog);
   $('catalogCategoryAdd').addEventListener('click',async()=>{const input=$('catalogNewCategory'),name=input.value.trim();if(!name){alert('추가할 분류명을 입력해 주세요.');input.focus();return;}if(catalogCategories.includes(name)){alert('이미 등록된 분류입니다.');return;}catalogCategories.push(name);saveCatalogCategories();refreshCatalogCategoryControls();$('catalogCategory').value=name;input.value='';renderCatalog();try{await persistCatalogCategories();}catch(e){catalogStatus('분류 클라우드 저장 실패: '+e.message,true);alert('분류 저장에 실패했습니다. Firebase 규칙을 확인해 주세요.');}});
   $('catalogPhoto').addEventListener('change',async()=>{const f=$('catalogPhoto').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){alert('이미지 파일을 선택해 주세요.');return;}try{catalogPendingPhoto=await compressCatalogFile(f);catalogStatus('사진 압축 완료 · Firestore에 저장할 준비가 되었습니다.');}catch(err){catalogPendingPhoto='';alert('사진 처리 실패: '+err.message);}});
@@ -1166,7 +1176,7 @@ function initSaving(){
   $('savingPrev').addEventListener('click', ()=>setSavingStep(savingStep-1));
   $('savingNext').addEventListener('click', ()=>{if(validateSavingStep(savingStep)) setSavingStep(savingStep+1);});
   setSavingStep(1);
-  renderSavingArchive();
+  // Archive contents are read and rendered only when the user expands the archive.
 }
 let savingStep=1;
 let editingEquipmentIndex=null;
@@ -1804,18 +1814,19 @@ function writeSavingArchive(items){
   catch(e){alert('보고서 보관 공간이 부족하거나 브라우저 저장이 차단되어 보관하지 못했습니다. 기존 보관 보고서를 일부 삭제한 뒤 다시 시도해 주세요.'); return false;}
 }
 function toggleSavingArchivePanel(){
-  const panel=$('savingArchivePanel'),button=$('savingArchiveToggle');
-  if(!panel||!button)return;
-  const opening=panel.classList.contains('hidden');
-  panel.classList.toggle('hidden',!opening);
+  const host=$('savingArchiveList'),button=$('savingArchiveToggle');
+  if(!host||!button)return;
+  const opening=host.classList.contains('hidden');
+  host.classList.toggle('hidden',!opening);
   button.setAttribute('aria-expanded',opening?'true':'false');
-  button.textContent=opening?'보관함 닫기':'PDF 보관함';
-  if(opening){renderSavingArchive();requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));}
+  const state=button.querySelector('.saving-archive-toggle-state');
+  if(state)state.textContent=opening?'접기⌃':'펼치기⌄';
+  if(opening){renderSavingArchive();requestAnimationFrame(()=>host.scrollIntoView({behavior:'smooth',block:'nearest'}));}
 }
 function renderSavingArchive(){
   const host=$('savingArchiveList'); if(!host) return;
   const items=readSavingArchive();
-  if(!items.length){host.innerHTML='<p class="small">보관된 보고서가 없습니다.</p>'; return;}
+  if(!items.length){host.innerHTML='<p class="small saving-archive-empty">보관된 보고서가 없습니다.</p>'; return;}
   host.innerHTML=items.map(item=>`<div class="saving-archive-item"><div class="saving-archive-info"><b>${esc(item.equipmentNames?.length?item.equipmentNames.join(', '):item.title||'전력절감 검토 보고서')}</b><span>${esc(item.savedAt||'')}</span><small>${esc(item.meta||'전력절감 검토 결과')}</small></div><div class="saving-archive-actions"><button type="button" class="primary" onclick="printArchivedSavingReport('${item.id}')">PDF 열기 / 저장</button><button type="button" class="secondary" onclick="deleteSavingArchive('${item.id}')">삭제</button></div></div>`).join('');
 }
 function saveCurrentSavingArchive(){
@@ -1834,7 +1845,7 @@ function saveCurrentSavingArchive(){
   items.unshift(entry);
   if(items.length>30) items.length=30;
   if(!writeSavingArchive(items)) return null;
-  renderSavingArchive();
+  if(!$('savingArchiveList')?.classList.contains('hidden')) renderSavingArchive();
   return entry;
 }
 function ensureSavingPrintStage(){

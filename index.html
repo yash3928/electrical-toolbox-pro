@@ -248,9 +248,12 @@
 <div class="actions"><button class="primary" id="calcSaving" type="button">전력절감 검토 결과 산출</button><button class="secondary" id="resetSaving" type="button">전체 초기화</button></div>
 </div>
 <div class="result hidden" id="savingResult"></div>
-<div class="card" id="savingArchivePanel">
-<div class="equipment-list-head"><div><h3>PDF 보고서 보관함</h3><p class="help">저장한 검토 보고서는 설비 목록을 수정하거나 삭제해도 별도로 보관됩니다.</p></div></div>
-<div id="savingArchiveList"><p class="small">보관된 보고서가 없습니다.</p></div>
+<div class="card saving-archive-panel" id="savingArchivePanel">
+<button class="saving-archive-toggle" id="savingArchiveToggle" type="button" aria-expanded="false" aria-controls="savingArchiveList">
+  <span class="saving-archive-toggle-copy"><strong>PDF 보고서 보관함</strong><small>저장한 검토 보고서는 설비 목록을 수정하거나 삭제해도 별도로 보관됩니다.</small></span>
+  <span class="saving-archive-toggle-state" aria-hidden="true">펼치기⌄</span>
+</button>
+<div class="saving-archive-content hidden" id="savingArchiveList" aria-live="polite"></div>
 </div>
 </section>
 <section class="panel" id="materialIndividual">
