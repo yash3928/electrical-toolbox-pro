@@ -154,7 +154,7 @@
 </section>
 <section class="panel" id="saving">
 <div class="card saving-wizard-head">
-<h2>💡 전력절감</h2>
+<div class="saving-heading-row"><h2>💡 전력절감</h2><button class="secondary saving-refresh-btn" id="refreshSavingView" type="button" aria-label="전력절감 화면 새로고침">↻ 새로고침</button></div>
 <div class="saving-progress-meta"><strong id="savingStepTitle">01. 설비 기본정보</strong><span id="savingStepCount">1 / 7 단계</span></div>
 <div aria-label="입력 진행 단계" class="saving-progress" id="savingProgress"><span class="current active"></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <p class="help" id="savingStepHelp">분석할 설비와 적용할 계약종별을 입력해 주세요.</p>
@@ -250,7 +250,7 @@
 <div class="result hidden" id="savingResult"></div>
 <div class="card saving-archive-panel" id="savingArchivePanel">
 <button class="saving-archive-toggle" id="savingArchiveToggle" type="button" aria-expanded="false" aria-controls="savingArchiveList">
-  <span class="saving-archive-toggle-copy"><strong>전력절감 검토자료 관리</strong><small>최종 입력조건과 산출 결과를 저장하고, 다시 열어 확인·수정·삭제할 수 있습니다.</small></span>
+  <span class="saving-archive-toggle-copy"><strong>전력절감 검토자료 관리</strong></span>
   <span class="saving-archive-toggle-state" aria-hidden="true">펼치기⌄</span>
 </button>
 <div class="saving-archive-content hidden" id="savingArchiveList" aria-live="polite"></div>
