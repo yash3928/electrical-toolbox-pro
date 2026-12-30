@@ -1495,9 +1495,9 @@ h4{margin:8px 0 6px;font-size:14px}
 @media(max-width:600px){#saving .saving-refresh-btn{flex-basis:48px;width:48px;height:48px}}
 
 
-/* v10.64.38: compact saved-review header and align top action icons without a gap */
-#saving .saving-nav-row{column-gap:0}
-#saving .saving-nav-row .saving-refresh-btn,
+/* v10.64.39: use a home icon and dock the two action icons side-by-side */
+#saving .saving-nav-row{column-gap:0;justify-content:flex-start}
+#saving .saving-nav-row .saving-refresh-btn{margin:0 0 0 auto}
 #saving .saving-nav-row .saving-archive-icon-btn{margin:0}
 #saving .saving-archive-item{align-items:center}
 #saving .saving-archive-main{align-items:center;gap:8px}

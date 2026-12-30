@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrical-toolbox-v10.64.38-saving-archive-header-spacing-20261231';
+const CACHE_NAME = 'electrical-toolbox-v10.64.39-saving-nav-icons-20261231';
 const APP_ASSETS = [
   './',
   './index.html',

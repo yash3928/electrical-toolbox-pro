@@ -798,7 +798,7 @@ function initTabs(){
       refreshButton.className='secondary saving-refresh-btn';
       refreshButton.setAttribute('aria-label','전력절감 화면 초기화');
       refreshButton.title='첫 화면으로';
-      refreshButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>';
+      refreshButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>';
       navRow.appendChild(refreshButton);
       navRow.appendChild(archiveButton);
     }
