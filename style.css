@@ -1375,3 +1375,45 @@ h4{margin:8px 0 6px;font-size:14px}
 #saving .saving-archive-close{width:40px;height:40px;min-width:40px;padding:0;font-size:18px}
 #saving .saving-archive-content{padding:14px 18px 18px;border:0}
 @media(max-width:600px){#saving .saving-nav-row .back-to-menu{min-height:48px;padding:10px 14px;font-size:14px}#saving .saving-archive-icon-btn{flex-basis:52px;width:52px;height:48px}#saving .saving-archive-panel{width:calc(100vw - 24px);max-height:84vh;border-radius:16px}#saving .saving-archive-modal-head{padding:14px}#saving .saving-archive-content{padding:12px 14px 16px}}
+
+
+/* v10.64.32: restore card-based operation comparison in report and archive preview */
+#saving .saving-condition-report{margin:18px 0 8px;min-width:0}
+#saving .saving-condition-report>h4{margin:0 0 10px}
+#saving .saving-condition-card-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+#saving .saving-condition-card{display:block;min-width:0;max-width:100%;padding:13px;border:1px solid var(--line,#d8dee8);border-radius:13px;background:var(--card,#fff);overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+#saving .saving-condition-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+#saving .saving-condition-card-head>div{display:flex;align-items:center;gap:8px;min-width:0}
+#saving .saving-condition-index{display:inline-grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:8px;background:#eaf1ff;color:#344054;font-size:12px;font-weight:850}
+#saving .saving-condition-card-head strong{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#saving .saving-condition-card-head>span{font-size:12px;line-height:1.4;color:var(--muted);font-weight:650}
+#saving .saving-condition-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0}
+#saving .saving-condition-side{min-width:0;padding:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;overflow-wrap:anywhere}
+#saving .saving-condition-side.saving-condition-new{background:#eff6ff;border-color:#cfe0ff}
+#saving .saving-condition-label{display:block;margin-bottom:6px;color:#64748b;font-size:11px;font-weight:850}
+#saving .saving-condition-side>strong{display:block;font-size:13px;line-height:1.4;color:#172033;overflow-wrap:anywhere;word-break:keep-all}
+#saving .saving-condition-side>p{margin:6px 0 0;font-size:12px;line-height:1.55;color:#344054;overflow-wrap:anywhere;word-break:keep-all}
+#saving .saving-condition-outcomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+#saving .saving-condition-outcomes>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px 10px;border-radius:9px;background:#f4f6f9}
+#saving .saving-condition-outcomes span{font-size:11px;color:var(--muted);font-weight:700}
+#saving .saving-condition-outcomes strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+#saving .saving-record-preview{margin:10px 0 0;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+#saving .saving-record-preview>summary{padding:12px 13px;font-weight:800;cursor:pointer;list-style-position:inside;background:#fff}
+#saving .saving-record-preview-body{padding:12px;background:#fff;min-width:0;overflow-wrap:anywhere}
+#saving .saving-record-preview-body .saving-condition-card{margin:0 0 10px}
+#saving .saving-record-preview-body .saving-condition-card:last-child{margin-bottom:0}
+#saving .saving-record-preview-body .saving-condition-compare{grid-template-columns:repeat(2,minmax(0,1fr))}
+#saving .saving-record-preview-body .saving-condition-side{padding:9px}
+#saving .saving-record-preview-body .saving-condition-side>strong{font-size:12px}
+#saving .saving-record-preview-body .saving-condition-side>p{font-size:11px}
+#saving .saving-record-preview-body .saving-condition-outcomes strong{font-size:13px}
+#savingResult .saving-pdf-action{display:flex;justify-content:stretch;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#savingResult .saving-pdf-action #savingRecordSaveButton{width:100%;min-width:0;min-height:48px;font-size:15px}
+@media(max-width:380px){
+ #saving .saving-condition-card{padding:10px}
+ #saving .saving-condition-compare{gap:6px}
+ #saving .saving-condition-side{padding:8px}
+ #saving .saving-condition-side>strong{font-size:12px}
+ #saving .saving-condition-side>p{font-size:11px}
+ #saving .saving-condition-outcomes{gap:6px}
+}
